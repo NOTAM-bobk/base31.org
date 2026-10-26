@@ -7,9 +7,17 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Newbase — Discover new sites" },
-      { name: "description", content: "Find new sites, publish cool sites- In milliseconds. Explore today's top sites, recent releases, and categories on Newbase." },
+      {
+        name: "description",
+        content:
+          "Find new sites, publish cool sites- In milliseconds. Explore today's top sites, recent releases, and categories on Newbase.",
+      },
       { property: "og:title", content: "Newbase — Discover new sites" },
-      { property: "og:description", content: "Find new sites, publish cool sites- In milliseconds. Explore today's top sites, recent releases, and categories on Newbase." },
+      {
+        property: "og:description",
+        content:
+          "Find new sites, publish cool sites- In milliseconds. Explore today's top sites, recent releases, and categories on Newbase.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -21,8 +29,14 @@ function Index() {
   const [activeIndex, setActiveIndex] = useState(0);
   return (
     <div className="min-h-screen bg-background">
-      <TopNavBar activeIndex={activeIndex} onSelect={(index) => { setActiveIndex(index); window.scrollTo({ top: 0, behavior: "instant" }); }} />
-      {activeIndex === 0 && <DiscoverContent />}
+      <TopNavBar
+        activeIndex={activeIndex}
+        onSelect={(index) => {
+          setActiveIndex(index);
+          window.scrollTo({ top: 0, behavior: "instant" });
+        }}
+      />
+      {activeIndex === 0 && <DiscoverContent onBrowseCategories={() => setActiveIndex(2)} />}
     </div>
   );
 }
