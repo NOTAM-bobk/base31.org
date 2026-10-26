@@ -1,14 +1,13 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Home, LineChart, CreditCard, MessageCircle, Trophy, User } from "lucide-react";
+import { Compass, Trophy, LayoutGrid, Gamepad2, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
-  { label: "Home", icon: Home },
-  { label: "Portfolio", icon: LineChart },
-  { label: "Transactions", icon: CreditCard },
-  { label: "Messages", icon: MessageCircle },
-  { label: "Rewards", icon: Trophy },
+  { label: "Discover", icon: Compass },
+  { label: "Rank", icon: Trophy },
+  { label: "Categories", icon: LayoutGrid },
+  { label: "Games", icon: Gamepad2 },
   { label: "Profile", icon: User },
 ];
 
