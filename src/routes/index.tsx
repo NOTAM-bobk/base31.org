@@ -5,9 +5,9 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Newbase — Home" },
-      { name: "description", content: "Newbase: portfolio, transactions, messages and rewards in one place." },
+      { name: "description", content: "Newbase: discover, rank, categories, games and profile in one place." },
       { property: "og:title", content: "Newbase — Home" },
-      { property: "og:description", content: "Newbase: portfolio, transactions, messages and rewards in one place." },
+      { property: "og:description", content: "Newbase: discover, rank, categories, games and profile in one place." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
