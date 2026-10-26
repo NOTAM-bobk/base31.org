@@ -21,12 +21,17 @@ function SitePlaceholder({ compact = false }: { compact?: boolean }) {
 
 function SiteSection({ title, count, compact = false }: { title: string; count: number; compact?: boolean }) {
   return (
-    <section aria-label={title} className="border-t border-border py-8 sm:py-10">
+    <motion.section
+      initial={{ opacity: 0, y: 40 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+      aria-label={title} className="border-t border-border py-8 sm:py-10">
       <h2 className="mb-6 font-display text-3xl text-foreground sm:text-4xl">{title}</h2>
-      <div role="img" aria-label={`${title}: site placeholders`} className="grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 lg:grid-cols-3">
-        {Array.from({ length: count }, (_, index) => <SitePlaceholder key={index} compact={compact} />)}
+      <div role="img" aria-label={`${title}: site placeholders`} className="-mx-6 flex snap-x snap-mandatory gap-5 overflow-x-auto px-6 pb-3 sm:-mx-10 sm:px-10">
+        {Array.from({ length: count }, (_, index) => <div key={index} className="w-72 shrink-0 snap-start sm:w-80"><SitePlaceholder compact={compact} /></div>)}
       </div>
-    </section>
+    </motion.section>
   );
 }
 
@@ -52,9 +57,9 @@ export function DiscoverContent() {
         <SiteSection title="Recently released" count={3} compact />
         <section aria-label="Browse by categories" className="border-t border-border py-8 sm:py-10">
           <h2 className="mb-6 font-display text-3xl text-foreground sm:text-4xl">Browse by categories</h2>
-          <div role="img" aria-label="Category placeholders" className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <div role="img" aria-label="Category placeholders" className="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-3 sm:-mx-10 sm:px-10">
             {Array.from({ length: 4 }, (_, index) => (
-              <div key={index} aria-hidden="true" className="flex min-h-36 flex-col justify-between rounded-lg border border-border bg-muted/30 p-5">
+              <div key={index} aria-hidden="true" className="flex min-h-36 w-48 shrink-0 snap-start flex-col justify-between rounded-lg border border-border bg-muted/30 p-5">
                 <LayoutGrid className="size-6 text-muted-foreground/35" strokeWidth={1.5} />
                 <div className="h-2.5 w-2/3 rounded-sm bg-muted" />
               </div>
