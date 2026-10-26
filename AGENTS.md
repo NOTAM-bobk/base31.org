@@ -12,3 +12,5 @@
 ## Structure
 
 - The navigation is one shared component (`src/components/ui/top-nav-bar.tsx`) pinned to the top of the page; its options live in a single list there, so page-level changes to the menu happen in that one place.
+- The index controls the selected navigation item and renders the standalone Discover content only for Discover; other selections stay empty until their content is requested.
+- Directory placeholders live in a reusable Discover content module and never fetch or seed sites, keeping the initial presentation independent of a backend.
