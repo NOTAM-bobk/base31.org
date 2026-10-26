@@ -55,7 +55,7 @@ export function DiscoverContent() {
       >
         <SiteSection title="Top today" count={3} />
         <SiteSection title="Recently released" count={3} compact />
-        <section aria-label="Browse by categories" className="border-t border-border py-8 sm:py-10">
+        <motion.section initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.6 }} aria-label="Browse by categories" className="border-t border-border py-8 sm:py-10">
           <h2 className="mb-6 font-display text-3xl text-foreground sm:text-4xl">Browse by categories</h2>
           <div role="img" aria-label="Category placeholders" className="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-3 sm:-mx-10 sm:px-10">
             {Array.from({ length: 4 }, (_, index) => (
@@ -65,7 +65,7 @@ export function DiscoverContent() {
               </div>
             ))}
           </div>
-        </section>
+        </motion.section>
         <SiteSection title="All sites" count={6} compact />
       </motion.div>
     </main>
