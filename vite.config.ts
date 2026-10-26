@@ -7,6 +7,11 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
+  vite: {
+    // Dev/preview host validation only; additional hosts come from
+    // __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS per process.
+    server: { allowedHosts: [] },
+  },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

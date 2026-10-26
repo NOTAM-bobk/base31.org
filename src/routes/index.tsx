@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { TopNavBar } from "@/components/ui/top-nav-bar";
 import { DiscoverContent } from "@/components/discover-content";
+import { RankContent } from "@/components/rank-content";
+import { GamesContent } from "@/components/games-content";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -37,6 +39,8 @@ function Index() {
         }}
       />
       {activeIndex === 0 && <DiscoverContent onBrowseCategories={() => setActiveIndex(2)} />}
+      {activeIndex === 1 && <RankContent />}
+      {activeIndex === 3 && <GamesContent />}
     </div>
   );
 }
