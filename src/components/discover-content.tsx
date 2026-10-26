@@ -37,64 +37,63 @@ import {
 import { cn } from "@/lib/utils";
 
 type Category = { label: string; count: string; icon: LucideIcon };
-type CategoryGroup = { title: string; columns: Category[][] };
+type CategoryGroup = { title: string; columns: 1 | 2; items: Category[] };
 
 const categoryGroups: CategoryGroup[] = [
   {
     title: "Creative & design",
-    columns: [
-      [
-        { label: "Portfolios", count: "1.2K", icon: Briefcase },
-        { label: "Design studios", count: "640", icon: Palette },
-        { label: "Photography", count: "512", icon: Camera },
-        { label: "Illustration", count: "318", icon: PenTool },
-        { label: "Typography", count: "204", icon: Type },
-      ],
-      [
-        { label: "Motion", count: "187", icon: Clapperboard },
-        { label: "3D & WebGL", count: "291", icon: Box },
-        { label: "Branding", count: "356", icon: Tag },
-        { label: "Architecture", count: "128", icon: Building2 },
-        { label: "Art", count: "470", icon: Brush },
-      ],
+    columns: 2,
+    items: [
+      { label: "Portfolios", count: "1.2K", icon: Briefcase },
+      { label: "Design studios", count: "640", icon: Palette },
+      { label: "Photography", count: "512", icon: Camera },
+      { label: "Illustration", count: "318", icon: PenTool },
+      { label: "Typography", count: "204", icon: Type },
+      { label: "Motion", count: "187", icon: Clapperboard },
+      { label: "3D & WebGL", count: "291", icon: Box },
+      { label: "Branding", count: "356", icon: Tag },
+      { label: "Architecture", count: "128", icon: Building2 },
+      { label: "Art", count: "470", icon: Brush },
     ],
   },
   {
     title: "Tech & product",
-    columns: [
-      [
-        { label: "AI tools", count: "2.4K", icon: Sparkles },
-        { label: "Developer tools", count: "1.8K", icon: Code2 },
-        { label: "Open source", count: "970", icon: GitBranch },
-        { label: "Startups", count: "812", icon: Rocket },
-        { label: "SaaS", count: "1.1K", icon: Cloud },
-      ],
-      [
-        { label: "Productivity", count: "906", icon: Zap },
-        { label: "No-code", count: "428", icon: Blocks },
-        { label: "Security", count: "267", icon: ShieldCheck },
-        { label: "Data", count: "341", icon: Database },
-        { label: "Dev blogs", count: "634", icon: Newspaper },
-      ],
+    columns: 2,
+    items: [
+      { label: "AI tools", count: "2.4K", icon: Sparkles },
+      { label: "Developer tools", count: "1.8K", icon: Code2 },
+      { label: "Open source", count: "970", icon: GitBranch },
+      { label: "Startups", count: "812", icon: Rocket },
+      { label: "SaaS", count: "1.1K", icon: Cloud },
+      { label: "Productivity", count: "906", icon: Zap },
+      { label: "No-code", count: "428", icon: Blocks },
+      { label: "Security", count: "267", icon: ShieldCheck },
+      { label: "Data", count: "341", icon: Database },
+      { label: "Dev blogs", count: "634", icon: Newspaper },
     ],
   },
   {
     title: "Life & play",
-    columns: [
-      [
-        { label: "Travel", count: "385", icon: Plane },
-        { label: "Food", count: "296", icon: UtensilsCrossed },
-        { label: "Fashion", count: "214", icon: Shirt },
-        { label: "Health", count: "178", icon: HeartPulse },
-        { label: "Games", count: "964", icon: Gamepad2 },
-      ],
+    columns: 1,
+    items: [
+      { label: "Travel", count: "385", icon: Plane },
+      { label: "Food", count: "296", icon: UtensilsCrossed },
+      { label: "Fashion", count: "214", icon: Shirt },
+      { label: "Health", count: "178", icon: HeartPulse },
+      { label: "Games", count: "964", icon: Gamepad2 },
     ],
   },
 ];
 
 const directoryIcons = [FolderSearch, Layers, LayoutGrid, Globe2];
 
-function SitePlaceholder({ compact = false, badge }: { compact?: boolean; badge?: string }) {
+function SitePlaceholder({
+  compact = false,
+  badge,
+}: {
+  compact?: boolean;
+  badge?: string | undefined;
+}) {
   return (
     <div aria-hidden="true" className="overflow-hidden rounded-lg border border-border bg-card">
       <div
@@ -132,6 +131,32 @@ function SectionHeading({ title, children }: { title: string; children?: ReactNo
   );
 }
 
+function SiteScroller({
+  label,
+  count,
+  compact = false,
+  badge,
+}: {
+  label: string;
+  count: number;
+  compact?: boolean;
+  badge?: string;
+}) {
+  return (
+    <div
+      role="img"
+      aria-label={label}
+      className="-mx-6 flex snap-x snap-mandatory gap-5 overflow-x-auto px-6 pb-3 sm:-mx-10 sm:px-10"
+    >
+      {Array.from({ length: count }, (_, index) => (
+        <div key={index} className="w-72 shrink-0 snap-start sm:w-80">
+          <SitePlaceholder compact={compact} badge={badge} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function SiteSection({
   title,
   count,
@@ -151,17 +176,7 @@ function SiteSection({
       className="border-t border-border py-8 sm:py-10"
     >
       <SectionHeading title={title} />
-      <div
-        role="img"
-        aria-label={`${title}: site placeholders`}
-        className="-mx-6 flex snap-x snap-mandatory gap-5 overflow-x-auto px-6 pb-3 sm:-mx-10 sm:px-10"
-      >
-        {Array.from({ length: count }, (_, index) => (
-          <div key={index} className="w-72 shrink-0 snap-start sm:w-80">
-            <SitePlaceholder compact={compact} />
-          </div>
-        ))}
-      </div>
+      <SiteScroller label={`${title}: site placeholders`} count={count} compact={compact} />
     </motion.section>
   );
 }
@@ -177,35 +192,47 @@ function NewAndNoteworthy() {
       className="border-t border-border py-8 sm:py-10"
     >
       <SectionHeading title="New, and noteworthy">
-        <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+        <span className="hidden items-center gap-1.5 text-xs text-muted-foreground sm:inline-flex">
           <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden />
           Just landed
         </span>
       </SectionHeading>
-      <div
-        role="img"
-        aria-label="New, and noteworthy: site placeholders"
-        className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
-      >
-        {Array.from({ length: 4 }, (_, index) => (
-          <SitePlaceholder key={index} compact badge="New" />
-        ))}
-      </div>
+      <SiteScroller label="New, and noteworthy: site placeholders" count={4} compact badge="New" />
     </motion.section>
   );
 }
 
-function CategoryColumn({ items }: { items: Category[] }) {
+function CategoryGroupBlock({ group }: { group: CategoryGroup }) {
   return (
-    <ul className="min-w-0">
-      {items.map(({ label, count, icon: Icon }) => (
-        <li key={label} className="flex items-center gap-2.5 py-2">
-          <Icon className="size-[17px] shrink-0 text-foreground/70" strokeWidth={1.6} aria-hidden />
-          <span className="truncate text-sm font-medium text-foreground/90">{label}</span>
-          <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{count}</span>
-        </li>
-      ))}
-    </ul>
+    <div className={cn(group.columns === 1 && "md:col-span-2 xl:col-span-1")}>
+      <h3 className="mb-2.5 text-[13px] font-normal text-muted-foreground sm:mb-3">
+        {group.title}
+      </h3>
+      <ul
+        className={cn(
+          "grid grid-cols-1 gap-x-5 min-[360px]:grid-cols-2",
+          group.columns === 2
+            ? "xl:grid-flow-col xl:grid-cols-2 xl:grid-rows-5 xl:gap-x-6"
+            : "xl:grid-flow-row xl:grid-cols-1",
+        )}
+      >
+        {group.items.map(({ label, count, icon: Icon }) => (
+          <li key={label} className="flex min-w-0 items-center gap-1 py-2 sm:gap-2.5">
+            <Icon
+              className="size-4 shrink-0 text-foreground/70 lg:size-[17px]"
+              strokeWidth={1.6}
+              aria-hidden
+            />
+            <span className="truncate text-[13px] font-medium text-foreground/90 lg:text-sm">
+              {label}
+            </span>
+            <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground lg:text-xs">
+              {count}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -219,7 +246,7 @@ function Categories({ onBrowseCategories }: { onBrowseCategories?: (() => void) 
       aria-labelledby="categories-heading"
       className="border-t border-border py-10 sm:py-14"
     >
-      <div className="mb-8 flex items-center justify-between gap-4">
+      <div className="mb-7 flex items-center justify-between gap-3 sm:mb-8 sm:gap-4">
         <h2
           id="categories-heading"
           className="font-display text-3xl leading-none text-foreground sm:text-4xl"
@@ -229,7 +256,7 @@ function Categories({ onBrowseCategories }: { onBrowseCategories?: (() => void) 
         <button
           type="button"
           onClick={onBrowseCategories}
-          className="group inline-flex shrink-0 items-center gap-0.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+          className="group inline-flex shrink-0 items-center gap-0.5 text-[13px] text-muted-foreground transition-colors hover:text-foreground sm:text-sm"
         >
           All categories
           <ChevronRight
@@ -239,24 +266,9 @@ function Categories({ onBrowseCategories }: { onBrowseCategories?: (() => void) 
           />
         </button>
       </div>
-      <div className="grid gap-x-8 gap-y-9 md:grid-cols-2 lg:grid-cols-[1fr_1fr_0.82fr] lg:gap-x-6 xl:gap-x-10">
+      <div className="grid gap-x-8 gap-y-7 md:grid-cols-2 md:gap-y-9 xl:grid-cols-[1fr_1fr_0.82fr] xl:gap-x-8">
         {categoryGroups.map((group) => (
-          <div
-            key={group.title}
-            className={cn(group.columns.length === 1 && "md:col-span-2 lg:col-span-1")}
-          >
-            <h3 className="mb-3 text-[13px] font-normal text-muted-foreground">{group.title}</h3>
-            <div
-              className={cn(
-                "grid gap-x-6",
-                group.columns.length > 1 ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-1",
-              )}
-            >
-              {group.columns.map((column, index) => (
-                <CategoryColumn key={`${group.title}-${index}`} items={column} />
-              ))}
-            </div>
-          </div>
+          <CategoryGroupBlock key={group.title} group={group} />
         ))}
       </div>
     </motion.section>
@@ -321,14 +333,35 @@ export function DiscoverContent({ onBrowseCategories }: { onBrowseCategories?: (
         initial={reducedMotion ? false : { opacity: 0, y: 22 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.12 }}
-        className="flex min-h-[420px] flex-col items-center justify-center gap-6 pb-12 pt-24 text-center sm:min-h-[480px]"
+        className="relative isolate flex min-h-[460px] flex-col items-center justify-center gap-6 overflow-hidden pb-14 pt-28 text-center sm:min-h-[540px]"
       >
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+          <div className="absolute inset-0 [background-image:radial-gradient(circle,var(--color-border)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_60%_60%_at_50%_45%,#000_10%,transparent_78%)]" />
+          <div className="absolute left-1/2 top-1/2 size-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground/[0.04] blur-3xl" />
+        </div>
+        <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card/80 py-1 pl-1 pr-3 shadow-sm backdrop-blur-sm">
+          <img src="/icon.svg" alt="" width={24} height={24} className="size-6 rounded-[7px]" />
+          <span className="text-xs font-medium tracking-wide text-foreground/80">Newbase</span>
+        </div>
         <h1 className="font-display text-5xl leading-[1.05] text-foreground sm:text-7xl lg:text-8xl">
           Find the Undicoverd
         </h1>
-        <p className="max-w-md text-sm leading-relaxed text-muted-foreground sm:max-w-xl sm:text-base">
-          Find new sites, publish cool sites- In milliseconds
-        </p>
+        <div className="flex flex-col items-center gap-4">
+          <p className="max-w-md text-sm leading-relaxed text-muted-foreground sm:max-w-xl sm:text-base">
+            Find new sites, publish cool sites- In milliseconds
+          </p>
+          <a
+            href="#"
+            className="group inline-flex items-center gap-1 text-sm text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground"
+          >
+            Submit your site
+            <ArrowUpRight
+              className="size-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              strokeWidth={1.8}
+              aria-hidden
+            />
+          </a>
+        </div>
       </motion.header>
       <motion.div
         initial={reducedMotion ? false : { opacity: 0, y: 18 }}
