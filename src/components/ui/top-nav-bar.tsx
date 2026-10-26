@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Compass, Trophy, LayoutGrid, Gamepad2, User } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 const navItems = [
   { label: "Discover", icon: Compass },
@@ -13,12 +14,14 @@ const navItems = [
 
 const LABEL_WIDTH = 72;
 
-export function TopNavBar({ className, defaultIndex = 0 }: { className?: string; defaultIndex?: number }) {
-  const [activeIndex, setActiveIndex] = useState(defaultIndex);
+export function TopNavBar({ className, defaultIndex = 0, activeIndex: controlledIndex, onSelect }: { className?: string; defaultIndex?: number; activeIndex?: number; onSelect?: (index: number) => void }) {
+  const [localIndex, setLocalIndex] = useState(defaultIndex);
+  const activeIndex = controlledIndex ?? localIndex;
+  const reducedMotion = useReducedMotion();
 
   return (
     <motion.nav
-      initial={{ scale: 0.9, opacity: 0 }}
+      initial={reducedMotion ? false : { scale: 0.9, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={{ type: "spring", stiffness: 300, damping: 26 }}
       aria-label="Top Navigation"
@@ -31,14 +34,16 @@ export function TopNavBar({ className, defaultIndex = 0 }: { className?: string;
         const Icon = item.icon;
         const isActive = activeIndex === idx;
         return (
-          <motion.button
+          <Button
+            variant="ghost"
             key={item.label}
-            whileTap={{ scale: 0.97 }}
             type="button"
             aria-label={item.label}
-            onClick={() => setActiveIndex(idx)}
+            aria-pressed={isActive}
+            title={item.label}
+            onClick={() => { setLocalIndex(idx); onSelect?.(idx); }}
             className={cn(
-              "relative flex h-10 min-w-[44px] items-center rounded-full px-3 py-2 transition-colors duration-200 focus:outline-none",
+              "relative flex h-10 min-w-[44px] items-center gap-0 rounded-full px-3 py-2 transition-colors duration-200 [&_svg]:size-[22px]",
               isActive ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted",
             )}
           >
@@ -50,14 +55,14 @@ export function TopNavBar({ className, defaultIndex = 0 }: { className?: string;
                 opacity: isActive ? 1 : 0,
                 marginLeft: isActive ? 8 : 0,
               }}
-              transition={{ width: { type: "spring", stiffness: 350, damping: 32 }, opacity: { duration: 0.19 } }}
+              transition={reducedMotion ? { duration: 0 } : { width: { type: "spring", stiffness: 350, damping: 32 }, opacity: { duration: 0.19 } }}
               className="flex max-w-[72px] items-center overflow-hidden"
             >
               <span className="select-none overflow-hidden text-ellipsis whitespace-nowrap text-xs font-medium" title={item.label}>
                 {item.label}
               </span>
             </motion.div>
-          </motion.button>
+          </Button>
         );
       })}
     </motion.nav>
