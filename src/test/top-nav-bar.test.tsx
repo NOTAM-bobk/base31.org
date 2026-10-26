@@ -13,9 +13,9 @@ describe("navigation selection", () => {
   it("reports the selected index to control Discover visibility", () => {
     const onSelect = vi.fn();
     render(<TopNavBar activeIndex={0} onSelect={onSelect} />);
-    fireEvent.click(screen.getAllByRole("button")[1]);
+    fireEvent.click(screen.getByRole("button", { name: "Rank" }));
     expect(onSelect).toHaveBeenCalledWith(1);
-    fireEvent.click(screen.getAllByRole("button")[0]);
+    fireEvent.click(screen.getByRole("button", { name: "Discover" }));
     expect(onSelect).toHaveBeenLastCalledWith(0);
   });
 });
