@@ -13,13 +13,9 @@ import {
   Cloud,
   Code2,
   Database,
-  FolderSearch,
   Gamepad2,
   GitBranch,
-  Globe2,
   HeartPulse,
-  Layers,
-  LayoutGrid,
   Newspaper,
   Palette,
   PenTool,
@@ -34,6 +30,7 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
+import { sites, type Site } from "@/data/sites";
 import { cn } from "@/lib/utils";
 
 type Category = { label: string; count: string; icon: LucideIcon };
@@ -85,47 +82,37 @@ const categoryGroups: CategoryGroup[] = [
   },
 ];
 
-const directoryIcons = [FolderSearch, Layers, LayoutGrid, Globe2];
 const trustedAvatars = ["Kai", "Nora", "Sana"];
 
 function diceBearAvatar(seed: string) {
   return `https://api.dicebear.com/10.x/lorelei/svg?seed=${encodeURIComponent(seed)}&backgroundColor=d1d4f9,b6e3f4,c0aede&radius=50`;
 }
 
-function SitePlaceholder({
-  compact = false,
-  badge,
-}: {
-  compact?: boolean;
-  badge?: string | undefined;
-}) {
-  return (
-    <div aria-hidden="true" className="overflow-hidden rounded-lg border border-border bg-card">
-      <div
-        className={cn(
-          "relative flex items-center justify-center border-b border-border bg-muted/50",
-          compact ? "aspect-[2.4/1]" : "aspect-[1.8/1]",
-        )}
-      >
-        <Globe2 className="size-7 text-muted-foreground/25" strokeWidth={1} />
-        {badge ? (
-          <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full border border-border bg-background/90 px-2 py-0.5 text-[10px] font-medium text-muted-foreground backdrop-blur-sm">
-            <Sparkles className="size-3" aria-hidden />
-            {badge}
-          </span>
-        ) : null}
-      </div>
-      <div className="flex items-start gap-3 p-4">
-        <div className="size-9 shrink-0 rounded-md bg-muted" />
-        <div className="flex-1 space-y-2.5 pt-1">
-          <div className="h-2.5 w-2/3 rounded-sm bg-muted" />
-          <div className="h-2 w-full rounded-sm bg-muted/70" />
-          <div className="h-2 w-4/5 rounded-sm bg-muted/70" />
-        </div>
-      </div>
-    </div>
-  );
+const newestSites = sites.slice(0, 6);
+const recentlyReleasedSites = sites.slice(6, 12);
+const sitesByUrl = new Map(sites.map((site) => [site.url, site]));
+
+function pickSites(urls: string[]) {
+  return urls.flatMap((url) => {
+    const site = sitesByUrl.get(url);
+    return site ? [site] : [];
+  });
 }
+
+const topPickSites = pickSites([
+  "https://milly.one/the-coat-check",
+  "https://prismtect.com/?r=base31",
+  "https://synfield.space/explore/",
+]);
+
+const promisingDirectorySites = pickSites([
+  "https://cargames.si/",
+  "https://freeonlinegames.si/",
+  "https://brainrotgaming.com/",
+  "https://solanabulls.com/",
+  "https://codemodshub.com/",
+  "https://minigolfspots.com/",
+]);
 
 function SectionHeading({ title, children }: { title: string; children?: ReactNode }) {
   return (
@@ -136,41 +123,62 @@ function SectionHeading({ title, children }: { title: string; children?: ReactNo
   );
 }
 
-function SiteScroller({
-  label,
-  count,
-  compact = false,
-  badge,
-}: {
-  label: string;
-  count: number;
-  compact?: boolean;
-  badge?: string;
-}) {
+function siteHost(url: string) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
+function SiteCard({ site }: { site: Site }) {
+  const initial = site.name.trim().charAt(0).toUpperCase() || "?";
+
   return (
-    <div
-      role="img"
-      aria-label={label}
-      className="-mx-6 flex snap-x snap-mandatory gap-5 overflow-x-auto px-6 pb-3 sm:-mx-10 sm:px-10"
+    <a
+      href={site.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group flex h-full flex-col rounded-xl border border-border bg-card p-4 transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
-      {Array.from({ length: count }, (_, index) => (
-        <div key={index} className="w-72 shrink-0 snap-start sm:w-80">
-          <SitePlaceholder compact={compact} badge={badge} />
+      <div className="flex items-start gap-3">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/40 font-display text-lg leading-none text-foreground/70">
+          {initial}
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="line-clamp-2 text-[15px] font-medium leading-snug text-foreground">
+            {site.name}
+          </h3>
+          <p className="mt-0.5 truncate text-xs text-muted-foreground">{siteHost(site.url)}</p>
         </div>
-      ))}
-    </div>
+        <ArrowUpRight
+          className="mt-0.5 size-4 shrink-0 text-muted-foreground/70 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+          strokeWidth={1.6}
+          aria-hidden
+        />
+      </div>
+      {site.description ? (
+        <p className="mt-3 line-clamp-4 text-sm leading-relaxed text-muted-foreground">
+          {site.description}
+        </p>
+      ) : null}
+    </a>
   );
 }
 
-function SiteSection({
-  title,
-  count,
-  compact = false,
-}: {
-  title: string;
-  count: number;
-  compact?: boolean;
-}) {
+function SiteCarousel({ sites }: { sites: Site[] }) {
+  return (
+    <ul className="-mx-6 flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto px-6 pb-3 sm:-mx-10 sm:px-10">
+      {sites.map((site) => (
+        <li key={site.url} className="w-72 shrink-0 snap-start sm:w-80">
+          <SiteCard site={site} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function SiteRow({ title, sites }: { title: string; sites: Site[] }) {
   return (
     <motion.section
       initial={{ opacity: 0, y: 40 }}
@@ -181,12 +189,12 @@ function SiteSection({
       className="border-t border-border py-8 sm:py-10"
     >
       <SectionHeading title={title} />
-      <SiteScroller label={`${title}: site placeholders`} count={count} compact={compact} />
+      <SiteCarousel sites={sites} />
     </motion.section>
   );
 }
 
-function NewAndNoteworthy() {
+function NewAndNoteworthy({ sites }: { sites: Site[] }) {
   return (
     <motion.section
       initial={{ opacity: 0, y: 40 }}
@@ -202,7 +210,7 @@ function NewAndNoteworthy() {
           Just landed
         </span>
       </SectionHeading>
-      <SiteScroller label="New, and noteworthy: site placeholders" count={4} compact badge="New" />
+      <SiteCarousel sites={sites} />
     </motion.section>
   );
 }
@@ -280,33 +288,7 @@ function Categories({ onBrowseCategories }: { onBrowseCategories?: (() => void) 
   );
 }
 
-function DirectoryPlaceholder({ icon: Icon }: { icon: LucideIcon }) {
-  return (
-    <div
-      aria-hidden="true"
-      className="flex items-center gap-4 rounded-xl border border-border bg-card p-4 sm:p-5"
-    >
-      <div className="flex size-12 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/40">
-        <Icon className="size-5 text-muted-foreground/40" strokeWidth={1.4} />
-      </div>
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <div className="h-2.5 w-24 rounded-sm bg-muted" />
-          <span className="rounded-full border border-border px-2 py-0.5 text-[10px] uppercase tracking-wide text-muted-foreground/60">
-            Directory
-          </span>
-        </div>
-        <div className="mt-2.5 h-2 w-full max-w-[240px] rounded-sm bg-muted/70" />
-        <div className="mt-1.5 h-2 w-3/5 max-w-[160px] rounded-sm bg-muted/70" />
-      </div>
-      <div className="flex size-8 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground/40">
-        <ArrowUpRight className="size-3.5" strokeWidth={1.6} />
-      </div>
-    </div>
-  );
-}
-
-function PromisingDirectories() {
+function PromisingDirectories({ sites }: { sites: Site[] }) {
   return (
     <motion.section
       initial={{ opacity: 0, y: 40 }}
@@ -317,13 +299,31 @@ function PromisingDirectories() {
       className="border-t border-border py-8 sm:py-10"
     >
       <SectionHeading title="Promising directories" />
-      <div
-        role="img"
-        aria-label="Promising directories: directory placeholders"
-        className="grid gap-4 sm:grid-cols-2"
-      >
-        {directoryIcons.map((Icon, index) => (
-          <DirectoryPlaceholder key={index} icon={Icon} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        {sites.map((site) => (
+          <SiteCard key={site.url} site={site} />
+        ))}
+      </div>
+    </motion.section>
+  );
+}
+
+function AllSites({ sites }: { sites: Site[] }) {
+  return (
+    <motion.section
+      initial={{ opacity: 0, y: 40 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+      aria-label="All sites"
+      className="border-t border-border py-8 sm:py-10"
+    >
+      <SectionHeading title="All sites">
+        <span className="text-xs text-muted-foreground">{sites.length} sites</span>
+      </SectionHeading>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {sites.map((site) => (
+          <SiteCard key={site.url} site={site} />
         ))}
       </div>
     </motion.section>
@@ -388,12 +388,12 @@ export function DiscoverContent({ onBrowseCategories }: { onBrowseCategories?: (
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.7, delay: 0.35 }}
       >
-        <NewAndNoteworthy />
-        <SiteSection title="Top today" count={3} />
-        <SiteSection title="Recently released" count={3} compact />
+        <NewAndNoteworthy sites={newestSites} />
+        <SiteRow title="Top today" sites={topPickSites} />
+        <SiteRow title="Recently released" sites={recentlyReleasedSites} />
         <Categories onBrowseCategories={onBrowseCategories} />
-        <PromisingDirectories />
-        <SiteSection title="All sites" count={6} compact />
+        <PromisingDirectories sites={promisingDirectorySites} />
+        <AllSites sites={sites} />
       </motion.div>
     </main>
   );
