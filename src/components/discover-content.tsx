@@ -86,6 +86,11 @@ const categoryGroups: CategoryGroup[] = [
 ];
 
 const directoryIcons = [FolderSearch, Layers, LayoutGrid, Globe2];
+const trustedAvatars = ["Kai", "Nora", "Sana"];
+
+function diceBearAvatar(seed: string) {
+  return `https://api.dicebear.com/10.x/lorelei/svg?seed=${encodeURIComponent(seed)}&backgroundColor=d1d4f9,b6e3f4,c0aede&radius=50`;
+}
 
 function SitePlaceholder({
   compact = false,
@@ -339,9 +344,24 @@ export function DiscoverContent({ onBrowseCategories }: { onBrowseCategories?: (
           <div className="absolute inset-0 [background-image:radial-gradient(circle,var(--color-border)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_60%_60%_at_50%_45%,#000_10%,transparent_78%)]" />
           <div className="absolute left-1/2 top-1/2 size-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground/[0.04] blur-3xl" />
         </div>
-        <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card/80 py-1 pl-1 pr-3 shadow-sm backdrop-blur-sm">
-          <img src="/icon.svg" alt="" width={24} height={24} className="size-6 rounded-[7px]" />
-          <span className="text-xs font-medium tracking-wide text-foreground/80">Newbase</span>
+        <div className="inline-flex items-center gap-3 rounded-full border border-border bg-card/80 py-1 pl-1.5 pr-4 shadow-sm backdrop-blur-sm">
+          <div className="flex -space-x-2">
+            {trustedAvatars.map((seed) => (
+              <img
+                key={seed}
+                src={diceBearAvatar(seed)}
+                alt=""
+                width={32}
+                height={32}
+                loading="eager"
+                decoding="async"
+                className="size-8 rounded-full border-2 border-card bg-muted object-cover"
+              />
+            ))}
+          </div>
+          <span className="text-xs font-medium text-foreground/80 sm:text-sm">
+            Trusted by 10,000+ people
+          </span>
         </div>
         <h1 className="font-display text-5xl leading-[1.05] text-foreground sm:text-7xl lg:text-8xl">
           Find the Undicoverd
