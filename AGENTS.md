@@ -18,3 +18,4 @@
 - Site entries live in `src/data/sites.ts` as name, link and description; the Discover sections render them directly and do not fetch from a backend.
 - Categories and each site's category assignment live in `src/data/categories.ts`; `/categories` lists every category and `/categories/$slug` lists only that category's sites. Category pages are file routes under `src/routes/categories/`.
 - Site cards are shared through `src/components/site-card.tsx`, which loads each site's favicon and shows its category chip.
+- The site footer is mounted in `src/routes/__root.tsx`; its content lives in `src/components/site-footer.tsx` and the reusable scroll-reveal gradient in `src/components/ui/ruixen-gradient-footer.tsx`.

@@ -84,8 +84,9 @@ function NewAndNoteworthy({ sites }: { sites: Site[] }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+      id="new-and-noteworthy"
       aria-label="New, and noteworthy"
-      className="border-t border-border py-8 sm:py-10"
+      className="scroll-mt-24 border-t border-border py-8 sm:py-10"
     >
       <SectionHeading title="New, and noteworthy">
         <span className="hidden items-center gap-1.5 text-xs text-muted-foreground sm:inline-flex">
@@ -105,8 +106,9 @@ function Categories({ onOpenCategories }: { onOpenCategories: () => void }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+      id="browse-categories"
       aria-labelledby="categories-heading"
-      className="border-t border-border py-10 sm:py-14"
+      className="scroll-mt-24 border-t border-border py-10 sm:py-14"
     >
       <div className="mb-7 flex items-center justify-between gap-3 sm:mb-8 sm:gap-4">
         <h2
@@ -178,8 +180,9 @@ function PromisingDirectories({ sites }: { sites: Site[] }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+      id="promising-directories"
       aria-label="Promising directories"
-      className="border-t border-border py-8 sm:py-10"
+      className="scroll-mt-24 border-t border-border py-8 sm:py-10"
     >
       <SectionHeading title="Promising directories" />
       <SiteCarousel sites={sites} />
@@ -194,8 +197,9 @@ function AllSites({ sites }: { sites: Site[] }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.1 }}
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+      id="all-sites"
       aria-label="All sites"
-      className="border-t border-border py-8 sm:py-10"
+      className="scroll-mt-24 border-t border-border py-8 sm:py-10"
     >
       <SectionHeading title="All sites">
         <span className="text-xs text-muted-foreground">{sites.length} sites</span>
@@ -212,16 +216,16 @@ function AllSites({ sites }: { sites: Site[] }) {
 export function DiscoverContent({ onOpenCategories }: { onOpenCategories: () => void }) {
   const reducedMotion = useReducedMotion();
   return (
-    <main className="mx-auto max-w-6xl px-6 pb-16 sm:px-10">
+    <>
       <motion.header
         initial={reducedMotion ? false : { opacity: 0, y: 22 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.12 }}
-        className="relative isolate flex min-h-[460px] flex-col items-center justify-center gap-6 overflow-hidden pb-14 pt-28 text-center sm:min-h-[540px]"
+        className="relative isolate flex min-h-[460px] w-full flex-col items-center justify-center gap-6 overflow-hidden pb-14 pt-28 text-center sm:min-h-[540px]"
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[600px] overflow-hidden"
+          className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
         >
           <div className="absolute inset-0 opacity-55 dark:opacity-75">
             <Aurora
@@ -234,7 +238,7 @@ export function DiscoverContent({ onOpenCategories }: { onOpenCategories: () => 
             />
           </div>
           <div className="absolute inset-0 [background-image:radial-gradient(circle,var(--color-border)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_60%_60%_at_50%_45%,#000_10%,transparent_78%)] opacity-70" />
-          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-background" />
+          <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-background" />
         </div>
         <div className="inline-flex items-center gap-3 rounded-full border border-border bg-card/80 py-1 pl-1.5 pr-4 shadow-sm backdrop-blur-sm">
           <div className="flex -space-x-2">
@@ -275,18 +279,20 @@ export function DiscoverContent({ onOpenCategories }: { onOpenCategories: () => 
           </a>
         </div>
       </motion.header>
-      <motion.div
-        initial={reducedMotion ? false : { opacity: 0, y: 18 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, delay: 0.35 }}
-      >
-        <NewAndNoteworthy sites={newestSites} />
-        <SiteRow title="Top today" sites={topPickSites} />
-        <SiteRow title="Recently released" sites={recentlyReleasedSites} />
-        <Categories onOpenCategories={onOpenCategories} />
-        <PromisingDirectories sites={promisingDirectorySites} />
-        <AllSites sites={sites} />
-      </motion.div>
-    </main>
+      <main className="mx-auto max-w-6xl px-6 pb-16 sm:px-10">
+        <motion.div
+          initial={reducedMotion ? false : { opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.35 }}
+        >
+          <NewAndNoteworthy sites={newestSites} />
+          <SiteRow title="Top today" sites={topPickSites} />
+          <SiteRow title="Recently released" sites={recentlyReleasedSites} />
+          <Categories onOpenCategories={onOpenCategories} />
+          <PromisingDirectories sites={promisingDirectorySites} />
+          <AllSites sites={sites} />
+        </motion.div>
+      </main>
+    </>
   );
 }
