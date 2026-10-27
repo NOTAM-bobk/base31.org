@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { TopNavBar } from "@/components/ui/top-nav-bar";
 import { DiscoverContent } from "@/components/discover-content";
@@ -29,16 +29,21 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const navigate = useNavigate();
   return (
     <div className="min-h-screen bg-background">
       <TopNavBar
         activeIndex={activeIndex}
         onSelect={(index) => {
+          if (index === 2) {
+            void navigate({ to: "/categories" });
+            return;
+          }
           setActiveIndex(index);
           window.scrollTo({ top: 0, behavior: "instant" });
         }}
       />
-      {activeIndex === 0 && <DiscoverContent onBrowseCategories={() => setActiveIndex(2)} />}
+      {activeIndex === 0 && <DiscoverContent />}
       {activeIndex === 1 && <RankContent />}
       {activeIndex === 3 && <GamesContent />}
     </div>

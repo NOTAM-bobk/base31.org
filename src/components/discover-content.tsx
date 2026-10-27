@@ -1,86 +1,12 @@
+import { Link } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "framer-motion";
 import type { ReactNode } from "react";
-import {
-  ArrowUpRight,
-  Blocks,
-  Box,
-  Briefcase,
-  Brush,
-  Building2,
-  Camera,
-  ChevronRight,
-  Clapperboard,
-  Cloud,
-  Code2,
-  Database,
-  Gamepad2,
-  GitBranch,
-  HeartPulse,
-  Newspaper,
-  Palette,
-  PenTool,
-  Plane,
-  Rocket,
-  ShieldCheck,
-  Shirt,
-  Sparkles,
-  Tag,
-  Type,
-  UtensilsCrossed,
-  Zap,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowUpRight, ChevronRight } from "lucide-react";
+import { categoryVisuals } from "@/components/category-visuals";
+import { SiteCard } from "@/components/site-card";
+import { categories, categoryGroups, getCategoryCount } from "@/data/categories";
 import { sites, type Site } from "@/data/sites";
 import { cn } from "@/lib/utils";
-
-type Category = { label: string; count: string; icon: LucideIcon };
-type CategoryGroup = { title: string; columns: 1 | 2; items: Category[] };
-
-const categoryGroups: CategoryGroup[] = [
-  {
-    title: "Creative & design",
-    columns: 2,
-    items: [
-      { label: "Portfolios", count: "1.2K", icon: Briefcase },
-      { label: "Design studios", count: "640", icon: Palette },
-      { label: "Photography", count: "512", icon: Camera },
-      { label: "Illustration", count: "318", icon: PenTool },
-      { label: "Typography", count: "204", icon: Type },
-      { label: "Motion", count: "187", icon: Clapperboard },
-      { label: "3D & WebGL", count: "291", icon: Box },
-      { label: "Branding", count: "356", icon: Tag },
-      { label: "Architecture", count: "128", icon: Building2 },
-      { label: "Art", count: "470", icon: Brush },
-    ],
-  },
-  {
-    title: "Tech & product",
-    columns: 2,
-    items: [
-      { label: "AI tools", count: "2.4K", icon: Sparkles },
-      { label: "Developer tools", count: "1.8K", icon: Code2 },
-      { label: "Open source", count: "970", icon: GitBranch },
-      { label: "Startups", count: "812", icon: Rocket },
-      { label: "SaaS", count: "1.1K", icon: Cloud },
-      { label: "Productivity", count: "906", icon: Zap },
-      { label: "No-code", count: "428", icon: Blocks },
-      { label: "Security", count: "267", icon: ShieldCheck },
-      { label: "Data", count: "341", icon: Database },
-      { label: "Dev blogs", count: "634", icon: Newspaper },
-    ],
-  },
-  {
-    title: "Life & play",
-    columns: 1,
-    items: [
-      { label: "Travel", count: "385", icon: Plane },
-      { label: "Food", count: "296", icon: UtensilsCrossed },
-      { label: "Fashion", count: "214", icon: Shirt },
-      { label: "Health", count: "178", icon: HeartPulse },
-      { label: "Games", count: "964", icon: Gamepad2 },
-    ],
-  },
-];
 
 const trustedAvatars = ["Kai", "Nora", "Sana"];
 
@@ -120,49 +46,6 @@ function SectionHeading({ title, children }: { title: string; children?: ReactNo
       <h2 className="font-display text-3xl leading-none text-foreground sm:text-4xl">{title}</h2>
       {children}
     </div>
-  );
-}
-
-function siteHost(url: string) {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return url;
-  }
-}
-
-function SiteCard({ site }: { site: Site }) {
-  const initial = site.name.trim().charAt(0).toUpperCase() || "?";
-
-  return (
-    <a
-      href={site.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="group flex h-full flex-col rounded-xl border border-border bg-card p-4 transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-    >
-      <div className="flex items-start gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/40 font-display text-lg leading-none text-foreground/70">
-          {initial}
-        </span>
-        <div className="min-w-0 flex-1">
-          <h3 className="line-clamp-2 text-[15px] font-medium leading-snug text-foreground">
-            {site.name}
-          </h3>
-          <p className="mt-0.5 truncate text-xs text-muted-foreground">{siteHost(site.url)}</p>
-        </div>
-        <ArrowUpRight
-          className="mt-0.5 size-4 shrink-0 text-muted-foreground/70 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-          strokeWidth={1.6}
-          aria-hidden
-        />
-      </div>
-      {site.description ? (
-        <p className="mt-3 line-clamp-4 text-sm leading-relaxed text-muted-foreground">
-          {site.description}
-        </p>
-      ) : null}
-    </a>
   );
 }
 
@@ -215,41 +98,7 @@ function NewAndNoteworthy({ sites }: { sites: Site[] }) {
   );
 }
 
-function CategoryGroupBlock({ group }: { group: CategoryGroup }) {
-  return (
-    <div className={cn(group.columns === 1 && "md:col-span-2 xl:col-span-1")}>
-      <h3 className="mb-2.5 text-[13px] font-normal text-muted-foreground sm:mb-3">
-        {group.title}
-      </h3>
-      <ul
-        className={cn(
-          "grid grid-cols-1 gap-x-5 min-[360px]:grid-cols-2",
-          group.columns === 2
-            ? "xl:grid-flow-col xl:grid-cols-2 xl:grid-rows-5 xl:gap-x-6"
-            : "xl:grid-flow-row xl:grid-cols-1",
-        )}
-      >
-        {group.items.map(({ label, count, icon: Icon }) => (
-          <li key={label} className="flex min-w-0 items-center gap-1 py-2 sm:gap-2.5">
-            <Icon
-              className="size-4 shrink-0 text-foreground/70 lg:size-[17px]"
-              strokeWidth={1.6}
-              aria-hidden
-            />
-            <span className="truncate text-[13px] font-medium text-foreground/90 lg:text-sm">
-              {label}
-            </span>
-            <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground lg:text-xs">
-              {count}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function Categories({ onBrowseCategories }: { onBrowseCategories?: (() => void) | undefined }) {
+function Categories() {
   return (
     <motion.section
       initial={{ opacity: 0, y: 40 }}
@@ -266,9 +115,8 @@ function Categories({ onBrowseCategories }: { onBrowseCategories?: (() => void) 
         >
           Categories
         </h2>
-        <button
-          type="button"
-          onClick={onBrowseCategories}
+        <Link
+          to="/categories"
           className="group inline-flex shrink-0 items-center gap-0.5 text-[13px] text-muted-foreground transition-colors hover:text-foreground sm:text-sm"
         >
           All categories
@@ -277,11 +125,53 @@ function Categories({ onBrowseCategories }: { onBrowseCategories?: (() => void) 
             strokeWidth={1.75}
             aria-hidden
           />
-        </button>
+        </Link>
       </div>
-      <div className="grid gap-x-8 gap-y-7 md:grid-cols-2 md:gap-y-9 xl:grid-cols-[1fr_1fr_0.82fr] xl:gap-x-8">
+      <div className="grid gap-x-8 gap-y-9 md:grid-cols-2 lg:grid-cols-3">
         {categoryGroups.map((group) => (
-          <CategoryGroupBlock key={group.title} group={group} />
+          <div key={group}>
+            <h3 className="mb-3 text-[13px] font-normal text-muted-foreground">{group}</h3>
+            <ul className="space-y-0.5">
+              {categories
+                .filter((category) => category.group === group)
+                .map((category) => {
+                  const visual = categoryVisuals[category.slug];
+                  const Icon = visual.icon;
+                  return (
+                    <li key={category.slug}>
+                      <Link
+                        to="/categories/$slug"
+                        params={{ slug: category.slug }}
+                        className="group -mx-2 flex items-center gap-2.5 rounded-lg px-2 py-2 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <span
+                          className={cn(
+                            "flex size-8 shrink-0 items-center justify-center rounded-md border",
+                            visual.tileClass,
+                          )}
+                        >
+                          <Icon
+                            className={cn("size-4", visual.iconClass)}
+                            strokeWidth={1.7}
+                            aria-hidden
+                          />
+                        </span>
+                        <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground/90">
+                          {category.name}
+                        </span>
+                        <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                          {getCategoryCount(category.slug)}
+                        </span>
+                        <ChevronRight
+                          className="size-3.5 shrink-0 text-muted-foreground/40 transition-transform group-hover:translate-x-0.5"
+                          aria-hidden
+                        />
+                      </Link>
+                    </li>
+                  );
+                })}
+            </ul>
+          </div>
         ))}
       </div>
     </motion.section>
@@ -330,7 +220,7 @@ function AllSites({ sites }: { sites: Site[] }) {
   );
 }
 
-export function DiscoverContent({ onBrowseCategories }: { onBrowseCategories?: () => void }) {
+export function DiscoverContent() {
   const reducedMotion = useReducedMotion();
   return (
     <main className="mx-auto max-w-6xl px-6 pb-16 sm:px-10">
@@ -342,7 +232,9 @@ export function DiscoverContent({ onBrowseCategories }: { onBrowseCategories?: (
       >
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
           <div className="absolute inset-0 [background-image:radial-gradient(circle,var(--color-border)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_60%_60%_at_50%_45%,#000_10%,transparent_78%)]" />
-          <div className="absolute left-1/2 top-1/2 size-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground/[0.04] blur-3xl" />
+          <div className="absolute left-[34%] top-[18%] size-[420px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(236,72,153,0.16),transparent_70%)] blur-2xl" />
+          <div className="absolute left-[62%] top-[52%] size-[380px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(129,140,248,0.18),transparent_70%)] blur-2xl" />
+          <div className="absolute left-1/2 top-[74%] size-[300px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(45,212,191,0.14),transparent_70%)] blur-2xl" />
         </div>
         <div className="inline-flex items-center gap-3 rounded-full border border-border bg-card/80 py-1 pl-1.5 pr-4 shadow-sm backdrop-blur-sm">
           <div className="flex -space-x-2">
@@ -360,7 +252,7 @@ export function DiscoverContent({ onBrowseCategories }: { onBrowseCategories?: (
             ))}
           </div>
           <span className="text-xs font-medium text-foreground/80 sm:text-sm">
-            Trusted by 10,000+ people
+            Published by 500+ developers
           </span>
         </div>
         <h1 className="font-display text-5xl leading-[1.05] text-foreground sm:text-7xl lg:text-8xl">
@@ -391,7 +283,7 @@ export function DiscoverContent({ onBrowseCategories }: { onBrowseCategories?: (
         <NewAndNoteworthy sites={newestSites} />
         <SiteRow title="Top today" sites={topPickSites} />
         <SiteRow title="Recently released" sites={recentlyReleasedSites} />
-        <Categories onBrowseCategories={onBrowseCategories} />
+        <Categories />
         <PromisingDirectories sites={promisingDirectorySites} />
         <AllSites sites={sites} />
       </motion.div>
