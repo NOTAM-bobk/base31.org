@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "framer-motion";
 import type { ReactNode } from "react";
 import { ArrowUpRight, ChevronRight } from "lucide-react";
+import Aurora from "@/components/aurora";
 import { categoryVisuals } from "@/components/category-visuals";
 import { SiteCard } from "@/components/site-card";
 import { categories, categoryGroups, getCategoryCount } from "@/data/categories";
@@ -230,11 +231,22 @@ export function DiscoverContent() {
         transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.12 }}
         className="relative isolate flex min-h-[460px] flex-col items-center justify-center gap-6 overflow-hidden pb-14 pt-28 text-center sm:min-h-[540px]"
       >
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute inset-0 [background-image:radial-gradient(circle,var(--color-border)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_60%_60%_at_50%_45%,#000_10%,transparent_78%)]" />
-          <div className="absolute left-[34%] top-[18%] size-[420px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(236,72,153,0.16),transparent_70%)] blur-2xl" />
-          <div className="absolute left-[62%] top-[52%] size-[380px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(129,140,248,0.18),transparent_70%)] blur-2xl" />
-          <div className="absolute left-1/2 top-[74%] size-[300px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(45,212,191,0.14),transparent_70%)] blur-2xl" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[600px] overflow-hidden"
+        >
+          <div className="absolute inset-0 opacity-55 dark:opacity-75">
+            <Aurora
+              colorStops={["#5227FF", "#7cff67", "#5227FF"]}
+              amplitude={1}
+              blend={0.5}
+              height={0.45}
+              speed={1}
+              glow={0.6}
+            />
+          </div>
+          <div className="absolute inset-0 [background-image:radial-gradient(circle,var(--color-border)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_60%_60%_at_50%_45%,#000_10%,transparent_78%)] opacity-70" />
+          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-background" />
         </div>
         <div className="inline-flex items-center gap-3 rounded-full border border-border bg-card/80 py-1 pl-1.5 pr-4 shadow-sm backdrop-blur-sm">
           <div className="flex -space-x-2">
