@@ -7,7 +7,6 @@ import { categoryVisuals } from "@/components/category-visuals";
 import { SiteCard } from "@/components/site-card";
 import { categories, categoryGroups, getCategoryCount } from "@/data/categories";
 import { sites, type Site } from "@/data/sites";
-import { cn } from "@/lib/utils";
 
 const trustedAvatars = ["Kai", "Nora", "Sana"];
 
@@ -52,7 +51,7 @@ function SectionHeading({ title, children }: { title: string; children?: ReactNo
 
 function SiteCarousel({ sites }: { sites: Site[] }) {
   return (
-    <ul className="-mx-6 flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto px-6 pb-3 sm:-mx-10 sm:px-10">
+    <ul className="-mx-6 flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto scroll-px-6 px-6 pb-3 [contain:paint] sm:-mx-10 sm:scroll-px-10 sm:px-10">
       {sites.map((site) => (
         <li key={site.url} className="w-72 shrink-0 snap-start sm:w-80">
           <SiteCard site={site} />
@@ -99,7 +98,7 @@ function NewAndNoteworthy({ sites }: { sites: Site[] }) {
   );
 }
 
-function Categories() {
+function Categories({ onOpenCategories }: { onOpenCategories: () => void }) {
   return (
     <motion.section
       initial={{ opacity: 0, y: 40 }}
@@ -116,8 +115,9 @@ function Categories() {
         >
           Categories
         </h2>
-        <Link
-          to="/categories"
+        <button
+          type="button"
+          onClick={onOpenCategories}
           className="group inline-flex shrink-0 items-center gap-0.5 text-[13px] text-muted-foreground transition-colors hover:text-foreground sm:text-sm"
         >
           All categories
@@ -126,7 +126,7 @@ function Categories() {
             strokeWidth={1.75}
             aria-hidden
           />
-        </Link>
+        </button>
       </div>
       <div className="grid gap-x-8 gap-y-9 md:grid-cols-2 lg:grid-cols-3">
         {categoryGroups.map((group) => (
@@ -136,8 +136,7 @@ function Categories() {
               {categories
                 .filter((category) => category.group === group)
                 .map((category) => {
-                  const visual = categoryVisuals[category.slug];
-                  const Icon = visual.icon;
+                  const Icon = categoryVisuals[category.slug].icon;
                   return (
                     <li key={category.slug}>
                       <Link
@@ -145,18 +144,11 @@ function Categories() {
                         params={{ slug: category.slug }}
                         className="group -mx-2 flex items-center gap-2.5 rounded-lg px-2 py-2 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
-                        <span
-                          className={cn(
-                            "flex size-8 shrink-0 items-center justify-center rounded-md border",
-                            visual.tileClass,
-                          )}
-                        >
-                          <Icon
-                            className={cn("size-4", visual.iconClass)}
-                            strokeWidth={1.7}
-                            aria-hidden
-                          />
-                        </span>
+                        <Icon
+                          className="size-4 shrink-0 text-foreground/70 transition-colors group-hover:text-foreground"
+                          strokeWidth={1.6}
+                          aria-hidden
+                        />
                         <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground/90">
                           {category.name}
                         </span>
@@ -190,11 +182,7 @@ function PromisingDirectories({ sites }: { sites: Site[] }) {
       className="border-t border-border py-8 sm:py-10"
     >
       <SectionHeading title="Promising directories" />
-      <div className="grid gap-4 sm:grid-cols-2">
-        {sites.map((site) => (
-          <SiteCard key={site.url} site={site} />
-        ))}
-      </div>
+      <SiteCarousel sites={sites} />
     </motion.section>
   );
 }
@@ -221,7 +209,7 @@ function AllSites({ sites }: { sites: Site[] }) {
   );
 }
 
-export function DiscoverContent() {
+export function DiscoverContent({ onOpenCategories }: { onOpenCategories: () => void }) {
   const reducedMotion = useReducedMotion();
   return (
     <main className="mx-auto max-w-6xl px-6 pb-16 sm:px-10">
@@ -295,7 +283,7 @@ export function DiscoverContent() {
         <NewAndNoteworthy sites={newestSites} />
         <SiteRow title="Top today" sites={topPickSites} />
         <SiteRow title="Recently released" sites={recentlyReleasedSites} />
-        <Categories />
+        <Categories onOpenCategories={onOpenCategories} />
         <PromisingDirectories sites={promisingDirectorySites} />
         <AllSites sites={sites} />
       </motion.div>
