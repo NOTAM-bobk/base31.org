@@ -43,11 +43,16 @@ export function TopNavBar({ className, defaultIndex = 0, activeIndex: controlled
             title={item.label}
             onClick={() => { setLocalIndex(idx); onSelect?.(idx); }}
             className={cn(
-              "relative flex h-10 min-w-[44px] items-center gap-0 rounded-full px-3 py-2 transition-colors duration-200 [&_svg]:size-[22px]",
+              "relative flex h-10 min-w-[44px] items-center gap-0 rounded-full px-3 py-2 transition-[color,background-color,transform,scale] duration-200 motion-safe:active:scale-95 [&_svg]:size-[22px]",
               isActive ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted",
             )}
           >
-            <Icon size={22} strokeWidth={2} aria-hidden />
+            <Icon
+              size={22}
+              strokeWidth={2}
+              aria-hidden
+              className={cn("motion-safe:transition-transform motion-safe:duration-200", isActive && "scale-110")}
+            />
             <motion.div
               initial={false}
               animate={{

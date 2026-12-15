@@ -45,7 +45,7 @@ function GameCard({ game, index }: { game: Game; index: number }) {
       initial={reducedMotion ? false : { opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: 0.08 * index, ease: [0.22, 1, 0.36, 1] }}
-      className="group relative flex flex-col overflow-hidden rounded-xl border border-border bg-card"
+      className="group relative flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-[border-color,box-shadow,translate] duration-300 ease-out hover:border-foreground/20 hover:shadow-[0_14px_34px_-18px_rgb(0_0_0/0.28)] motion-safe:hover:-translate-y-1"
     >
       <div
         className={cn(
@@ -53,7 +53,11 @@ function GameCard({ game, index }: { game: Game; index: number }) {
           game.accent,
         )}
       >
-        <Icon className="size-9" strokeWidth={1.4} aria-hidden />
+        <Icon
+          className="size-9 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-110"
+          strokeWidth={1.4}
+          aria-hidden
+        />
         <span className="absolute right-3 top-3 rounded-full border border-border bg-background/90 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground backdrop-blur-sm">
           Soon
         </span>

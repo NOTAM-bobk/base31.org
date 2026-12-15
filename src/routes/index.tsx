@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useState } from "react";
 import { TopNavBar } from "@/components/ui/top-nav-bar";
 import { CategoriesContent } from "@/components/categories-content";
@@ -30,6 +31,7 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const reducedMotion = useReducedMotion();
 
   const selectTab = (index: number) => {
     setActiveIndex(index);
@@ -39,10 +41,20 @@ function Index() {
   return (
     <div className="min-h-screen overflow-x-clip bg-background">
       <TopNavBar activeIndex={activeIndex} onSelect={selectTab} />
-      {activeIndex === 0 && <DiscoverContent onOpenCategories={() => selectTab(2)} />}
-      {activeIndex === 1 && <RankContent />}
-      {activeIndex === 2 && <CategoriesContent />}
-      {activeIndex === 3 && <GamesContent />}
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={activeIndex}
+          initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          {...(reducedMotion ? {} : { exit: { opacity: 0, y: -6 } })}
+          transition={{ duration: 0.22, ease: "easeOut" }}
+        >
+          {activeIndex === 0 && <DiscoverContent onOpenCategories={() => selectTab(2)} />}
+          {activeIndex === 1 && <RankContent />}
+          {activeIndex === 2 && <CategoriesContent />}
+          {activeIndex === 3 && <GamesContent />}
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 }

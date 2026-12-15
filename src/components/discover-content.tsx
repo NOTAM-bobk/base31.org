@@ -1,18 +1,17 @@
 import { Link } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "framer-motion";
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowUpRight, ChevronRight } from "lucide-react";
 import Aurora from "@/components/aurora";
 import { categoryVisuals } from "@/components/category-visuals";
 import { SiteCard } from "@/components/site-card";
 import { categories, categoryGroups, getCategoryCount } from "@/data/categories";
 import { sites, type Site } from "@/data/sites";
+import { avatarProxyUrl } from "@/lib/image-proxy";
+
+const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 const trustedAvatars = ["Kai", "Nora", "Sana"];
-
-function diceBearAvatar(seed: string) {
-  return `https://api.dicebear.com/10.x/lorelei/svg?seed=${encodeURIComponent(seed)}&backgroundColor=d1d4f9,b6e3f4,c0aede&radius=50`;
-}
 
 const newestSites = sites.slice(0, 6);
 const recentlyReleasedSites = sites.slice(6, 12);
@@ -40,6 +39,52 @@ const promisingDirectorySites = pickSites([
   "https://minigolfspots.com/",
 ]);
 
+const heroContainer = {
+  hidden: { opacity: 0 },
+  show: { opacity: 1, transition: { staggerChildren: 0.09, delayChildren: 0.04 } },
+};
+
+const heroItem = {
+  hidden: { opacity: 0, y: 20 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.65, ease: EASE } },
+};
+
+function HeroAvatar({ seed }: { seed: string }) {
+  const [failed, setFailed] = useState(false);
+  const imageRef = useRef<HTMLImageElement>(null);
+
+  // Catch images that failed before hydration attached the error handler.
+  useEffect(() => {
+    const image = imageRef.current;
+    if (image && image.complete && image.naturalWidth === 0) setFailed(true);
+  });
+
+  if (failed) {
+    return (
+      <span
+        aria-hidden
+        className="flex size-8 items-center justify-center rounded-full border-2 border-card bg-muted text-[11px] font-medium text-muted-foreground"
+      >
+        {seed.charAt(0)}
+      </span>
+    );
+  }
+
+  return (
+    <img
+      ref={imageRef}
+      src={avatarProxyUrl(seed)}
+      alt=""
+      width={32}
+      height={32}
+      loading="eager"
+      decoding="async"
+      className="image-fade-in size-8 rounded-full border-2 border-card bg-muted object-cover"
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
 function SectionHeading({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="mb-6 flex items-center justify-between gap-4">
@@ -49,10 +94,56 @@ function SectionHeading({ title, children }: { title: string; children?: ReactNo
   );
 }
 
-function SiteCarousel({ sites }: { sites: Site[] }) {
+/**
+ * Scroll reveal that always triggers for sections of any height (including
+ * sections taller than the viewport on mobile). `amount: "some"` fires as soon
+ * as any part of the section enters the viewport.
+ */
+function RevealSection({
+  children,
+  className,
+  id,
+  ariaLabel,
+  ariaLabelledBy,
+  delay = 0,
+}: {
+  children: ReactNode;
+  className?: string;
+  id?: string;
+  ariaLabel?: string;
+  ariaLabelledBy?: string;
+  delay?: number;
+}) {
+  const reducedMotion = useReducedMotion();
+
+  if (reducedMotion) {
+    return (
+      <section id={id} aria-label={ariaLabel} aria-labelledby={ariaLabelledBy} className={className}>
+        {children}
+      </section>
+    );
+  }
+
   return (
-    <ul className="-mx-6 flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto scroll-px-6 px-6 pb-3 [contain:paint] sm:-mx-10 sm:scroll-px-10 sm:px-10">
-      {sites.map((site) => (
+    <motion.section
+      id={id}
+      aria-label={ariaLabel}
+      aria-labelledby={ariaLabelledBy}
+      className={className}
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: "some", margin: "0px 0px -48px 0px" }}
+      transition={{ duration: 0.55, ease: EASE, delay }}
+    >
+      {children}
+    </motion.section>
+  );
+}
+
+function SiteCarousel({ sites: carouselSites }: { sites: Site[] }) {
+  return (
+    <ul className="-mx-6 flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto scroll-px-6 px-6 pb-3 pt-1 [contain:paint] sm:-mx-10 sm:scroll-px-10 sm:px-10">
+      {carouselSites.map((site) => (
         <li key={site.url} className="w-72 shrink-0 snap-start sm:w-80">
           <SiteCard site={site} />
         </li>
@@ -61,53 +152,41 @@ function SiteCarousel({ sites }: { sites: Site[] }) {
   );
 }
 
-function SiteRow({ title, sites }: { title: string; sites: Site[] }) {
+function SiteRow({ title, sites: rowSites }: { title: string; sites: Site[] }) {
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      aria-label={title}
-      className="border-t border-border py-8 sm:py-10"
-    >
+    <RevealSection ariaLabel={title} className="border-t border-border py-8 sm:py-10">
       <SectionHeading title={title} />
-      <SiteCarousel sites={sites} />
-    </motion.section>
+      <SiteCarousel sites={rowSites} />
+    </RevealSection>
   );
 }
 
-function NewAndNoteworthy({ sites }: { sites: Site[] }) {
+function NewAndNoteworthy({ sites: rowSites }: { sites: Site[] }) {
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+    <RevealSection
       id="new-and-noteworthy"
-      aria-label="New, and noteworthy"
+      ariaLabel="New, and noteworthy"
       className="scroll-mt-24 border-t border-border py-8 sm:py-10"
     >
       <SectionHeading title="New, and noteworthy">
         <span className="hidden items-center gap-1.5 text-xs text-muted-foreground sm:inline-flex">
-          <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden />
+          <span className="relative flex size-1.5" aria-hidden>
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500/60 motion-reduce:hidden" />
+            <span className="relative inline-flex size-1.5 rounded-full bg-emerald-500" />
+          </span>
           Just landed
         </span>
       </SectionHeading>
-      <SiteCarousel sites={sites} />
-    </motion.section>
+      <SiteCarousel sites={rowSites} />
+    </RevealSection>
   );
 }
 
 function Categories({ onOpenCategories }: { onOpenCategories: () => void }) {
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+    <RevealSection
       id="browse-categories"
-      aria-labelledby="categories-heading"
+      ariaLabelledBy="categories-heading"
       className="scroll-mt-24 border-t border-border py-10 sm:py-14"
     >
       <div className="mb-7 flex items-center justify-between gap-3 sm:mb-8 sm:gap-4">
@@ -124,7 +203,7 @@ function Categories({ onOpenCategories }: { onOpenCategories: () => void }) {
         >
           All categories
           <ChevronRight
-            className="size-4 transition-transform group-hover:translate-x-0.5"
+            className="size-4 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5"
             strokeWidth={1.75}
             aria-hidden
           />
@@ -158,7 +237,7 @@ function Categories({ onOpenCategories }: { onOpenCategories: () => void }) {
                           {getCategoryCount(category.slug)}
                         </span>
                         <ChevronRight
-                          className="size-3.5 shrink-0 text-muted-foreground/40 transition-transform group-hover:translate-x-0.5"
+                          className="size-3.5 shrink-0 text-muted-foreground/40 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5"
                           aria-hidden
                         />
                       </Link>
@@ -169,58 +248,62 @@ function Categories({ onOpenCategories }: { onOpenCategories: () => void }) {
           </div>
         ))}
       </div>
-    </motion.section>
+    </RevealSection>
   );
 }
 
-function PromisingDirectories({ sites }: { sites: Site[] }) {
+function PromisingDirectories({ sites: rowSites }: { sites: Site[] }) {
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+    <RevealSection
       id="promising-directories"
-      aria-label="Promising directories"
+      ariaLabel="Promising directories"
       className="scroll-mt-24 border-t border-border py-8 sm:py-10"
     >
       <SectionHeading title="Promising directories" />
-      <SiteCarousel sites={sites} />
-    </motion.section>
+      <SiteCarousel sites={rowSites} />
+    </RevealSection>
   );
 }
 
-function AllSites({ sites }: { sites: Site[] }) {
+function AllSites({ sites: allSites }: { sites: Site[] }) {
+  // No scroll-reveal here: this grid is taller than the viewport on mobile.
+  // Keeping it always visible avoids a reveal threshold that can never fire.
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.1 }}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+    <section
       id="all-sites"
       aria-label="All sites"
       className="scroll-mt-24 border-t border-border py-8 sm:py-10"
     >
       <SectionHeading title="All sites">
-        <span className="text-xs text-muted-foreground">{sites.length} sites</span>
+        <span className="text-xs text-muted-foreground">{allSites.length} sites</span>
       </SectionHeading>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {sites.map((site) => (
+        {allSites.map((site) => (
           <SiteCard key={site.url} site={site} />
         ))}
       </div>
-    </motion.section>
+    </section>
   );
 }
 
 export function DiscoverContent({ onOpenCategories }: { onOpenCategories: () => void }) {
   const reducedMotion = useReducedMotion();
+  const heroMotion = reducedMotion
+    ? {}
+    : { variants: heroContainer, initial: "hidden" as const, animate: "show" as const };
+  const heroItemMotion = reducedMotion ? {} : { variants: heroItem };
+  const sectionsMotion = reducedMotion
+    ? {}
+    : {
+        initial: { opacity: 0, y: 18 },
+        animate: { opacity: 1, y: 0 },
+        transition: { duration: 0.7, delay: 0.35, ease: EASE },
+      };
+
   return (
     <>
       <motion.header
-        initial={reducedMotion ? false : { opacity: 0, y: 22 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.12 }}
+        {...heroMotion}
         className="relative isolate flex min-h-[460px] w-full flex-col items-center justify-center gap-6 overflow-hidden pb-14 pt-28 text-center sm:min-h-[540px]"
       >
         <div
@@ -240,29 +323,26 @@ export function DiscoverContent({ onOpenCategories }: { onOpenCategories: () => 
           <div className="absolute inset-0 [background-image:radial-gradient(circle,var(--color-border)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_60%_60%_at_50%_45%,#000_10%,transparent_78%)] opacity-70" />
           <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-background" />
         </div>
-        <div className="inline-flex items-center gap-3 rounded-full border border-border bg-card/80 py-1 pl-1.5 pr-4 shadow-sm backdrop-blur-sm">
+        <motion.div
+          {...heroItemMotion}
+          className="inline-flex items-center gap-3 rounded-full border border-border bg-card/80 py-1 pl-1.5 pr-4 shadow-sm backdrop-blur-sm"
+        >
           <div className="flex -space-x-2">
             {trustedAvatars.map((seed) => (
-              <img
-                key={seed}
-                src={diceBearAvatar(seed)}
-                alt=""
-                width={32}
-                height={32}
-                loading="eager"
-                decoding="async"
-                className="size-8 rounded-full border-2 border-card bg-muted object-cover"
-              />
+              <HeroAvatar key={seed} seed={seed} />
             ))}
           </div>
           <span className="text-xs font-medium text-foreground/80 sm:text-sm">
             Published by 500+ developers
           </span>
-        </div>
-        <h1 className="font-display text-5xl leading-[1.05] text-foreground sm:text-7xl lg:text-8xl">
+        </motion.div>
+        <motion.h1
+          {...heroItemMotion}
+          className="font-display text-5xl leading-[1.05] text-foreground sm:text-7xl lg:text-8xl"
+        >
           Find the Undicoverd
-        </h1>
-        <div className="flex flex-col items-center gap-4">
+        </motion.h1>
+        <motion.div {...heroItemMotion} className="flex flex-col items-center gap-4">
           <p className="max-w-md text-sm leading-relaxed text-muted-foreground sm:max-w-xl sm:text-base">
             Find new sites, publish cool sites- In milliseconds
           </p>
@@ -272,19 +352,15 @@ export function DiscoverContent({ onOpenCategories }: { onOpenCategories: () => 
           >
             Submit your site
             <ArrowUpRight
-              className="size-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              className="size-3.5 motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5"
               strokeWidth={1.8}
               aria-hidden
             />
           </a>
-        </div>
+        </motion.div>
       </motion.header>
       <main className="mx-auto max-w-6xl px-6 pb-16 sm:px-10">
-        <motion.div
-          initial={reducedMotion ? false : { opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.35 }}
-        >
+        <motion.div {...sectionsMotion}>
           <NewAndNoteworthy sites={newestSites} />
           <SiteRow title="Top today" sites={topPickSites} />
           <SiteRow title="Recently released" sites={recentlyReleasedSites} />

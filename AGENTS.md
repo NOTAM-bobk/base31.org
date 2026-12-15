@@ -17,5 +17,7 @@
 - The index controls the selected navigation item and renders Discover, Rank, Categories and Games inline, keeping the shared nav visible for every tab.
 - Site entries live in `src/data/sites.ts` as name, link and description; the Discover sections render them directly and do not fetch from a backend.
 - Categories and each site's category assignment live in `src/data/categories.ts`; `/categories` lists every category and `/categories/$slug` lists only that category's sites. Category pages are file routes under `src/routes/categories/`.
-- Site cards are shared through `src/components/site-card.tsx`, which loads each site's favicon and shows its category chip.
+- Site cards are shared through `src/components/site-card.tsx`, which loads each site's favicon and shows its category as light text directly under the card.
+- Remote images (site favicons and hero avatars) load through the same-origin cached proxy route `src/routes/api/image.ts`; URL helpers live in `src/lib/image-proxy.ts` and the caching/allowlist logic lives in `src/lib/image-proxy.server.ts`. Add new remote image hosts to the allowlist there.
+- Scroll reveals use `amount: "some"` (or no reveal for very tall lists) so tall sections still appear on mobile; all motion respects `prefers-reduced-motion`.
 - The site footer is mounted in `src/routes/__root.tsx`; its content lives in `src/components/site-footer.tsx` and the reusable scroll-reveal gradient in `src/components/ui/ruixen-gradient-footer.tsx`.

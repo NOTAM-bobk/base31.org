@@ -46,8 +46,12 @@ export function SiteFooter() {
       <div className="relative z-10 mx-auto w-full max-w-6xl px-6 pt-12 sm:px-10">
         <div className="grid gap-10 pb-10 sm:grid-cols-2 lg:grid-cols-6">
           <div className="lg:col-span-2">
-            <a href="/" className="flex items-center gap-2 text-foreground">
-              <img src="/icon.svg" alt="" className="size-5 rounded-[5px]" />
+            <a href="/" className="group inline-flex items-center gap-2 text-foreground">
+              <img
+                src="/icon.svg"
+                alt=""
+                className="size-5 rounded-[5px] motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:rotate-6 motion-safe:group-hover:scale-105"
+              />
               <span className="font-mono text-sm uppercase tracking-widest">Newbase</span>
             </a>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
@@ -56,7 +60,7 @@ export function SiteFooter() {
 
             <a
               href="/#all-sites"
-              className="mt-6 inline-flex h-9 items-center rounded-md bg-foreground px-4 font-mono text-xs uppercase tracking-wider text-background transition-opacity hover:opacity-90"
+              className="mt-6 inline-flex h-9 items-center rounded-md bg-foreground px-4 font-mono text-xs uppercase tracking-wider text-background transition-[opacity,transform,scale] duration-200 hover:opacity-90 motion-safe:active:scale-95"
             >
               Browse all sites
             </a>
@@ -71,7 +75,7 @@ export function SiteFooter() {
                     <li key={link.label}>
                       <a
                         href={link.href}
-                        className="text-muted-foreground transition-colors hover:text-foreground"
+                        className="inline-block text-muted-foreground transition-[color,transform,translate] duration-200 hover:text-foreground motion-safe:hover:translate-x-0.5"
                       >
                         {link.label}
                       </a>

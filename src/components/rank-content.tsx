@@ -101,7 +101,7 @@ function RankRow({ site, rank, index }: { site: RankedSite; rank: number; index:
       initial={reducedMotion ? false : { opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, delay: index * 0.05, ease: [0.22, 1, 0.36, 1] }}
-      className="flex items-center gap-3 rounded-xl border border-border bg-card p-3 sm:gap-4 sm:p-4"
+      className="flex items-center gap-3 rounded-xl border border-border bg-card p-3 transition-[border-color,box-shadow,transform,translate] duration-200 ease-out hover:border-foreground/20 hover:shadow-sm motion-safe:hover:-translate-y-0.5 sm:gap-4 sm:p-4"
     >
       <div className="flex w-10 shrink-0 flex-col items-center gap-0.5">
         <span className="font-display text-2xl leading-none tabular-nums text-foreground sm:text-3xl">
@@ -130,7 +130,7 @@ function RankRow({ site, rank, index }: { site: RankedSite; rank: number; index:
         aria-label={voted ? `Remove your vote for ${site.name}` : `Vote for ${site.name}`}
         onClick={() => setVoted((value) => !value)}
         className={cn(
-          "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors sm:px-4",
+          "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-[color,background-color,border-color,transform,scale] duration-200 motion-safe:active:scale-95 sm:px-4",
           voted
             ? "border-primary bg-primary text-primary-foreground"
             : "border-border bg-background text-foreground hover:bg-muted",

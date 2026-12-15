@@ -50,7 +50,7 @@ function CategoryPage() {
         All categories
       </Link>
 
-      <header className="mt-6 border-b border-border pb-8 sm:mt-8">
+      <header className="rise-in mt-6 border-b border-border pb-8 sm:mt-8">
         <div className="flex flex-wrap items-center gap-3">
           <span
             className={cn(
@@ -77,18 +77,18 @@ function CategoryPage() {
       </header>
 
       {categorySites.length ? (
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="rise-in mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {categorySites.map((site) => (
             <SiteCard key={site.url} site={site} />
           ))}
         </div>
       ) : (
-        <p className="mt-8 rounded-xl border border-dashed border-border px-6 py-12 text-center text-sm text-muted-foreground">
+        <p className="rise-in mt-8 rounded-xl border border-dashed border-border px-6 py-12 text-center text-sm text-muted-foreground">
           Nothing here yet. New finds land every week.
         </p>
       )}
 
-      <nav aria-label="Other categories" className="mt-14 border-t border-border pt-8">
+      <nav aria-label="Other categories" className="rise-in mt-14 border-t border-border pt-8">
         <h2 className="text-[13px] font-normal uppercase tracking-[0.14em] text-muted-foreground">
           Keep exploring
         </h2>
@@ -101,13 +101,13 @@ function CategoryPage() {
                   to="/categories/$slug"
                   params={{ slug: other.slug }}
                   className={cn(
-                    "group inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground/80 transition-colors hover:border-foreground/20 hover:text-foreground",
+                    "group inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground/80 transition-[color,border-color,transform,translate] duration-200 hover:border-foreground/20 hover:text-foreground motion-safe:hover:-translate-y-0.5",
                   )}
                 >
                   <span className={cn("size-1.5 rounded-full", otherVisual.dotClass)} aria-hidden />
                   {other.name}
                   <ChevronRight
-                    className="size-3 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                    className="size-3 text-muted-foreground transition-transform motion-safe:group-hover:translate-x-0.5"
                     aria-hidden
                   />
                 </Link>

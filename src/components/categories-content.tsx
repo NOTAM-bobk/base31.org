@@ -23,7 +23,9 @@ export function CategoriesContent({ showBackLink = false }: { showBackLink?: boo
 
       <header
         className={
-          showBackLink ? "mt-6 border-b border-border pb-8 sm:mt-8" : "border-b border-border pb-8"
+          showBackLink
+            ? "rise-in mt-6 border-b border-border pb-8 sm:mt-8"
+            : "rise-in border-b border-border pb-8"
         }
       >
         <h1 className="font-display text-5xl leading-none text-foreground sm:text-6xl">
@@ -38,7 +40,7 @@ export function CategoriesContent({ showBackLink = false }: { showBackLink?: boo
         </p>
       </header>
 
-      <div className="mt-10 space-y-12">
+      <div className="rise-in mt-10 space-y-12">
         {categoryGroups.map((group) => (
           <section key={group} aria-labelledby={`group-${group}`}>
             <h2
@@ -60,11 +62,11 @@ export function CategoriesContent({ showBackLink = false }: { showBackLink?: boo
                       key={category.slug}
                       to="/categories/$slug"
                       params={{ slug: category.slug }}
-                      className="group flex h-full flex-col rounded-2xl border border-border bg-card p-5 transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                      className="group flex h-full flex-col rounded-2xl border border-border bg-card p-5 transition-[transform,translate,border-color,box-shadow] duration-300 ease-out hover:border-foreground/20 hover:shadow-[0_14px_34px_-18px_rgb(0_0_0/0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:hover:-translate-y-1 motion-safe:active:scale-[0.995]"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <Icon
-                          className="size-5 text-foreground/70 transition-colors group-hover:text-foreground"
+                          className="size-5 text-foreground/70 transition-colors group-hover:text-foreground motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-110"
                           strokeWidth={1.6}
                           aria-hidden
                         />
@@ -83,7 +85,7 @@ export function CategoriesContent({ showBackLink = false }: { showBackLink?: boo
                       <span className="mt-auto inline-flex items-center gap-0.5 pt-4 text-xs font-medium text-muted-foreground transition-colors group-hover:text-foreground">
                         Browse
                         <ChevronRight
-                          className="size-3.5 transition-transform group-hover:translate-x-0.5"
+                          className="size-3.5 transition-transform motion-safe:group-hover:translate-x-0.5"
                           strokeWidth={1.75}
                           aria-hidden
                         />
