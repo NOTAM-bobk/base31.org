@@ -1,0 +1,280 @@
+import { ChevronDown, LayoutGrid, Search, SearchX, X } from "lucide-react";
+import { useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { categoryVisuals } from "@/components/category-visuals";
+import { SiteCard } from "@/components/site-card";
+import { categories, getCategoryForSite, type CategorySlug } from "@/data/categories";
+import type { DirectorySite } from "@/data/rank";
+import { filterDirectorySites, type DirectoryCategoryFilter } from "@/lib/directory-filter";
+import { cn } from "@/lib/utils";
+
+const CHIP_BASE =
+  "inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition-[border-color,background-color,color,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+const CHIP_ACTIVE = "border-foreground bg-foreground text-background shadow-sm";
+const CHIP_INACTIVE =
+  "border-border bg-background text-foreground/85 hover:border-foreground/20 hover:bg-muted/60";
+
+export function SiteDirectory({ sites }: { sites: readonly DirectorySite[] }) {
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<DirectoryCategoryFilter>("all");
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  // Search runs first so category counts show where matching sites live.
+  const queryMatches = useMemo(() => filterDirectorySites(sites, query, "all"), [query, sites]);
+
+  const categoryCounts = useMemo(() => {
+    const counts: Partial<Record<CategorySlug, number>> = {};
+    for (const site of queryMatches) {
+      const slug = getCategoryForSite(site)?.slug;
+      if (slug) counts[slug] = (counts[slug] ?? 0) + 1;
+    }
+    return counts;
+  }, [queryMatches]);
+
+  const visibleSites = useMemo(
+    () =>
+      category === "all"
+        ? queryMatches
+        : queryMatches.filter((site) => getCategoryForSite(site)?.slug === category),
+    [category, queryMatches],
+  );
+
+  const trimmedQuery = query.trim();
+  const activeCategory =
+    category === "all" ? undefined : categories.find((item) => item.slug === category);
+  const hasFilters = trimmedQuery.length > 0 || category !== "all";
+  const siteCountLabel = sites.length === 1 ? "site" : "sites";
+
+  const clearSearch = () => {
+    setQuery("");
+    searchRef.current?.focus();
+  };
+
+  const clearFilters = () => {
+    setQuery("");
+    setCategory("all");
+    searchRef.current?.focus();
+  };
+
+  const handleSearchKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "Escape" && query) {
+      event.preventDefault();
+      setQuery("");
+    }
+  };
+
+  const emptyTitle = trimmedQuery
+    ? activeCategory
+      ? `No sites in ${activeCategory.name} match “${trimmedQuery}”`
+      : `No sites match “${trimmedQuery}”`
+    : activeCategory
+      ? `No sites in ${activeCategory.name} yet`
+      : "No sites yet";
+
+  return (
+    <section
+      id="all-sites"
+      aria-labelledby="all-sites-heading"
+      className="scroll-mt-24 border-t border-border py-8 sm:py-10"
+    >
+      <div className="mb-6">
+        <h2
+          id="all-sites-heading"
+          className="font-display text-[1.85rem] font-semibold leading-none tracking-[-0.04em] text-foreground sm:text-[2.35rem]"
+        >
+          All sites
+        </h2>
+        <p className="mt-2 max-w-lg text-sm text-muted-foreground">
+          Search the full directory or narrow it by category.
+        </p>
+      </div>
+
+      <div
+        role="search"
+        aria-label="Search all sites"
+        className="rounded-[24px] border border-border/80 bg-card p-3 shadow-[0_1px_0_0_rgba(255,255,255,0.8)_inset,0_18px_44px_-38px_rgba(21,19,30,0.5)] sm:p-4"
+      >
+        <div className="relative">
+          <label htmlFor="site-directory-search" className="sr-only">
+            Search sites
+          </label>
+          <Search
+            className="pointer-events-none absolute left-4 top-1/2 size-[18px] -translate-y-1/2 text-muted-foreground"
+            strokeWidth={1.9}
+            aria-hidden="true"
+          />
+          <input
+            ref={searchRef}
+            id="site-directory-search"
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={handleSearchKeyDown}
+            placeholder="Search name or description"
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            enterKeyHint="search"
+            aria-controls="site-directory-results"
+            className="h-12 w-full rounded-2xl border border-input bg-background pl-11 pr-11 text-[15px] font-medium text-foreground outline-none transition-[border-color,box-shadow] duration-200 placeholder:font-normal placeholder:text-muted-foreground/75 focus:border-brand focus:ring-4 focus:ring-brand/10 [&::-webkit-search-cancel-button]:hidden"
+          />
+          {query ? (
+            <button
+              type="button"
+              aria-label="Clear search"
+              onClick={clearSearch}
+              className="absolute right-1.5 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            >
+              <X className="size-4" strokeWidth={2} aria-hidden="true" />
+            </button>
+          ) : null}
+        </div>
+
+        <div className="mt-3">
+          <div className="relative sm:hidden">
+            <label htmlFor="site-directory-category" className="sr-only">
+              Filter by category
+            </label>
+            <select
+              id="site-directory-category"
+              value={category}
+              onChange={(event) => setCategory(event.target.value as DirectoryCategoryFilter)}
+              className="h-11 w-full appearance-none rounded-2xl border border-input bg-background pl-4 pr-10 text-sm font-medium text-foreground outline-none transition-[border-color,box-shadow] duration-200 focus:border-brand focus:ring-4 focus:ring-brand/10"
+            >
+              <option value="all">All categories ({queryMatches.length})</option>
+              {categories.map((item) => (
+                <option key={item.slug} value={item.slug}>
+                  {item.name} ({categoryCounts[item.slug] ?? 0})
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+              strokeWidth={2}
+              aria-hidden="true"
+            />
+          </div>
+
+          <div
+            role="group"
+            aria-label="Filter by category"
+            className="hidden flex-wrap gap-2 sm:flex"
+          >
+            <button
+              type="button"
+              aria-pressed={category === "all"}
+              onClick={() => setCategory("all")}
+              className={cn(CHIP_BASE, category === "all" ? CHIP_ACTIVE : CHIP_INACTIVE)}
+            >
+              <LayoutGrid className="size-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+              All
+              <span
+                className={cn(
+                  "text-[11px] tabular-nums",
+                  category === "all" ? "text-background/70" : "text-muted-foreground",
+                )}
+              >
+                {queryMatches.length}
+              </span>
+            </button>
+
+            {categories.map((item) => {
+              const visual = categoryVisuals[item.slug];
+              const Icon = visual.icon;
+              const active = category === item.slug;
+              const count = categoryCounts[item.slug] ?? 0;
+
+              return (
+                <button
+                  key={item.slug}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setCategory(item.slug)}
+                  className={cn(CHIP_BASE, active ? CHIP_ACTIVE : CHIP_INACTIVE)}
+                >
+                  <Icon
+                    className={cn(
+                      "size-3.5 shrink-0",
+                      active ? "text-background" : visual.iconClass,
+                    )}
+                    strokeWidth={2}
+                    aria-hidden="true"
+                  />
+                  {item.name}
+                  <span
+                    className={cn(
+                      "text-[11px] tabular-nums",
+                      active ? "text-background/70" : "text-muted-foreground",
+                    )}
+                  >
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      <div className="mb-4 mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <p
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          className="text-sm text-muted-foreground"
+        >
+          {hasFilters ? (
+            <>
+              Showing <span className="font-semibold text-foreground">{visibleSites.length}</span>{" "}
+              of {sites.length} {siteCountLabel}
+            </>
+          ) : (
+            <>
+              <span className="font-semibold text-foreground">{sites.length}</span> {siteCountLabel}{" "}
+              in the directory
+            </>
+          )}
+        </p>
+        {hasFilters ? (
+          <button
+            type="button"
+            onClick={clearFilters}
+            className="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          >
+            <X className="size-3.5" strokeWidth={2.2} aria-hidden="true" />
+            Clear filters
+          </button>
+        ) : null}
+      </div>
+
+      {visibleSites.length > 0 ? (
+        <div id="site-directory-results" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {visibleSites.map((site) => (
+            <SiteCard key={site.url} site={site} />
+          ))}
+        </div>
+      ) : (
+        <div
+          id="site-directory-results"
+          className="rounded-[22px] border border-dashed border-border bg-muted/20 px-5 py-12 text-center sm:py-16"
+        >
+          <span className="mx-auto flex size-11 items-center justify-center rounded-2xl bg-brand-soft text-brand">
+            <SearchX className="size-5" strokeWidth={1.9} aria-hidden="true" />
+          </span>
+          <h3 className="mt-4 text-base font-semibold tracking-[-0.015em] text-foreground">
+            {emptyTitle}
+          </h3>
+          <p className="mx-auto mt-1.5 max-w-sm text-sm leading-relaxed text-muted-foreground">
+            Try another word or choose a different category.
+          </p>
+          <button
+            type="button"
+            onClick={clearFilters}
+            className="mt-5 inline-flex h-10 items-center justify-center rounded-full bg-foreground px-4 text-sm font-semibold text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          >
+            Clear search and filters
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}

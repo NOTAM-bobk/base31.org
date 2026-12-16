@@ -5,6 +5,7 @@ import { ArrowUpRight, ChevronRight, Trophy } from "lucide-react";
 import Aurora from "@/components/aurora";
 import { categoryVisuals } from "@/components/category-visuals";
 import { SiteCard } from "@/components/site-card";
+import { SiteDirectory } from "@/components/site-directory";
 import { categories, categoryGroups, getCategoryForSite } from "@/data/categories";
 import { rankSites, type DirectorySite } from "@/data/rank";
 import { useAllSites, useDirectory } from "@/lib/directory-store";
@@ -339,27 +340,6 @@ function TopToday({
   );
 }
 
-function AllSites({ sites: allSites }: { sites: DirectorySite[] }) {
-  // No scroll-reveal here: this grid is taller than the viewport on mobile.
-  // Keeping it always visible avoids a reveal threshold that can never fire.
-  return (
-    <section
-      id="all-sites"
-      aria-label="All sites"
-      className="scroll-mt-24 border-t border-border py-8 sm:py-10"
-    >
-      <SectionHeading title="All sites">
-        <span className="text-xs text-muted-foreground">{allSites.length} sites</span>
-      </SectionHeading>
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {allSites.map((site) => (
-          <SiteCard key={site.url} site={site} />
-        ))}
-      </div>
-    </section>
-  );
-}
-
 export function DiscoverContent({ onOpenCategories }: { onOpenCategories: () => void }) {
   const reducedMotion = useReducedMotion();
   const allSites = useAllSites();
@@ -487,7 +467,8 @@ export function DiscoverContent({ onOpenCategories }: { onOpenCategories: () => 
           <SiteRow title="Recently released" sites={recentlyReleasedSites} />
           <Categories counts={categoryCounts} onOpenCategories={onOpenCategories} />
           <PromisingDirectories sites={promisingDirectorySites} />
-          <AllSites sites={allSites} />
+          {/* No scroll-reveal here: this grid is taller than the viewport on mobile. */}
+          <SiteDirectory sites={allSites} />
         </motion.div>
       </main>
     </>
