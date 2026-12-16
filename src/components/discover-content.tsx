@@ -316,10 +316,18 @@ export function DiscoverContent({ onOpenCategories }: { onOpenCategories: () => 
               amplitude={1}
               blend={0.5}
               height={0.45}
-              speed={1}
-              glow={0.6}
+              speed={1.4}
+              glow={0.8}
             />
           </div>
+          {!reducedMotion ? (
+            <motion.div
+              aria-hidden="true"
+              className="pointer-events-none absolute -left-1/4 top-1/4 size-[42rem] rounded-full bg-[radial-gradient(circle,rgba(82,39,255,0.22),transparent_60%)] blur-3xl"
+              animate={{ x: [0, 60, -40, 0], y: [0, -30, 40, 0], scale: [1, 1.08, 0.96, 1] }}
+              transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
+            />
+          ) : null}
           <div className="absolute inset-0 [background-image:radial-gradient(circle,var(--color-border)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_60%_60%_at_50%_45%,#000_10%,transparent_78%)] opacity-70" />
           <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-background" />
         </div>
@@ -348,11 +356,11 @@ export function DiscoverContent({ onOpenCategories }: { onOpenCategories: () => 
           </p>
           <a
             href="#"
-            className="group inline-flex items-center gap-1 text-sm text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground"
+            className="group inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-medium text-background transition-[opacity,transform,scale] duration-200 hover:opacity-90 motion-safe:active:scale-95 sm:text-base"
           >
-            Submit your site
+            Get a DR backlink of 73
             <ArrowUpRight
-              className="size-3.5 motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5"
+              className="size-4 motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5"
               strokeWidth={1.8}
               aria-hidden
             />

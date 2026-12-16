@@ -6,6 +6,7 @@ import { CategoriesContent } from "@/components/categories-content";
 import { DiscoverContent } from "@/components/discover-content";
 import { RankContent } from "@/components/rank-content";
 import { GamesContent } from "@/components/games-content";
+import { ProfileContent } from "@/components/profile-content";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -53,6 +54,7 @@ function Index() {
           {activeIndex === 1 && <RankContent />}
           {activeIndex === 2 && <CategoriesContent />}
           {activeIndex === 3 && <GamesContent />}
+          {activeIndex === 4 && <ProfileContent />}
         </motion.div>
       </AnimatePresence>
     </div>

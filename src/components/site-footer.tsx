@@ -87,6 +87,13 @@ export function SiteFooter() {
           </nav>
         </div>
 
+        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t border-border/60 pb-2 pt-6 font-mono text-xs uppercase tracking-wider text-muted-foreground">
+          <a href="/blog" className="transition-colors hover:text-foreground">Blog</a>
+          <a href="/privacy" className="transition-colors hover:text-foreground">Privacy Policy</a>
+          <a href="/terms" className="transition-colors hover:text-foreground">Terms</a>
+          <a href="/cookies" className="transition-colors hover:text-foreground">Cookies</a>
+        </div>
+
         <div className="flex flex-col items-center justify-between gap-3 border-t border-border/60 pb-2 pt-6 font-mono text-xs uppercase tracking-wider text-muted-foreground sm:flex-row">
           <span>© 2026 Newbase</span>
           <span className="flex items-center gap-2">
