@@ -17,6 +17,7 @@ import { Route as SubmitRouteImport } from './routes/submit'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ApiDirectoryRouteImport } from './routes/api/directory'
 import { Route as ApiImageRouteImport } from './routes/api/image'
+import { Route as ApiScreenshotRouteImport } from './routes/api/screenshot'
 import { Route as CategoriesIndexRouteImport } from './routes/categories/index'
 import { Route as CategoriesSlugRouteImport } from './routes/categories/$slug'
 
@@ -60,6 +61,11 @@ const ApiImageRoute = ApiImageRouteImport.update({
   path: '/api/image',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiScreenshotRoute = ApiScreenshotRouteImport.update({
+  id: '/api/screenshot',
+  path: '/api/screenshot',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CategoriesIndexRoute = CategoriesIndexRouteImport.update({
   id: '/categories/',
   path: '/categories/',
@@ -80,6 +86,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/api/directory': typeof ApiDirectoryRoute
   '/api/image': typeof ApiImageRoute
+  '/api/screenshot': typeof ApiScreenshotRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/categories/': typeof CategoriesIndexRoute
 }
@@ -92,6 +99,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/api/directory': typeof ApiDirectoryRoute
   '/api/image': typeof ApiImageRoute
+  '/api/screenshot': typeof ApiScreenshotRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/categories': typeof CategoriesIndexRoute
 }
@@ -105,6 +113,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/api/directory': typeof ApiDirectoryRoute
   '/api/image': typeof ApiImageRoute
+  '/api/screenshot': typeof ApiScreenshotRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/categories/': typeof CategoriesIndexRoute
 }
@@ -119,6 +128,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/api/directory'
     | '/api/image'
+    | '/api/screenshot'
     | '/categories/$slug'
     | '/categories/'
   fileRoutesByTo: FileRoutesByTo
@@ -131,6 +141,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/api/directory'
     | '/api/image'
+    | '/api/screenshot'
     | '/categories/$slug'
     | '/categories'
   id:
@@ -143,6 +154,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/api/directory'
     | '/api/image'
+    | '/api/screenshot'
     | '/categories/$slug'
     | '/categories/'
   fileRoutesById: FileRoutesById
@@ -156,6 +168,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   ApiDirectoryRoute: typeof ApiDirectoryRoute
   ApiImageRoute: typeof ApiImageRoute
+  ApiScreenshotRoute: typeof ApiScreenshotRoute
   CategoriesSlugRoute: typeof CategoriesSlugRoute
   CategoriesIndexRoute: typeof CategoriesIndexRoute
 }
@@ -218,6 +231,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiImageRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/screenshot': {
+      id: '/api/screenshot'
+      path: '/api/screenshot'
+      fullPath: '/api/screenshot'
+      preLoaderRoute: typeof ApiScreenshotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/categories/': {
       id: '/categories/'
       path: '/categories'
@@ -244,6 +264,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   ApiDirectoryRoute: ApiDirectoryRoute,
   ApiImageRoute: ApiImageRoute,
+  ApiScreenshotRoute: ApiScreenshotRoute,
   CategoriesSlugRoute: CategoriesSlugRoute,
   CategoriesIndexRoute: CategoriesIndexRoute,
 }

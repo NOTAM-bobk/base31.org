@@ -30,4 +30,12 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).toBe("/api/directory");
   });
+
+  it("matches the screenshot proxy API route", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    const matches = router.matchRoutes("/api/screenshot");
+
+    expect(matches.at(-1)?.routeId).toBe("/api/screenshot");
+  });
 });

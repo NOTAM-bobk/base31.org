@@ -1,9 +1,11 @@
-import { ArrowUpRight, Globe2 } from "lucide-react";
-import { categoryVisuals } from "@/components/category-visuals";
+import { ArrowUpRight, Globe2, ImageOff } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { categoryVisuals, type CategoryVisual } from "@/components/category-visuals";
 import { SiteFavicon } from "@/components/site-favicon";
 import { VoteButton } from "@/components/vote-button";
 import { getCategoryForSite } from "@/data/categories";
 import type { DirectorySite } from "@/data/rank";
+import { screenshotProxyUrl } from "@/lib/image-proxy";
 import { siteHost } from "@/lib/site-url";
 import { cn } from "@/lib/utils";
 
@@ -16,62 +18,101 @@ const FALLBACK_VISUAL = {
   iconClass: "text-brand",
 };
 
+type CoverStatus = "idle" | "loading" | "loaded" | "failed";
+
+function SiteCoverFallback({
+  site,
+  host,
+  visual,
+  showUnavailable,
+}: {
+  site: DirectorySite;
+  host: string;
+  visual: CategoryVisual | undefined;
+  showUnavailable: boolean;
+}) {
+  const Icon = visual?.icon ?? FALLBACK_VISUAL.icon;
+
+  return (
+    <div className="absolute inset-0">
+      <div className="absolute inset-0 opacity-45 [background-image:radial-gradient(rgba(15,23,42,0.25)_1px,transparent_1px)] [background-size:12px_12px] [mask-image:linear-gradient(to_bottom,black,transparent_88%)] dark:[background-image:radial-gradient(rgba(255,255,255,0.22)_1px,transparent_1px)]" />
+      <div className="absolute -right-10 -top-14 size-36 rounded-full bg-white/45 blur-2xl dark:bg-white/10" />
+      <div className="relative flex h-full flex-col items-center justify-center px-6 pb-1 text-center">
+        <span
+          className={cn(
+            "flex size-10 items-center justify-center rounded-[13px] text-white shadow-[0_10px_22px_-12px_rgba(15,23,42,0.65)] sm:size-11",
+            visual?.solidClass ?? FALLBACK_VISUAL.solidClass,
+          )}
+        >
+          <Icon className="size-5" strokeWidth={2} aria-hidden="true" />
+        </span>
+        <p className="mt-2.5 line-clamp-2 max-w-[15rem] text-[14px] font-semibold leading-snug tracking-[-0.02em] text-slate-900 sm:text-[15px] dark:text-white">
+          {site.name || "Your site"}
+        </p>
+        <p className="mt-1 max-w-[14rem] truncate text-[11px] font-medium text-slate-700/70 dark:text-white/65">
+          {host || "your-site.com"}
+        </p>
+      </div>
+      {showUnavailable ? (
+        <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full border border-white/60 bg-white/80 px-2 py-0.5 text-[10px] font-medium text-slate-600 shadow-sm backdrop-blur-sm dark:border-white/10 dark:bg-slate-950/50 dark:text-white/75">
+          <ImageOff className="size-3" strokeWidth={2} aria-hidden="true" />
+          Preview unavailable
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
 function SiteCover({ site, host }: { site: DirectorySite; host: string }) {
   const category = getCategoryForSite(site);
   const visual = category ? categoryVisuals[category.slug] : undefined;
-  const Icon = visual?.icon ?? FALLBACK_VISUAL.icon;
-  const displayHost = host || "your-site.com";
-  const solidClass = visual?.solidClass ?? FALLBACK_VISUAL.solidClass;
+  const screenshotUrl = site.url ? screenshotProxyUrl(site.url) : "";
+  const [status, setStatus] = useState<CoverStatus>(screenshotUrl ? "loading" : "idle");
+  const imageRef = useRef<HTMLImageElement>(null);
+
+  useEffect(() => {
+    setStatus(screenshotUrl ? "loading" : "idle");
+  }, [screenshotUrl]);
+
+  // Catch screenshots that finished loading or failed before hydration.
+  useEffect(() => {
+    if (!screenshotUrl || status === "idle" || status === "failed") return;
+    const image = imageRef.current;
+    if (!image || !image.complete) return;
+    setStatus(image.naturalWidth > 0 ? "loaded" : "failed");
+  }, [screenshotUrl, status]);
 
   return (
     <div
       aria-hidden="true"
       className={cn(
-        "relative aspect-[16/9] overflow-hidden rounded-[16px] border border-slate-900/[0.06] bg-gradient-to-br",
+        "relative aspect-[16/9] overflow-hidden rounded-[16px] border border-slate-900/[0.06] bg-gradient-to-br dark:border-white/10",
         visual?.coverClass ?? FALLBACK_VISUAL.coverClass,
       )}
     >
-      <div className="absolute inset-0 opacity-50 [background-image:radial-gradient(rgba(15,23,42,0.28)_1px,transparent_1px)] [background-size:12px_12px] [mask-image:linear-gradient(to_bottom,black,transparent_75%)] dark:[background-image:radial-gradient(rgba(255,255,255,0.24)_1px,transparent_1px)]" />
-      <div className="absolute -right-10 -top-14 size-36 rounded-full bg-white/45 blur-2xl dark:bg-white/10" />
-      <div className="absolute left-3.5 top-2.5 flex size-6 items-center justify-center rounded-lg bg-white/60 text-slate-900/65 shadow-sm ring-1 ring-white/50 backdrop-blur-sm dark:bg-white/10 dark:text-white/75 dark:ring-white/10">
-        <Icon className="size-3.5" strokeWidth={2} />
-      </div>
-
-      <div className="absolute inset-x-3.5 bottom-0 top-9 overflow-hidden rounded-t-[14px] border border-b-0 border-slate-900/10 bg-white shadow-[0_18px_40px_-18px_rgba(15,23,42,0.45)] motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover/card:-translate-y-1">
-        <div className="flex h-7 items-center gap-1.5 border-b border-slate-900/[0.06] bg-slate-50/90 px-2.5">
-          <span className="size-1.5 rounded-full bg-rose-400" />
-          <span className="size-1.5 rounded-full bg-amber-400" />
-          <span className="size-1.5 rounded-full bg-emerald-400" />
-          <span className="mx-1 flex h-4 min-w-0 flex-1 items-center justify-center truncate rounded-full bg-white px-2 text-[9px] font-medium text-slate-500 ring-1 ring-slate-900/[0.05]">
-            {displayHost}
-          </span>
-          <span className="w-4 shrink-0" />
-        </div>
-
-        <div className="flex gap-2.5 px-3 pb-3 pt-2.5 sm:gap-3 sm:px-3.5 sm:pt-3">
-          <span
-            className={cn(
-              "flex size-8 shrink-0 items-center justify-center rounded-[9px] text-xs font-bold text-white shadow-sm sm:size-9 sm:text-[13px]",
-              solidClass,
-            )}
-          >
-            <Icon className="size-4" strokeWidth={2.2} />
-          </span>
-          <div className="min-w-0 flex-1 pt-0.5">
-            <p className="truncate text-[12px] font-semibold leading-tight tracking-[-0.02em] text-slate-900 sm:text-[13px]">
-              {site.name || "Your site"}
-            </p>
-            <div className="mt-2 h-1.5 w-11/12 rounded-full bg-slate-200" />
-            <div className="mt-1.5 h-1.5 w-3/5 rounded-full bg-slate-100" />
-          </div>
-        </div>
-
-        <div className="mt-2 grid h-9 grid-cols-3 gap-2 px-3 sm:px-3.5">
-          <span className={cn("rounded-[8px] opacity-80", solidClass)} />
-          <span className="rounded-[8px] bg-slate-100" />
-          <span className="rounded-[8px] bg-slate-50 ring-1 ring-slate-900/[0.04]" />
-        </div>
-      </div>
+      <SiteCoverFallback
+        site={site}
+        host={host}
+        visual={visual}
+        showUnavailable={status === "failed"}
+      />
+      {screenshotUrl && status !== "failed" ? (
+        <img
+          ref={imageRef}
+          key={screenshotUrl}
+          src={screenshotUrl}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          onLoad={() => setStatus("loaded")}
+          onError={() => setStatus("failed")}
+          className={cn(
+            "absolute inset-0 size-full object-cover object-top transition-[opacity,transform] duration-500 ease-out motion-safe:group-hover/card:scale-[1.03]",
+            status === "loaded" ? "opacity-100" : "opacity-0",
+          )}
+        />
+      ) : null}
     </div>
   );
 }
