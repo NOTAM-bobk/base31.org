@@ -131,4 +131,36 @@ describe("directory search and filters", () => {
     expect(screen.getByRole("link", { name: "TypingTest.si" })).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Showing 1 of 5 sites");
   });
+
+  it("shows 7 sites first and loads 10 more on each Load more click", () => {
+    const manySites: DirectorySite[] = Array.from({ length: 25 }, (_, index) => ({
+      name: `Sample Site ${index + 1}`,
+      url: `https://sample-${index + 1}.example/`,
+      description: `A sample site numbered ${index + 1} for pagination checks.`,
+    }));
+    render(<SiteDirectory sites={manySites} />);
+
+    expect(screen.getAllByRole("article")).toHaveLength(7);
+    expect(screen.getByRole("status")).toHaveTextContent("Showing 7 of 25 sites");
+    expect(screen.getByText("18 more sites to explore")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Load more" }));
+
+    expect(screen.getAllByRole("article")).toHaveLength(17);
+    expect(screen.getByRole("status")).toHaveTextContent("Showing 17 of 25 sites");
+    expect(screen.getByText("8 more sites to explore")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Load more" }));
+
+    expect(screen.getAllByRole("article")).toHaveLength(25);
+    expect(screen.getByRole("status")).toHaveTextContent("25 sites in the directory");
+    expect(screen.queryByRole("button", { name: "Load more" })).toBeNull();
+
+    // A new search starts again from the first short page.
+    const search = screen.getByRole("searchbox", { name: "Search sites" });
+    fireEvent.change(search, { target: { value: "Sample" } });
+
+    expect(screen.getAllByRole("article")).toHaveLength(7);
+    expect(screen.getByRole("status")).toHaveTextContent("Showing 7 of 25 sites");
+  });
 });

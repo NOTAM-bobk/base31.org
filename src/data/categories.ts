@@ -265,6 +265,135 @@ export const categoryAssignments: Record<string, CategorySlug> = {
   "https://acehangar.com/": "reference",
   "https://aion2classfinder.com/": "reference",
   "https://www.whocriedagi.com/": "reference",
+
+  // ---------------------------------------------------------------------------
+  // Sites submitted to base31.org (base31 config/submissions.json, 92 entries)
+  // ---------------------------------------------------------------------------
+
+  // Games & puzzles
+  "https://wordpuzzleworld.com/": "games",
+  "https://playschizle.com/": "games",
+  "https://coogame.org/": "games",
+  "https://fortillion.net/": "games",
+  "https://diedhere-ak6.pages.dev/play": "games",
+  "https://games.betterthanhtml.com/395-proof-or-bluff.html": "games",
+  "https://meldlive.fun": "games",
+  "https://rigged.today/": "games",
+  "https://yeet-a-snowman.vercel.app/": "games",
+  "https://landlordia.app": "games",
+  "https://catsudoku.org/pet-the-cat?utm_source=base31&utm_medium=referral&utm_campaign=pet_the_cat_launch":
+    "games",
+  "https://mydistraction.ai/play/vent?pick=boss&utm_source=base31&utm_medium=directory&utm_campaign=first_play&utm_content=v3_office":
+    "games",
+  "https://www.farting-game.com/": "games",
+  "https://birdgacha.com/": "games",
+  "https://wowarenabrowser.com": "games",
+  "https://squishyloop.com/": "games",
+  "https://goodbuild.cc": "games",
+  "https://craftyourcat.com/": "games",
+  "https://lifesimulatorgames.com": "games",
+
+  // Quizzes & tests
+  "https://room-rubato.vercel.app/": "quizzes",
+  "https://deretests.com/": "quizzes",
+  "https://harrypotterhousequiz.net/": "quizzes",
+  "https://sinvela.com/": "quizzes",
+  "https://quizlantern.com/": "quizzes",
+  "https://vicelet.com/": "quizzes",
+
+  // Music & media
+  "https://customsong.vip/": "media",
+  "https://stiksound.org/": "media",
+  "https://stickersconsonido.net": "media",
+  "https://louderkit.com/": "media",
+  "https://botflix.tv": "media",
+  "https://baochilizhi.com/": "media",
+  "https://findmyaudiotwin.one/": "media",
+  "https://nightcore.tools/": "media",
+  "https://tryklakk.com/en/keyboard-sounds/": "media",
+  "https://whatyoudontknow.org/": "media",
+  "https://ambientsound.online/": "media",
+
+  // Kids & family
+  "https://glowmytree.com/": "kids",
+  "https://merry-pass-party.classyalgae32.chatgpt.site/?src=base31": "kids",
+  "https://hopeofthepantheon.me/christmas-story/start/?lang=en": "kids",
+  "https://lightmycake.com": "kids",
+  "https://decoratemytree.app": "kids",
+
+  // AI tools
+  "https://removetext.video/": "ai-tools",
+  "https://voiceaichecker.com/": "ai-tools",
+  "https://reincarna.lid-radar.online/": "ai-tools",
+  "https://momentrescue.com/": "ai-tools",
+
+  // Creative & design
+  "https://namegenhub.com/name-combiner/": "design",
+  "https://1039.ai/": "design",
+  "https://delete2026.pages.dev/?utm_source=base31": "design",
+  "https://kaomojibox.com/": "design",
+  "https://worldstokeep.com/": "design",
+  "https://gptisgod.com/100": "design",
+  "https://mandalamaker.online/": "design",
+  "https://artcraftguide.org/tools/creative-app-finder/": "design",
+  "https://bannerpixel.com/": "design",
+
+  // Photo & video
+  "https://makelowquality.com/image-quality-reducer/": "photography",
+  "https://tobidase.co.jp/demo/photo-frame": "photography",
+
+  // Printables & paper craft
+  "https://mazegenerator.app/": "printables",
+
+  // Tech & software
+  "https://nvme.info/": "developer",
+
+  // Directories
+  "https://mbggn.com/": "directories",
+  "https://play-free.games/": "directories",
+  "https://toolmarina.com/": "directories",
+  "https://playunblocked.github.io/": "directories",
+
+  // Productivity
+  "https://punchclockcalculator.com/": "productivity",
+  "https://dough-calculator.com/": "productivity",
+  "https://freightclass.app/": "productivity",
+  "https://listmatcher.com/": "productivity",
+  "https://printcalc3d.com/": "productivity",
+  "https://ez.lol/": "productivity",
+  "https://mealpickerwheel.com/": "productivity",
+  "https://checkrows-lab.dewy-yew-3317.chatgpt.site/en/offline-quote-maker?ref=base31":
+    "productivity",
+  "https://next-move-beta.key9997.chatgpt.site/side-quests": "productivity",
+
+  // Money & finance
+  "https://www.menloinsurance.com/library/cost-calculator": "finance",
+
+  // Health & reflection
+  "https://endlesslove.us/": "wellbeing",
+  "https://momentalsleep.com/tools/sleep-sounds-mixer": "wellbeing",
+  "https://smallchoicescount.com": "wellbeing",
+  "https://petmemorialhall.com/hall": "wellbeing",
+  "https://shouldi.fyi/": "wellbeing",
+
+  // Community & social
+  "https://adventwithafriend.com/": "community",
+  "https://adventcalendar.day/": "community",
+  "https://adventwithfriends.zone/": "community",
+  "https://santaloop.site/": "community",
+  "https://togetherbits.com/work/5a90d858-d14f-40b8-89d1-d9971400e06a": "community",
+  "https://greatwesternpartnerscorp.com/five-million": "community",
+  "https://friendtagwall.com/": "community",
+
+  // Reference & learning
+  "https://mekiru.com/": "reference",
+  "https://vodkagta.com/#checker": "reference",
+  "https://parmetertech.com/learn/how-to-calculate-dli": "reference",
+  "https://www.answerdig.com/": "reference",
+  "https://www.best-gbagames.com/pokemon/weakness-chart/": "reference",
+  "https://master-magical-key-free-map.people-of-pe-9018.chatgpt.site/full-map/": "reference",
+  "https://hamburgerhillgame.com": "reference",
+  "https://tarotmeaning.net": "reference",
 };
 
 export function getCategory(slug: string) {

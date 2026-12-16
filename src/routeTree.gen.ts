@@ -15,6 +15,7 @@ import { Route as GuidelinesRouteImport } from './routes/guidelines'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SubmitRouteImport } from './routes/submit'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiDirectoryRouteImport } from './routes/api/directory'
 import { Route as ApiImageRouteImport } from './routes/api/image'
 import { Route as ApiScreenshotRouteImport } from './routes/api/screenshot'
@@ -51,6 +52,11 @@ const SubmitRoute = SubmitRouteImport.update({
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiChatRoute = ApiChatRouteImport.update({
+  id: '/api/chat',
+  path: '/api/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiDirectoryRoute = ApiDirectoryRouteImport.update({
@@ -96,6 +102,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/submit': typeof SubmitRoute
   '/terms': typeof TermsRoute
+  '/api/chat': typeof ApiChatRoute
   '/api/directory': typeof ApiDirectoryRoute
   '/api/image': typeof ApiImageRoute
   '/api/screenshot': typeof ApiScreenshotRoute
@@ -111,6 +118,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/submit': typeof SubmitRoute
   '/terms': typeof TermsRoute
+  '/api/chat': typeof ApiChatRoute
   '/api/directory': typeof ApiDirectoryRoute
   '/api/image': typeof ApiImageRoute
   '/api/screenshot': typeof ApiScreenshotRoute
@@ -127,6 +135,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/submit': typeof SubmitRoute
   '/terms': typeof TermsRoute
+  '/api/chat': typeof ApiChatRoute
   '/api/directory': typeof ApiDirectoryRoute
   '/api/image': typeof ApiImageRoute
   '/api/screenshot': typeof ApiScreenshotRoute
@@ -144,6 +153,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/submit'
     | '/terms'
+    | '/api/chat'
     | '/api/directory'
     | '/api/image'
     | '/api/screenshot'
@@ -159,6 +169,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/submit'
     | '/terms'
+    | '/api/chat'
     | '/api/directory'
     | '/api/image'
     | '/api/screenshot'
@@ -174,6 +185,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/submit'
     | '/terms'
+    | '/api/chat'
     | '/api/directory'
     | '/api/image'
     | '/api/screenshot'
@@ -190,6 +202,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   SubmitRoute: typeof SubmitRoute
   TermsRoute: typeof TermsRoute
+  ApiChatRoute: typeof ApiChatRoute
   ApiDirectoryRoute: typeof ApiDirectoryRoute
   ApiImageRoute: typeof ApiImageRoute
   ApiScreenshotRoute: typeof ApiScreenshotRoute
@@ -241,6 +254,13 @@ declare module '@tanstack/react-router' {
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/chat': {
+      id: '/api/chat'
+      path: '/api/chat'
+      fullPath: '/api/chat'
+      preLoaderRoute: typeof ApiChatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/directory': {
@@ -302,6 +322,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   SubmitRoute: SubmitRoute,
   TermsRoute: TermsRoute,
+  ApiChatRoute: ApiChatRoute,
   ApiDirectoryRoute: ApiDirectoryRoute,
   ApiImageRoute: ApiImageRoute,
   ApiScreenshotRoute: ApiScreenshotRoute,

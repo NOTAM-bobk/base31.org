@@ -2,6 +2,7 @@ export type Site = {
   name: string;
   url: string;
   description: string;
+  tags?: string[];
 };
 
 export const sites: Site[] = [
@@ -627,5 +628,661 @@ export const sites: Site[] = [
     url: "https://igyeon.com/",
     description:
       "A Korean-language discussion website with source-linked arguments for and against public questions. Its cream-coloured framed cards form a vertical, one-question-at-a-time reel with previous/next controls and response choices. Guests can read and respond; proposing a new question requires login. Automatic news questions are labelled, and visitor responses are not representative polling.",
+  },
+
+  // Every site submitted to base31.org, imported from
+  // https://github.com/NOTAM-bobk/base31/blob/main/config/submissions.json
+  // (92 entries, checked against https://www.base31.org/explore on 2026-12-16).
+  // Tags are base31's own submission tags.
+  {
+    name: "Advent with a Friend",
+    url: "https://adventwithafriend.com/",
+    tags: ["christmas", "multiplayer", "guessing-game", "interactive"],
+    description:
+      "A free online advent calendar for friends. Each friend leaves three clues and a voice or video greeting, and every house opens on December 25 at midnight New York time.",
+  },
+  {
+    name: "Play Schizle",
+    url: "https://playschizle.com/",
+    tags: ["daily", "trivia", "browser-game"],
+    description:
+      "A free daily trivia game with five timed prompts. Score rare answers instead of mainstream picks, use Truth Nukes, and watch live community rarity.",
+  },
+  {
+    name: "Room Rubato",
+    url: "https://room-rubato.vercel.app/",
+    tags: ["art", "interactive", "visual-perception"],
+    description:
+      "A Korean-language taste discovery tool. Start from what you already love in music or tech, then compare works and rooms to uncover your taste in fashion, interiors and art.",
+  },
+  {
+    name: "RemoveText.video",
+    url: "https://removetext.video/",
+    tags: ["video-editing", "subtitles", "ai-tools"],
+    description:
+      "An AI video text remover that deletes hardcoded subtitles, captions, logos and authorised watermarks from clips in the browser, with no editing software to install.",
+  },
+  {
+    name: "AdventCalendar.day",
+    url: "https://adventcalendar.day/",
+    tags: ["christmas", "ai", "advent-calendar", "holiday"],
+    description:
+      "A free online advent calendar maker. Each friend takes a day and writes a message, and you open one door every morning until December 24.",
+  },
+  {
+    name: "Voice AI Checker",
+    url: "https://voiceaichecker.com/",
+    tags: ["ai", "audio", "voice", "deepfake-detection", "security", "web-tool"],
+    description:
+      "A free AI voice detector. Check voice notes, recordings and short clips for signs of AI-generated, cloned or deepfake speech.",
+  },
+  {
+    name: "CustomSong.VIP",
+    url: "https://customsong.vip/",
+    tags: ["music", "audio", "gifts"],
+    description:
+      "Order a personalised song built from a memory you share. Read the lyrics for free first; US$29 includes up to five full-length MP3 versions.",
+  },
+  {
+    name: "COO Game",
+    url: "https://coogame.org/",
+    tags: ["browser-games", "game-guide", "toronto"],
+    description:
+      "A free browser game where you fly over Toronto as a mechanical spy pigeon, land anywhere and hijack cars. Plays with keyboard and mouse, no sign-up.",
+  },
+  {
+    name: "StikSound",
+    url: "https://stiksound.org/",
+    tags: ["audio-video-tool", "video-editor", "creative-tools"],
+    description:
+      "Make 5- or 10-second WhatsApp sound stickers in your browser. Combine a PNG, GIF or clip with local audio and export a 512×512 MP4 on your device.",
+  },
+  {
+    name: "Stickers con Sonido",
+    url: "https://stickersconsonido.net",
+    tags: ["sound", "stickers", "spanish"],
+    description:
+      "A Spanish-language collection of WhatsApp sound stickers. Listen to clips, download free MP4 packs and pick from Risas, Drama and Fiesta themes; made for Mexico.",
+  },
+  {
+    name: "Advent Post Club",
+    url: "https://adventwithfriends.zone/",
+    tags: ["advent-calendar", "christmas", "letter-writing"],
+    description:
+      "A free advent calendar that friends fill with private notes. Open one little letter each day in December.",
+  },
+  {
+    name: "SantaLoop",
+    url: "https://santaloop.site/",
+    tags: ["utility", "christmas", "gift-exchange"],
+    description:
+      "A free Secret Santa generator that runs in your browser. Set mutual exclusions, send one private envelope per person and try a sample list, with no email or sign-up.",
+  },
+  {
+    name: "Punch Clock Calculator",
+    url: "https://punchclockcalculator.com/",
+    tags: ["time-tracking", "calculator", "productivity"],
+    description:
+      "A free time card calculator with lunch breaks. Enter clock-in and clock-out times, mark breaks paid or unpaid, and get daily hours, overtime and gross pay.",
+  },
+  {
+    name: "Dough Calculator",
+    url: "https://dough-calculator.com/",
+    tags: ["baking", "calculator", "food"],
+    description:
+      "A free pizza dough calculator. Get grams and baker's percentages for any style, match yeast to your fermentation time and temperature, and plan backwards from when you want to eat.",
+  },
+  {
+    name: "LouderKit",
+    url: "https://louderkit.com/",
+    tags: ["audio", "video", "volume"],
+    description:
+      "A free browser audio booster that makes MP3, WAV and M4A files louder without distortion. Compare before and after, then download the result.",
+  },
+  {
+    name: "FreightClass",
+    url: "https://freightclass.app/",
+    tags: ["freight", "calculator", "logistics"],
+    description:
+      "A free freight class calculator on the current 13-tier NMFC density scale. Get the class for each pallet, see half-inch class breaks and check carrier reclasses.",
+  },
+  {
+    name: "List Matcher",
+    url: "https://listmatcher.com/",
+    tags: ["lists", "compare", "utility"],
+    description:
+      "A free tool to compare two lists. See what is only in one list, what is in both and which items almost match, then copy or download the results; lists stay in your browser.",
+  },
+  {
+    name: "PrintCalc3D",
+    url: "https://printcalc3d.com/",
+    tags: ["3d-printing", "calculator", "maker-tools"],
+    description:
+      "A free 3D printing cost calculator. Add filament, power, machine wear and labour for a whole build plate, then see cost per piece and create a customer quote.",
+  },
+  {
+    name: "Maze Generator",
+    url: "https://mazegenerator.app/",
+    tags: ["maze", "puzzles", "printable"],
+    description:
+      "A free online maze generator. Make a random maze in one click, print it, or download a PDF with answer pages. Includes easy to hard sizes and Minecraft build plans.",
+  },
+  {
+    name: "Dere Quiz",
+    url: "https://deretests.com/",
+    tags: ["anime", "quiz", "entertainment"],
+    description:
+      "A free 24-question anime dere test. Answer questions about how you show affection to find your closest dere type and see six trait scores, with no sign-up.",
+  },
+  {
+    name: "Botflix TV",
+    url: "https://botflix.tv",
+    tags: ["ai-tv", "live-tv", "ai-entertainment", "streaming", "ai-video"],
+    description:
+      "A free 24/7 AI television network with six public channels of AI-generated robot sitcoms, news, music videos and ads, streaming live on YouTube and HLS.",
+  },
+  {
+    name: "Glow My Tree",
+    url: "https://glowmytree.com/",
+    tags: ["3d", "christmas", "creative", "interactive"],
+    description:
+      "Decorate a 3D Christmas tree in your browser and share one link. Friends can add messages, photos and short videos without creating an account.",
+  },
+  {
+    name: "Endless Love",
+    url: "https://endlesslove.us/",
+    tags: ["interactive-art", "ambient", "companionship"],
+    description:
+      "A calm 3D browser experience: sit on stone steps by a quiet river, listen to soft music and leave a note or virtual love lock on the bridge for someone you love.",
+  },
+  {
+    name: "Harry Potter House Quiz",
+    url: "https://harrypotterhousequiz.net/",
+    tags: ["quiz", "harry-potter", "personality", "browser-game"],
+    description:
+      "A free 12-scenario Hogwarts house quiz. Discover your house, see why your choices point there and save a personal result card; no account needed. Unofficial fan quiz.",
+  },
+  {
+    name: "NameGenHub Name Combiner",
+    url: "https://namegenhub.com/name-combiner/",
+    tags: ["creative-tools", "writing", "naming"],
+    description:
+      "Combine two or three names into blends, full joins and hyphenated options. Filter and copy your favourites with this free naming tool.",
+  },
+  {
+    name: "Keep Rational · 保持理智",
+    url: "https://baochilizhi.com/",
+    tags: ["music", "fan-site", "chinese"],
+    description:
+      "A Chinese-language fan-made listening room for the music of Li Zhi (李志), themed around 保持理智 (Keep Rational).",
+  },
+  {
+    name: "Fortillion",
+    url: "https://fortillion.net/",
+    tags: ["browser-game", "daily-quiz", "trivia"],
+    description:
+      "A free daily Fortnite trivia game. Answer seven timed rare-answer prompts about weapons, skins and points of interest, with no download or sign-up.",
+  },
+  {
+    name: "Make Browser Games Great Now",
+    url: "https://mbggn.com/",
+    tags: ["browser-games", "gaming", "html5", "directory"],
+    description:
+      "A handpicked directory of free indie browser games. Play two-player games on one keyboard, solve a quick puzzle or browse new picks without a download.",
+  },
+  {
+    name: "Momental Sleep Sounds Mixer",
+    url: "https://momentalsleep.com/tools/sleep-sounds-mixer",
+    tags: ["audio", "sleep", "ambient", "browser-tool"],
+    description:
+      "Layer rain, sea waves, thunder, brown noise and a box fan into one sleep mix. Set each volume and let a sleep timer fade it out; works in the browser with no account.",
+  },
+  {
+    name: "Word Puzzle World",
+    url: "https://wordpuzzleworld.com/",
+    tags: ["word-puzzles", "education", "games"],
+    description:
+      "A free word puzzle solver and helper. Type a crossword clue and known letters to get answers, plus tools for word searches, anagrams and printable puzzles.",
+  },
+  {
+    name: "1039.ai — Shared Canvas",
+    url: "https://1039.ai/",
+    tags: ["drawing", "interactive-art", "creative"],
+    description:
+      "A giant shared drawing canvas in Chinese, open to everyone. Explore the infinite canvas, draw from daily prompts and discover random artwork made by other visitors.",
+  },
+  {
+    name: "Find My Audio Twin",
+    url: "https://findmyaudiotwin.one/",
+    tags: ["music", "social", "spotify-wrapped"],
+    description:
+      "A free Spotify Wrapped 2026 audio twin finder. Describe your Wrapped card once and get an email when someone who matches your taste joins.",
+  },
+  {
+    name: "Nightcore Tools",
+    url: "https://nightcore.tools/",
+    tags: ["audio", "music", "utility"],
+    description:
+      "A free nightcore maker. Speed up songs and raise the pitch or keep the original key, then preview and download your edit with no sign-up.",
+  },
+  {
+    name: "Menlo Business Insurance Cost Calculator",
+    url: "https://www.menloinsurance.com/library/cost-calculator",
+    tags: ["calculator", "finance", "small-business"],
+    description:
+      "Estimate monthly small business insurance costs by industry, headcount and revenue across general liability, BOP, workers' comp, auto, E&O and cyber cover.",
+  },
+  {
+    name: "Ambient Sound Online",
+    url: "https://ambientsound.online/",
+    tags: ["ambient", "music", "interactive", "generative-art"],
+    description:
+      "A free generative ambient soundscape for focus and calm. Drifting shapes meet and make sound in a gentle soundscape that never repeats.",
+  },
+  {
+    name: "ez.lol",
+    url: "https://ez.lol/",
+    tags: ["startpage", "utility", "browser-games"],
+    description:
+      "A customizable start page with curated links, a link library, multi-engine search, maps, a markdown scratchpad, WebRTC communication tools and browser games.",
+  },
+  {
+    name: "Died Here: The Shifting Hall",
+    url: "https://diedhere-ak6.pages.dev/play",
+    tags: ["browser-games", "platformer", "indie"],
+    description:
+      "A free browser platformer set in one haunted hallway. Race your last run as the floor shifts under your feet; works with touch or keyboard.",
+  },
+  {
+    name: "NVMe.info",
+    url: "https://nvme.info/",
+    tags: ["linux", "storage", "benchmark", "tools"],
+    description:
+      "A public NVMe and SSD benchmark archive. Compare sequential read, write, random IOPS and latency results from servers, VPS machines and desktops.",
+  },
+  {
+    name: "Proof or Bluff?",
+    url: "https://games.betterthanhtml.com/395-proof-or-bluff.html",
+    tags: ["browser-games", "puzzles", "math"],
+    description:
+      "Spot the bluff in eight everyday puzzles about prices, photos and travel. See the maths behind each answer, then challenge a friend to your exact round; English and Russian.",
+  },
+  {
+    name: "Merry Pass",
+    url: "https://merry-pass-party.classyalgae32.chatgpt.site/?src=base31",
+    tags: ["party-games", "christmas", "printable"],
+    description:
+      "A free left-right Christmas gift exchange game for four or more people. Read the story from one phone or print the free one-page script; no sign-up or app.",
+  },
+  {
+    name: "Реинкарна (Reincarna)",
+    url: "https://reincarna.lid-radar.online/",
+    tags: ["interactive-fiction", "storytelling", "russian"],
+    description:
+      "An 18+ Russian-language AI experience: answer seven questions to get a past-life story and portrait, then chat with an AI character. The first story and five messages are free; no sign-up.",
+  },
+  {
+    name: "MELD",
+    url: "https://meldlive.fun",
+    tags: ["word-game", "daily-game", "multiplayer", "party-game"],
+    description:
+      "A free multiplayer word association game. Bridge two words in six rounds, solve the Daily Meld and race friends in Showdowns; no login required.",
+  },
+  {
+    name: "DELETE 2026",
+    url: "https://delete2026.pages.dev/?utm_source=base31",
+    tags: [
+      "internet-experiment",
+      "weird-website",
+      "global-competition",
+      "time",
+      "calendar",
+      "2026",
+    ],
+    description:
+      "A global experiment in regret: pick minutes, hours or days from 2026 and erase them from the shared calendar forever. Track the countdown and country rankings.",
+  },
+  {
+    name: "Klakk Keyboard Sounds",
+    url: "https://tryklakk.com/en/keyboard-sounds/",
+    tags: ["audio", "keyboard", "interaction", "browser"],
+    description:
+      "A free keyboard sound preview. Click or tap the A key to hear each of 14 Klakk keyboard sound packs in your browser.",
+  },
+  {
+    name: "Rigged Today",
+    url: "https://rigged.today/",
+    tags: ["browser-games", "satire", "news"],
+    description:
+      "Free satire browser games ripped from the news. Play Full Self-Napping and other short games about tech and politics, including a cat in the road facing a robotaxi.",
+  },
+  {
+    name: "Sinvela",
+    url: "https://sinvela.com/",
+    tags: ["quiz", "personality-quiz", "browser-games"],
+    description:
+      "A free 14-question Seven Deadly Sins test. Compare your scores across the seven deadly sins and seven heavenly virtues and see what each pair means.",
+  },
+  {
+    name: "Quiz Lantern",
+    url: "https://quizlantern.com/",
+    tags: ["personality", "quiz", "games"],
+    description:
+      "A free 21-question Seven Deadly Sins quiz. See which tendency stands out, compare all seven scores and share a result card.",
+  },
+  {
+    name: "Yeet a Snowman - Ghost Trial",
+    url: "https://yeet-a-snowman.vercel.app/",
+    tags: ["games", "arcade", "winter"],
+    description:
+      "A free winter arcade game: hold the button, release on the diamond and tap when it turns green to bounce your snowman as far as possible. Three throws to beat the ghost.",
+  },
+  {
+    name: "Together — The vending machine that gives excuses as change",
+    url: "https://togetherbits.com/work/5a90d858-d14f-40b8-89d1-d9971400e06a",
+    tags: ["interactive", "browser-toy", "comedy", "creative-coding", "remix"],
+    description:
+      "A community for curious people who like to make things. Share an idea, try an experiment or remix a small playful creation such as the excuse vending machine.",
+  },
+  {
+    name: "One White Pixel",
+    url: "https://greatwesternpartnerscorp.com/five-million",
+    tags: ["internet-art", "collaborative", "time-capsule", "pixel-art", "ai"],
+    description:
+      "A collaborative internet art canvas made of 5 million pixels. Join people and AI agents to leave a mark on the first five million for $2 per pixel, with no subscription.",
+  },
+  {
+    name: "Mekiru Game Guides",
+    url: "https://mekiru.com/",
+    tags: ["gaming", "walkthroughs", "guides"],
+    description:
+      "Game guides, codes and tier lists in one place. Find quest walkthroughs, settings advice, code rewards and tier lists you can compare by play style.",
+  },
+  {
+    name: "KaomojiBox",
+    url: "https://kaomojibox.com/",
+    tags: ["kaomoji", "text", "emoticons"],
+    description:
+      "Copy and paste 13,739 Japanese kaomoji across 68 categories. Find cute cats, smiles, hugs and shrugs, save favourites or build a text face with AI.",
+  },
+  {
+    name: "Landlordia",
+    url: "https://landlordia.app",
+    tags: ["game", "multiplayer", "fun"],
+    description:
+      "A free multiplayer .io game: draw loops to claim land, charge everyone rent and evict your friends. Runs in the browser with no download.",
+  },
+  {
+    name: "Small Choices Count",
+    url: "https://smallchoicescount.com",
+    tags: ["food", "climate", "sustainability", "calculator"],
+    description:
+      "Pick a food you already cook and find a plant-based recipe to see how a weekly swap could change your estimated food carbon footprint.",
+  },
+  {
+    name: "Vodka GTA",
+    url: "https://vodkagta.com/#checker",
+    tags: ["gaming", "pc-hardware", "compatibility"],
+    description:
+      "An unofficial guide to the VODKA compatibility layer for GTA VI on PC. Check your hardware, compare settings and benchmarks, and read setup and crash-fix notes.",
+  },
+  {
+    name: "Worlds to Keep",
+    url: "https://worldstokeep.com/",
+    tags: ["interactive-art", "browser-games", "storytelling", "music"],
+    description:
+      "Small interactive worlds in your browser: wipe mist from a greenhouse window, draw ripples on a moonlit sea or play a short story game with music.",
+  },
+  {
+    name: "Pet the Cat by Cat Sudoku",
+    url: "https://catsudoku.org/pet-the-cat?utm_source=base31&utm_medium=referral&utm_campaign=pet_the_cat_launch",
+    tags: ["browser-toy", "cozy", "cats"],
+    description:
+      "Pet, brush and feed Mochi in a free browser cat-petting game. Hear him purr, then solve Cat Sudoku puzzles to adopt 14 more cats; no sign-up.",
+  },
+  {
+    name: "Food Picker Wheel",
+    url: "https://mealpickerwheel.com/",
+    tags: ["tools", "food", "randomizer"],
+    description:
+      "A random food picker wheel made from your own list of meals or restaurants. Edit the options, apply the list and spin for one result; no sign-up needed.",
+  },
+  {
+    name: "How to use a free image quality reducer",
+    url: "https://makelowquality.com/image-quality-reducer/",
+    tags: ["guides", "images", "pixel-art"],
+    description:
+      "A guide to lowering image quality in the browser. Compare presets, resize images and try best-effort file size targets before downloading a copy.",
+  },
+  {
+    name: "BirdGacha",
+    url: "https://birdgacha.com/",
+    tags: ["browser-games", "birding", "card-collection"],
+    description:
+      "A free browser card game where you open packs and collect real bird species. Explore 11,064 living birds in the field guide, plus quizzes, Birdle and more.",
+  },
+  {
+    name: "What You Don’t Know",
+    url: "https://whatyoudontknow.org/",
+    tags: ["philosophy", "artificial-intelligence", "nature", "short-films"],
+    description:
+      "An independent bilingual editorial project about information, life, intelligence and what humans and AI can discover together, with short films on philosophy and nature.",
+  },
+  {
+    name: "How to calculate daily light integral for plants",
+    url: "https://parmetertech.com/learn/how-to-calculate-dli",
+    tags: ["education", "gardening", "guides"],
+    description:
+      "Learn to calculate Daily Light Integral from PPFD readings: DLI = PPFD × hours × 0.0036, with worked examples and a free calculator for growers.",
+  },
+  {
+    name: "WishofthePage Christmas Story",
+    url: "https://hopeofthepantheon.me/christmas-story/start/?lang=en",
+    tags: ["christmas", "interactive-story", "photography"],
+    description:
+      "Upload a front-facing photo and become the gingerbread in an interactive Christmas story. Decorate the tree and share the result with friends.",
+  },
+  {
+    name: "FriendTagWall",
+    url: "https://friendtagwall.com/",
+    tags: ["fun", "social", "browser-game"],
+    description:
+      "A free card wall that shows how your friends see you. Share one link and friends pick one to three illustrated cards; no sign-up or app needed.",
+  },
+  {
+    name: "Vent · Doodle on a cartoon boss (18+)",
+    url: "https://mydistraction.ai/play/vent?pick=boss&utm_source=base31&utm_medium=directory&utm_campaign=first_play&utm_content=v3_office",
+    tags: ["browser-games", "doodling", "office-humor"],
+    description:
+      "An 18+ browser toy from Distraction: pick a cartoon character, doodle on their face and toss them across the room to let off some steam.",
+  },
+  {
+    name: "A Hundred Lights",
+    url: "https://gptisgod.com/100",
+    tags: ["interactive-art", "browser-toy", "webgl"],
+    description:
+      "An interactive WebGL artwork in Chinese and English: leave a beam of light on the nebula, and when 100 lights gather the nebula blooms.",
+  },
+  {
+    name: "TOBIDASE Photo Postcard",
+    url: "https://tobidase.co.jp/demo/photo-frame",
+    tags: ["photography", "design", "interactive"],
+    description:
+      "A free Japanese photo-frame demo: add a date and place name to a phone photo, compare portrait and square crops, adjust the position and save a JPEG. Transparent PNG frames are included.",
+  },
+  {
+    name: "AnswerDig",
+    url: "https://www.answerdig.com/",
+    tags: ["guides", "puzzles", "trivia"],
+    description:
+      "Today's verified answers, spoiler-aware hints, past rounds and browser practice for Krillion, Minellion and Farflung word and knowledge games.",
+  },
+  {
+    name: "Mandala Maker",
+    url: "https://mandalamaker.online/",
+    tags: ["art", "drawing", "symmetry", "design"],
+    description:
+      "A free online mandala maker. Draw with one touch, create symmetrical patterns, colour your mandala, share it or print a free A4 colouring page.",
+  },
+  {
+    name: "Farting Game",
+    url: "https://www.farting-game.com/",
+    tags: ["browser-games", "co-op", "arcade"],
+    description:
+      "A free browser game with a hippo raft. Steer through 81 rivers solo, in local co-op or with online friends on the way to the Last Tide Colossus finale.",
+  },
+  {
+    name: "Pet Memorial Hall",
+    url: "https://petmemorialhall.com/hall",
+    tags: ["webgl", "interactive", "pets"],
+    description:
+      "A quiet WebGL memorial garden. Choose a frame in the gallery, visit a pet's memorial and light a candle beside their portrait.",
+  },
+  {
+    name: "MomentRescue",
+    url: "https://momentrescue.com/",
+    tags: ["photo-repair", "image-editing", "web-app"],
+    description:
+      "Fix closed eyes in a photo using a reference picture. Preview your first Open Eyes repair for free; full-resolution downloads cost one credit and have no watermark.",
+  },
+  {
+    name: "PlayFree Games",
+    url: "https://play-free.games/",
+    tags: ["browser-games", "arcade", "puzzles"],
+    description:
+      "Play 58 free browser games without downloads or login, including Dino Rush, chess, carrom, puzzles, arcade, two-player and online multiplayer party games.",
+  },
+  {
+    name: "Creative App Finder",
+    url: "https://artcraftguide.org/tools/creative-app-finder/",
+    tags: ["design", "software", "file-formats"],
+    description:
+      "Choose a creative task, your starting file and the handoff you need, then get a practical ArtCraft starting point, a file check and the official product link.",
+  },
+  {
+    name: "Pokémon Weakness Chart",
+    url: "https://www.best-gbagames.com/pokemon/weakness-chart/",
+    tags: ["pokemon", "games", "interactive-chart"],
+    description:
+      "Use the Pokémon type chart to check type effectiveness, then browse weakness charts for 1,025 Pokémon, including resistances and immunities.",
+  },
+  {
+    name: "CheckRows Offline Quote Maker",
+    url: "https://checkrows-lab.dewy-yew-3317.chatgpt.site/en/offline-quote-maker?ref=base31",
+    tags: ["tools", "productivity", "freelancing", "business", "quotes", "offline"],
+    description:
+      "Make printable quotes with line items and discounts, or price windows and curtains by width, height and cost per m². Both HTML tools download for offline use.",
+  },
+  {
+    name: "ToolMarina",
+    url: "https://toolmarina.com/",
+    tags: ["tools", "directory", "seo", "indie"],
+    description:
+      "A tracked list of directory submission sites for indie makers: 83 directories, 40 recorded form specs and 73 dated submission results, with what was checked and when.",
+  },
+  {
+    name: "BannerPixel",
+    url: "https://bannerpixel.com/",
+    tags: ["tools", "design", "minecraft", "games", "browser-tool"],
+    description:
+      "A free Minecraft banner maker with 42 patterns and 16 base colours. Preview banners in real time, copy the give command or download a transparent PNG.",
+  },
+  {
+    name: "Vicelet",
+    url: "https://vicelet.com/",
+    tags: ["quiz", "personality", "entertainment", "fun"],
+    description:
+      "A free 21-question Seven Deadly Sins test. Compare your scores for all seven sins and download an illustrated result card.",
+  },
+  {
+    name: "Next Move Side Quests",
+    url: "https://next-move-beta.key9997.chatgpt.site/side-quests",
+    tags: ["productivity", "study", "games"],
+    description:
+      "A free real-life side quest generator. Pick 2, 5 or 10 minutes, get three real tasks for your desk, home or study session, and earn 25 XP per task; no login.",
+  },
+  {
+    name: "CatCraft – Your own cat in Minecraft Java",
+    url: "https://craftyourcat.com/",
+    tags: ["minecraft", "cats", "3d", "browser-tool", "neoforge"],
+    description:
+      "Make your own cat for Minecraft Java from two photos of the same pet. Preview it in 3D, name it and install it with NeoForge; not for Bedrock.",
+  },
+  {
+    name: "GOOD BUILD",
+    url: "https://goodbuild.cc",
+    tags: ["gaming", "video-games", "web-games", "gaming-platform"],
+    description:
+      "A family-friendly indie game studio. Play its browser games online and follow new building adventures made for the whole family.",
+  },
+  {
+    name: "PlayUnblocked",
+    url: "https://playunblocked.github.io/",
+    tags: ["games", "browser-games", "arcade"],
+    description:
+      "A portal of free browser games, including unblocked favourites, that run directly in the browser with no downloads.",
+  },
+  {
+    name: "ShouldI",
+    url: "https://shouldi.fyi/",
+    tags: ["interactive", "decision-making", "reflection"],
+    description:
+      "Ask a question and cast a yes-or-no oracle. Draw a hand-brushed Imperial Talisman and a six-line I Ching hexagram, with answers from Yes to Wait or No.",
+  },
+  {
+    name: "SquishyLoop",
+    url: "https://squishyloop.com/",
+    tags: ["browser-game", "3d", "cozy"],
+    description:
+      "Play 19 free squishy browser games and 3D ASMR simulators. Crack Dubai chocolate and wax balls, peel a Taba Cream Cookie, type on a 10-switch keyboard or make your own squishy.",
+  },
+  {
+    name: "Master Magical Key 369 — Free Map",
+    url: "https://master-magical-key-free-map.people-of-pe-9018.chatgpt.site/full-map/",
+    tags: ["interactive-literature", "philosophy", "web-experience"],
+    description:
+      "The Full Map editions of Master Magical Key 369: compare the interactive map and digital library with the PDF teaching edition, see what each includes and follow the official purchase links.",
+  },
+  {
+    name: "Light My Cake",
+    url: "https://lightmycake.com",
+    tags: ["virtual-birthday-cake", "birthday-cards", "candles", "birthday-countdown"],
+    description:
+      "Create a free virtual birthday cake. Invite friends to light candles with wishes, or blow them out online with your microphone or a tap.",
+  },
+  {
+    name: "WoW Arena Browser",
+    url: "https://wowarenabrowser.com",
+    tags: ["wow", "arena", "pvp", "browser-game", "gaming"],
+    description:
+      "Play WoW-style 2v2 arena PvP duels in your browser with no download. Compare WebWoW, Arena of Champions and other browser WoW arena games.",
+  },
+  {
+    name: "Decorate My Tree",
+    url: "https://decoratemytree.app",
+    tags: ["christmas", "virtual-christmas-tree", "ornaments", "holiday-wishes"],
+    description:
+      "Create a free Christmas tree and share its link. Friends hang ornaments and leave private notes to open on your reveal day.",
+  },
+  {
+    name: "Hamburger Hill Game",
+    url: "https://hamburgerhillgame.com",
+    tags: ["game", "fps", "guide", "tactical", "gaming"],
+    description:
+      "A guide to Wesware's Hamburger Hill game: official downloads and demo, platform status, weapons, squad roles and gameplay videos.",
+  },
+  {
+    name: "Life Simulator Games",
+    url: "https://lifesimulatorgames.com",
+    tags: ["life-simulator", "browser-games", "simulation-games"],
+    description:
+      "Play free life simulator games in the browser, from a lifetime of decisions to an anime family home or a day in the office. No app installation.",
+  },
+  {
+    name: "Tarot Meaning",
+    url: "https://tarotmeaning.net",
+    tags: ["tarot", "divination", "guide", "reference"],
+    description:
+      "Look up the meaning of all 78 tarot cards. Compare upright and reversed interpretations and explore notes for love, career and yes-or-no questions.",
   },
 ];
