@@ -18,6 +18,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiDirectoryRouteImport } from './routes/api/directory'
 import { Route as ApiImageRouteImport } from './routes/api/image'
+import { Route as ApiNewsletterRouteImport } from './routes/api/newsletter'
 import { Route as ApiScreenshotRouteImport } from './routes/api/screenshot'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
@@ -69,6 +70,11 @@ const ApiImageRoute = ApiImageRouteImport.update({
   path: '/api/image',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiNewsletterRoute = ApiNewsletterRouteImport.update({
+  id: '/api/newsletter',
+  path: '/api/newsletter',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiScreenshotRoute = ApiScreenshotRouteImport.update({
   id: '/api/screenshot',
   path: '/api/screenshot',
@@ -105,6 +111,7 @@ export interface FileRoutesByFullPath {
   '/api/chat': typeof ApiChatRoute
   '/api/directory': typeof ApiDirectoryRoute
   '/api/image': typeof ApiImageRoute
+  '/api/newsletter': typeof ApiNewsletterRoute
   '/api/screenshot': typeof ApiScreenshotRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
@@ -121,6 +128,7 @@ export interface FileRoutesByTo {
   '/api/chat': typeof ApiChatRoute
   '/api/directory': typeof ApiDirectoryRoute
   '/api/image': typeof ApiImageRoute
+  '/api/newsletter': typeof ApiNewsletterRoute
   '/api/screenshot': typeof ApiScreenshotRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
@@ -138,6 +146,7 @@ export interface FileRoutesById {
   '/api/chat': typeof ApiChatRoute
   '/api/directory': typeof ApiDirectoryRoute
   '/api/image': typeof ApiImageRoute
+  '/api/newsletter': typeof ApiNewsletterRoute
   '/api/screenshot': typeof ApiScreenshotRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
@@ -156,6 +165,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/api/directory'
     | '/api/image'
+    | '/api/newsletter'
     | '/api/screenshot'
     | '/blog/$slug'
     | '/categories/$slug'
@@ -172,6 +182,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/api/directory'
     | '/api/image'
+    | '/api/newsletter'
     | '/api/screenshot'
     | '/blog/$slug'
     | '/categories/$slug'
@@ -188,6 +199,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/api/directory'
     | '/api/image'
+    | '/api/newsletter'
     | '/api/screenshot'
     | '/blog/$slug'
     | '/categories/$slug'
@@ -205,6 +217,7 @@ export interface RootRouteChildren {
   ApiChatRoute: typeof ApiChatRoute
   ApiDirectoryRoute: typeof ApiDirectoryRoute
   ApiImageRoute: typeof ApiImageRoute
+  ApiNewsletterRoute: typeof ApiNewsletterRoute
   ApiScreenshotRoute: typeof ApiScreenshotRoute
   BlogSlugRoute: typeof BlogSlugRoute
   CategoriesSlugRoute: typeof CategoriesSlugRoute
@@ -277,6 +290,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiImageRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/newsletter': {
+      id: '/api/newsletter'
+      path: '/api/newsletter'
+      fullPath: '/api/newsletter'
+      preLoaderRoute: typeof ApiNewsletterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/screenshot': {
       id: '/api/screenshot'
       path: '/api/screenshot'
@@ -325,6 +345,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiChatRoute: ApiChatRoute,
   ApiDirectoryRoute: ApiDirectoryRoute,
   ApiImageRoute: ApiImageRoute,
+  ApiNewsletterRoute: ApiNewsletterRoute,
   ApiScreenshotRoute: ApiScreenshotRoute,
   BlogSlugRoute: BlogSlugRoute,
   CategoriesSlugRoute: CategoriesSlugRoute,
