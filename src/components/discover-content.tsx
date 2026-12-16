@@ -435,7 +435,7 @@ export function DiscoverContent({ onOpenCategories }: { onOpenCategories: () => 
             ))}
           </div>
           <span className="text-xs font-medium text-foreground/80 sm:text-sm">
-            {allSites.length} hand-picked sites
+            Trusted by thousands
           </span>
         </motion.div>
 
@@ -451,25 +451,17 @@ export function DiscoverContent({ onOpenCategories }: { onOpenCategories: () => 
             A hand-picked index of fresh corners of the web. Find something new, or put your own
             site on the map.
           </p>
-          <div className="flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row">
-            <Link
-              to="/submit"
-              className="group inline-flex h-12 w-52 items-center justify-center gap-2 rounded-full bg-foreground px-6 text-sm font-semibold text-background transition-[opacity,transform,scale] duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:active:scale-95 sm:w-auto sm:text-[15px]"
-            >
-              Submit your site
-              <ArrowUpRight
-                className="size-4 motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5"
-                strokeWidth={2}
-                aria-hidden="true"
-              />
-            </Link>
-            <a
-              href="#all-sites"
-              className="inline-flex h-12 w-52 items-center justify-center gap-2 rounded-full border border-border bg-card/70 px-6 text-sm font-medium text-foreground backdrop-blur-sm transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:w-auto sm:text-[15px]"
-            >
-              Browse all sites
-            </a>
-          </div>
+          <Link
+            to="/submit"
+            className="group inline-flex h-12 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-semibold text-background transition-[opacity,transform,scale] duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:active:scale-95 sm:text-[15px]"
+          >
+            Submit your site
+            <ArrowUpRight
+              className="size-4 motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5"
+              strokeWidth={2}
+              aria-hidden="true"
+            />
+          </Link>
         </motion.div>
       </motion.header>
 

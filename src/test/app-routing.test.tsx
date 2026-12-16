@@ -60,4 +60,12 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).toBe("/api/chat");
   });
+
+  it("matches the newsletter API route", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    const matches = router.matchRoutes("/api/newsletter");
+
+    expect(matches.at(-1)?.routeId).toBe("/api/newsletter");
+  });
 });
