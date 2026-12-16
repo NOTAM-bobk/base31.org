@@ -95,11 +95,12 @@ describe("image proxy", () => {
 
   it("serves an edge-cached copy without calling the upstream again", async () => {
     const edgeCache = {
-      match: vi.fn(async () =>
-        new Response(PNG_BYTES, {
-          status: 200,
-          headers: { "Content-Type": "image/png", "Cache-Control": "public, immutable" },
-        }),
+      match: vi.fn(
+        async () =>
+          new Response(PNG_BYTES, {
+            status: 200,
+            headers: { "Content-Type": "image/png", "Cache-Control": "public, immutable" },
+          }),
       ),
       put: vi.fn(async () => {}),
     };

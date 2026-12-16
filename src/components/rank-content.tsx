@@ -1,170 +1,239 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowDown, ArrowUp, Globe2, Minus, ThumbsUp } from "lucide-react";
-import { useState } from "react";
+import { ArrowDown, ArrowUp, ExternalLink, Info, Minus, Trophy } from "lucide-react";
+import { useMemo, useState } from "react";
+import { categoryVisuals } from "@/components/category-visuals";
+import { SiteFavicon } from "@/components/site-favicon";
+import { VoteButton, type VoteChange } from "@/components/vote-button";
+import { getCategoryForSite } from "@/data/categories";
+import { rankSites, type RankedSite } from "@/data/rank";
+import { useAllSites, useDirectory } from "@/lib/directory-store";
+import { siteHost } from "@/lib/site-url";
 import { cn } from "@/lib/utils";
 
-type Movement = { direction: "up" | "down" | "same"; delta: number };
+const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const COLLAPSED_COUNT = 30;
 
-type RankedSite = {
-  id: string;
-  name: string;
-  description: string;
-  movement: Movement;
-};
-
-// Placeholder sites only — no data is fetched or seeded.
-const rankedSites: RankedSite[] = [
-  {
-    id: "site-01",
-    name: "Skeleton site 01",
-    description: "Placeholder description — real site details land here.",
-    movement: { direction: "up", delta: 3 },
-  },
-  {
-    id: "site-02",
-    name: "Skeleton site 02",
-    description: "Placeholder description — real site details land here.",
-    movement: { direction: "same", delta: 0 },
-  },
-  {
-    id: "site-03",
-    name: "Skeleton site 03",
-    description: "Placeholder description — real site details land here.",
-    movement: { direction: "down", delta: 2 },
-  },
-  {
-    id: "site-04",
-    name: "Skeleton site 04",
-    description: "Placeholder description — real site details land here.",
-    movement: { direction: "up", delta: 1 },
-  },
-  {
-    id: "site-05",
-    name: "Skeleton site 05",
-    description: "Placeholder description — real site details land here.",
-    movement: { direction: "down", delta: 4 },
-  },
-  {
-    id: "site-06",
-    name: "Skeleton site 06",
-    description: "Placeholder description — real site details land here.",
-    movement: { direction: "same", delta: 0 },
-  },
-  {
-    id: "site-07",
-    name: "Skeleton site 07",
-    description: "Placeholder description — real site details land here.",
-    movement: { direction: "up", delta: 2 },
-  },
-  {
-    id: "site-08",
-    name: "Skeleton site 08",
-    description: "Placeholder description — real site details land here.",
-    movement: { direction: "down", delta: 1 },
-  },
-];
-
-function MovementBadge({ movement }: { movement: Movement }) {
-  if (movement.direction === "same") {
+function MovementBadge({ movement }: { movement: number }) {
+  if (movement === 0) {
     return (
-      <span className="inline-flex items-center gap-0.5 text-[11px] font-medium tabular-nums text-muted-foreground">
-        <Minus className="size-3" strokeWidth={2.4} aria-hidden />
+      <span className="inline-flex h-4 items-center justify-center text-muted-foreground/60">
+        <Minus className="size-3" strokeWidth={2.4} aria-hidden="true" />
         <span className="sr-only">No change</span>
       </span>
     );
   }
 
-  const isUp = movement.direction === "up";
+  const isUp = movement > 0;
   const Icon = isUp ? ArrowUp : ArrowDown;
 
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-0.5 text-[11px] font-medium tabular-nums",
-        isUp ? "text-emerald-600" : "text-rose-500",
+        "inline-flex items-center gap-0.5 text-[11px] font-semibold tabular-nums",
+        isUp ? "text-emerald-600 dark:text-emerald-400" : "text-rose-500 dark:text-rose-400",
       )}
     >
-      <Icon className="size-3" strokeWidth={2.6} aria-hidden />
-      {movement.delta}
-      <span className="sr-only">{isUp ? "places up" : "places down"}</span>
+      <Icon className="size-3" strokeWidth={2.6} aria-hidden="true" />
+      {Math.abs(movement)}
+      <span className="sr-only">
+        {isUp
+          ? `${Math.abs(movement)} ${Math.abs(movement) === 1 ? "place" : "places"} up`
+          : `${Math.abs(movement)} ${Math.abs(movement) === 1 ? "place" : "places"} down`}
+      </span>
     </span>
   );
 }
 
-function RankRow({ site, rank, index }: { site: RankedSite; rank: number; index: number }) {
-  const reducedMotion = useReducedMotion();
-  const [voted, setVoted] = useState(false);
-  const votes = 100 - index * 7 + (voted ? 1 : 0);
+function RankRow({
+  entry,
+  animateLayout,
+  onVoteChange,
+}: {
+  entry: RankedSite;
+  animateLayout: boolean;
+  onVoteChange: (entry: RankedSite, change: VoteChange) => void;
+}) {
+  const { site, rank, voted, movement } = entry;
+  const category = getCategoryForSite(site);
+  const visual = category ? categoryVisuals[category.slug] : undefined;
+  const isPodium = rank <= 3;
+  const host = siteHost(site.url);
 
   return (
     <motion.li
-      initial={reducedMotion ? false : { opacity: 0, y: 18 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45, delay: index * 0.05, ease: [0.22, 1, 0.36, 1] }}
-      className="flex items-center gap-3 rounded-xl border border-border bg-card p-3 transition-[border-color,box-shadow,transform,translate] duration-200 ease-out hover:border-foreground/20 hover:shadow-sm motion-safe:hover:-translate-y-0.5 sm:gap-4 sm:p-4"
+      layout={animateLayout ? "position" : false}
+      transition={{ layout: { duration: 0.38, ease: EASE } }}
+      className={cn(
+        "group relative flex items-center gap-3 rounded-2xl border bg-card p-3 transition-[border-color,box-shadow] duration-200 sm:gap-4 sm:p-4",
+        isPodium
+          ? "border-brand-border/70 shadow-[0_1px_0_0_rgba(255,255,255,0.8)_inset,0_18px_40px_-30px_rgba(91,46,255,0.45)]"
+          : "border-border/80 hover:border-foreground/15",
+      )}
     >
-      <div className="flex w-10 shrink-0 flex-col items-center gap-0.5">
-        <span className="font-display text-2xl leading-none tabular-nums text-foreground sm:text-3xl">
-          {String(rank).padStart(2, "0")}
+      <div className="flex w-8 shrink-0 flex-col items-center gap-1 sm:w-10">
+        <span
+          className={cn(
+            "font-display text-[1.65rem] font-semibold leading-none tracking-[-0.04em] tabular-nums sm:text-3xl",
+            isPodium ? "text-brand" : "text-foreground/80",
+          )}
+        >
+          {rank}
         </span>
-        <MovementBadge movement={site.movement} />
+        <MovementBadge movement={movement} />
       </div>
 
-      <div
-        aria-hidden="true"
-        className="flex size-11 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/50"
-      >
-        <Globe2 className="size-5 text-muted-foreground/25" strokeWidth={1.2} />
-      </div>
+      <SiteFavicon
+        name={site.name}
+        url={site.url}
+        className="hidden size-11 rounded-[13px] border border-border bg-white shadow-[0_6px_14px_-8px_rgba(21,19,30,0.35)] sm:flex"
+        imageClassName="size-6 rounded-[4px]"
+        initialClassName={cn("text-lg", visual?.iconClass ?? "text-brand")}
+      />
 
       <div className="min-w-0 flex-1">
-        <h2 className="truncate text-sm font-medium text-foreground sm:text-[15px]">{site.name}</h2>
-        <p className="truncate text-xs leading-relaxed text-muted-foreground sm:text-[13px]">
-          {site.description}
+        <div className="flex items-center gap-2">
+          <h2 className="truncate text-sm font-semibold tracking-[-0.015em] text-foreground sm:text-[15px]">
+            <a
+              href={site.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-sm outline-none transition-colors hover:text-brand focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+            >
+              {site.name}
+            </a>
+          </h2>
+          <ExternalLink
+            className="size-3 shrink-0 text-muted-foreground/40 transition-colors group-hover:text-muted-foreground"
+            aria-hidden="true"
+          />
+          {rank === 1 ? (
+            <span className="hidden items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 text-[10px] font-semibold text-brand md:inline-flex">
+              <Trophy className="size-3" aria-hidden="true" />
+              Leading
+            </span>
+          ) : null}
+        </div>
+        <p className="mt-0.5 truncate text-xs text-muted-foreground">
+          {host || "newbase.site"}
+          {category ? (
+            <>
+              <span className="mx-1.5 text-muted-foreground/40" aria-hidden="true">
+                /
+              </span>
+              {category.name}
+            </>
+          ) : null}
         </p>
+        {site.description ? (
+          <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground sm:line-clamp-1">
+            {site.description}
+          </p>
+        ) : null}
       </div>
 
-      <button
-        type="button"
-        aria-pressed={voted}
-        aria-label={voted ? `Remove your vote for ${site.name}` : `Vote for ${site.name}`}
-        onClick={() => setVoted((value) => !value)}
-        className={cn(
-          "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-[color,background-color,border-color,transform,scale] duration-200 motion-safe:active:scale-95 sm:px-4",
-          voted
-            ? "border-primary bg-primary text-primary-foreground"
-            : "border-border bg-background text-foreground hover:bg-muted",
-        )}
-      >
-        <ThumbsUp className="size-3.5" aria-hidden />
-        <span className="hidden sm:inline">Vote</span>
-        <span className="tabular-nums">{votes}</span>
-      </button>
+      <VoteButton
+        site={site}
+        className={cn(voted && "ring-2 ring-brand/15 ring-offset-1 ring-offset-card")}
+        onVoteChange={(change) => onVoteChange(entry, change)}
+      />
     </motion.li>
   );
 }
 
 export function RankContent() {
+  const reducedMotion = useReducedMotion();
+  const allSites = useAllSites();
+  const { votedUrls } = useDirectory();
+  const [showAll, setShowAll] = useState(false);
+  const [announcement, setAnnouncement] = useState("");
+
+  const ranked = useMemo(() => rankSites(allSites, votedUrls), [allSites, votedUrls]);
+  const visible = showAll ? ranked : ranked.slice(0, COLLAPSED_COUNT);
+  const topSite = ranked[0];
+
+  const handleVoteChange = (entry: RankedSite, change: VoteChange) => {
+    const nextVotedUrls = change.voted
+      ? [...votedUrls, entry.site.url]
+      : votedUrls.filter((url) => url !== entry.site.url);
+    const next = rankSites(allSites, nextVotedUrls).find(
+      (item) => item.site.url === entry.site.url,
+    );
+    if (!next) return;
+    setAnnouncement(
+      change.voted
+        ? `Voted for ${change.name}. Now number ${next.rank} with ${next.votes} votes.`
+        : `Removed your vote for ${change.name}. Now number ${next.rank} with ${next.votes} votes.`,
+    );
+  };
+
   return (
     <main className="mx-auto max-w-4xl px-6 pb-16 sm:px-10">
-      <header className="flex flex-col gap-3 pb-8 pt-28 sm:pt-32">
-        <h1 className="font-display text-4xl leading-none text-foreground sm:text-6xl">Rank</h1>
-        <p className="max-w-md text-sm leading-relaxed text-muted-foreground sm:max-w-xl sm:text-base">
-          The sites people keep coming back to — in order. Placeholder sites for now, ready for real
-          rankings.
+      <header className="pb-8 pt-28 sm:pt-32">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="font-display text-5xl font-semibold leading-[0.95] tracking-[-0.05em] text-foreground sm:text-6xl">
+              Rank
+            </h1>
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+              The sites people keep coming back to. Vote for your favorites — the leaderboard moves
+              the moment you do.
+            </p>
+          </div>
+
+          {topSite ? (
+            <div className="hidden shrink-0 items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 shadow-[0_12px_30px_-24px_rgba(21,19,30,0.5)] sm:flex">
+              <span className="flex size-9 items-center justify-center rounded-xl bg-brand-soft text-brand">
+                <Trophy className="size-4" strokeWidth={2} aria-hidden="true" />
+              </span>
+              <div>
+                <p className="text-[11px] font-medium text-muted-foreground">Leading right now</p>
+                <p className="max-w-40 truncate text-sm font-semibold text-foreground">
+                  {topSite.site.name}
+                </p>
+              </div>
+            </div>
+          ) : null}
+        </div>
+
+        <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground">
+          <Info className="size-3.5 shrink-0" strokeWidth={1.9} aria-hidden="true" />
+          One vote per site. Votes are saved in this browser.
         </p>
       </header>
 
-      <div className="mb-3 flex items-center justify-between border-b border-border pb-3 text-[11px] uppercase tracking-wide text-muted-foreground">
-        <span>Rank</span>
-        <span>Todays standings</span>
+      <div className="mb-3 flex items-center justify-between gap-4 border-b border-border pb-3 text-xs font-medium text-muted-foreground">
+        <span>Live standings</span>
+        <span>
+          {ranked.length} {ranked.length === 1 ? "site" : "sites"}
+        </span>
       </div>
 
+      <p className="sr-only" aria-live="polite">
+        {announcement}
+      </p>
+
       <ol className="space-y-3">
-        {rankedSites.map((site, index) => (
-          <RankRow key={site.id} site={site} rank={index + 1} index={index} />
+        {visible.map((entry) => (
+          <RankRow
+            key={entry.site.url}
+            entry={entry}
+            animateLayout={!reducedMotion}
+            onVoteChange={handleVoteChange}
+          />
         ))}
       </ol>
+
+      {ranked.length > COLLAPSED_COUNT ? (
+        <div className="mt-6 flex justify-center">
+          <button
+            type="button"
+            onClick={() => setShowAll((value) => !value)}
+            className="inline-flex h-11 items-center justify-center rounded-full border border-border bg-card px-5 text-sm font-medium text-foreground transition-colors hover:border-foreground/20 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          >
+            {showAll ? "Show top 30" : `Show all ${ranked.length} sites`}
+          </button>
+        </div>
+      ) : null}
     </main>
   );
 }

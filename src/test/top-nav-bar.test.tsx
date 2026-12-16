@@ -7,7 +7,9 @@ afterEach(cleanup);
 describe("navigation selection", () => {
   it("starts on Discover at index zero", () => {
     render(<TopNavBar />);
-    expect(screen.getAllByRole("button").map((button) => button.getAttribute("aria-pressed"))).toEqual(["true", "false", "false", "false", "false"]);
+    expect(
+      screen.getAllByRole("button").map((button) => button.getAttribute("aria-pressed")),
+    ).toEqual(["true", "false", "false", "false", "false"]);
   });
 
   it("reports the selected index to control Discover visibility", () => {

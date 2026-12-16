@@ -219,17 +219,25 @@ export function getCategory(slug: string) {
   return categoriesBySlug.get(slug as CategorySlug);
 }
 
-export function getCategoryForSite(site: Site) {
-  const slug = categoryAssignments[site.url];
-  return slug ? categoriesBySlug.get(slug) : undefined;
+export function getCategoryForSite(site: Site & { category?: string }) {
+  const slug = site.category ?? categoryAssignments[site.url];
+  return slug ? categoriesBySlug.get(slug as CategorySlug) : undefined;
 }
 
 export function getSitesForCategory(slug: CategorySlug) {
   return sites.filter((site) => categoryAssignments[site.url] === slug);
 }
 
+export function getSitesForCategoryFrom(allSites: Site[], slug: CategorySlug) {
+  return allSites.filter((site) => getCategoryForSite(site)?.slug === slug);
+}
+
 export function getCategoryCount(slug: CategorySlug) {
   return getSitesForCategory(slug).length;
+}
+
+export function countSitesInCategory(allSites: Site[], slug: CategorySlug) {
+  return getSitesForCategoryFrom(allSites, slug).length;
 }
 
 export function getCategoriesForGroup(group: CategoryGroup) {

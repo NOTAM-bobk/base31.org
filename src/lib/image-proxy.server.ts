@@ -93,10 +93,7 @@ function imageResponse(body: ArrayBuffer, contentType: string): Response {
   });
 }
 
-async function fetchUpstream(
-  sourceUrl: string,
-  fetchImpl: typeof fetch,
-): Promise<Response> {
+async function fetchUpstream(sourceUrl: string, fetchImpl: typeof fetch): Promise<Response> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
   try {
@@ -115,7 +112,8 @@ async function fetchUpstream(
 
 export function createImageProxyHandler(deps: ImageProxyDeps = {}) {
   const fetchImpl = deps.fetchImpl ?? fetch;
-  const edgeCache = deps.edgeCache === undefined ? detectEdgeCache() : (deps.edgeCache ?? undefined);
+  const edgeCache =
+    deps.edgeCache === undefined ? detectEdgeCache() : (deps.edgeCache ?? undefined);
 
   const memory = new Map<string, CachedImage>();
   let memoryBytes = 0;

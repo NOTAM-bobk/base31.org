@@ -1,6 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { TopNavBar } from "@/components/ui/top-nav-bar";
 import { CategoriesContent } from "@/components/categories-content";
 import { DiscoverContent } from "@/components/discover-content";
@@ -8,20 +8,29 @@ import { RankContent } from "@/components/rank-content";
 import { GamesContent } from "@/components/games-content";
 import { ProfileContent } from "@/components/profile-content";
 
+type HomeSearch = { tab?: number };
+
+function validateHomeSearch(search: Record<string, unknown>): HomeSearch {
+  const tab = Number(search["tab"]);
+  if (Number.isInteger(tab) && tab >= 1 && tab <= 4) return { tab };
+  return {};
+}
+
 export const Route = createFileRoute("/")({
+  validateSearch: validateHomeSearch,
   head: () => ({
     meta: [
-      { title: "Newbase — Discover new sites" },
+      { title: "Newbase — Find the Undiscovered" },
       {
         name: "description",
         content:
-          "Find new sites, publish cool sites- In milliseconds. Explore today's top sites, recent releases, and categories on Newbase.",
+          "A hand-picked index of fresh corners of the web. Find something new, vote for your favorites, or add your own site.",
       },
-      { property: "og:title", content: "Newbase — Discover new sites" },
+      { property: "og:title", content: "Newbase — Find the Undiscovered" },
       {
         property: "og:description",
         content:
-          "Find new sites, publish cool sites- In milliseconds. Explore today's top sites, recent releases, and categories on Newbase.",
+          "A hand-picked index of fresh corners of the web. Find something new, vote for your favorites, or add your own site.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -31,11 +40,23 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const [activeIndex, setActiveIndex] = useState(0);
+  const { tab } = Route.useSearch();
+  const navigate = useNavigate();
+  const [activeIndex, setActiveIndex] = useState(tab ?? 0);
   const reducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    setActiveIndex(tab ?? 0);
+  }, [tab]);
 
   const selectTab = (index: number) => {
     setActiveIndex(index);
+    void navigate({
+      to: "/",
+      search: index === 0 ? {} : { tab: index },
+      replace: true,
+      resetScroll: false,
+    });
     window.scrollTo({ top: 0, behavior: "instant" });
   };
 

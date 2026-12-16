@@ -14,7 +14,17 @@ const navItems = [
 
 const LABEL_WIDTH = 72;
 
-export function TopNavBar({ className, defaultIndex = 0, activeIndex: controlledIndex, onSelect }: { className?: string; defaultIndex?: number; activeIndex?: number; onSelect?: (index: number) => void }) {
+export function TopNavBar({
+  className,
+  defaultIndex = 0,
+  activeIndex: controlledIndex,
+  onSelect,
+}: {
+  className?: string;
+  defaultIndex?: number;
+  activeIndex?: number;
+  onSelect?: (index: number) => void;
+}) {
   const [localIndex, setLocalIndex] = useState(defaultIndex);
   const activeIndex = controlledIndex ?? localIndex;
   const reducedMotion = useReducedMotion();
@@ -41,7 +51,10 @@ export function TopNavBar({ className, defaultIndex = 0, activeIndex: controlled
             aria-label={item.label}
             aria-pressed={isActive}
             title={item.label}
-            onClick={() => { setLocalIndex(idx); onSelect?.(idx); }}
+            onClick={() => {
+              setLocalIndex(idx);
+              onSelect?.(idx);
+            }}
             className={cn(
               "relative flex h-10 min-w-[44px] items-center gap-0 rounded-full px-3 py-2 transition-[color,background-color,transform,scale] duration-200 motion-safe:active:scale-95 [&_svg]:size-[22px]",
               isActive ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted",
@@ -51,7 +64,10 @@ export function TopNavBar({ className, defaultIndex = 0, activeIndex: controlled
               size={22}
               strokeWidth={2}
               aria-hidden
-              className={cn("motion-safe:transition-transform motion-safe:duration-200", isActive && "scale-110")}
+              className={cn(
+                "motion-safe:transition-transform motion-safe:duration-200",
+                isActive && "scale-110",
+              )}
             />
             <motion.div
               initial={false}
@@ -60,10 +76,20 @@ export function TopNavBar({ className, defaultIndex = 0, activeIndex: controlled
                 opacity: isActive ? 1 : 0,
                 marginLeft: isActive ? 8 : 0,
               }}
-              transition={reducedMotion ? { duration: 0 } : { width: { type: "spring", stiffness: 350, damping: 32 }, opacity: { duration: 0.19 } }}
+              transition={
+                reducedMotion
+                  ? { duration: 0 }
+                  : {
+                      width: { type: "spring", stiffness: 350, damping: 32 },
+                      opacity: { duration: 0.19 },
+                    }
+              }
               className="flex max-w-[72px] items-center overflow-hidden"
             >
-              <span className="select-none overflow-hidden text-ellipsis whitespace-nowrap text-xs font-medium" title={item.label}>
+              <span
+                className="select-none overflow-hidden text-ellipsis whitespace-nowrap text-xs font-medium"
+                title={item.label}
+              >
                 {item.label}
               </span>
             </motion.div>

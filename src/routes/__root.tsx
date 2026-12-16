@@ -79,25 +79,32 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Newbase" },
-      { name: "description", content: "Newbase app" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Newbase" },
-      { property: "og:description", content: "Newbase app" },
+      { title: "Newbase — Find the Undiscovered" },
+      {
+        name: "description",
+        content:
+          "A hand-picked index of fresh corners of the web. Find something new, vote for your favorites, or add your own site.",
+      },
+      { property: "og:title", content: "Newbase — Find the Undiscovered" },
+      {
+        property: "og:description",
+        content:
+          "A hand-picked index of fresh corners of the web. Find something new, vote for your favorites, or add your own site.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Work+Sans:wght@300;400;500;600&display=swap",
+        rel: "preload",
+        href: "/fonts/allo/AlloVariableFriendly.woff2",
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
       },
       { rel: "icon", href: "/icon.svg", type: "image/svg+xml" },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon", sizes: "16x16 32x32 48x48" },
@@ -117,7 +124,7 @@ function RootShell({ children }: { children: ReactNode }) {
       <head>
         <HeadContent />
       </head>
-      <body>
+      <body className="bg-background font-sans text-foreground antialiased">
         {children}
         <Scripts />
       </body>

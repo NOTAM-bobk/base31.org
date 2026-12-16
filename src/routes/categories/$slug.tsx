@@ -1,8 +1,10 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, ChevronRight } from "lucide-react";
+import { useMemo } from "react";
 import { categoryVisuals } from "@/components/category-visuals";
 import { SiteCard } from "@/components/site-card";
-import { categories, getCategory, getSitesForCategory } from "@/data/categories";
+import { categories, getCategory, getCategoryForSite } from "@/data/categories";
+import { useAllSites } from "@/lib/directory-store";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/categories/$slug")({
@@ -32,7 +34,11 @@ export const Route = createFileRoute("/categories/$slug")({
 
 function CategoryPage() {
   const { category } = Route.useLoaderData();
-  const categorySites = getSitesForCategory(category.slug);
+  const allSites = useAllSites();
+  const categorySites = useMemo(
+    () => allSites.filter((site) => getCategoryForSite(site)?.slug === category.slug),
+    [allSites, category.slug],
+  );
   const visual = categoryVisuals[category.slug];
   const Icon = visual.icon;
 
@@ -45,7 +51,7 @@ function CategoryPage() {
         <ArrowLeft
           className="size-4 transition-transform group-hover:-translate-x-0.5"
           strokeWidth={1.75}
-          aria-hidden
+          aria-hidden="true"
         />
         All categories
       </Link>
@@ -58,38 +64,38 @@ function CategoryPage() {
               visual.tileClass,
             )}
           >
-            <Icon className={cn("size-5", visual.iconClass)} strokeWidth={1.7} aria-hidden />
+            <Icon className={cn("size-5", visual.iconClass)} strokeWidth={1.7} aria-hidden="true" />
           </span>
-          <span className="text-[13px] uppercase tracking-[0.14em] text-muted-foreground">
+          <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
             {category.group}
           </span>
         </div>
-        <h1 className="mt-4 font-display text-5xl leading-none text-foreground sm:text-6xl">
+        <h1 className="mt-4 font-display text-5xl font-semibold leading-[0.95] tracking-[-0.05em] text-foreground sm:text-6xl">
           {category.name}
         </h1>
         <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
           {category.description}
         </p>
         <p className="mt-3 text-sm text-muted-foreground">
-          <span className="font-medium text-foreground">{categorySites.length}</span>{" "}
+          <span className="font-semibold text-foreground">{categorySites.length}</span>{" "}
           {categorySites.length === 1 ? "site" : "sites"} in this collection
         </p>
       </header>
 
       {categorySites.length ? (
-        <div className="rise-in mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="rise-in mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {categorySites.map((site) => (
             <SiteCard key={site.url} site={site} />
           ))}
         </div>
       ) : (
-        <p className="rise-in mt-8 rounded-xl border border-dashed border-border px-6 py-12 text-center text-sm text-muted-foreground">
+        <p className="rise-in mt-8 rounded-2xl border border-dashed border-border px-6 py-12 text-center text-sm text-muted-foreground">
           Nothing here yet. New finds land every week.
         </p>
       )}
 
       <nav aria-label="Other categories" className="rise-in mt-14 border-t border-border pt-8">
-        <h2 className="text-[13px] font-normal uppercase tracking-[0.14em] text-muted-foreground">
+        <h2 className="text-sm font-semibold tracking-[-0.01em] text-muted-foreground">
           Keep exploring
         </h2>
         <ul className="mt-4 flex flex-wrap gap-2">
@@ -100,15 +106,16 @@ function CategoryPage() {
                 <Link
                   to="/categories/$slug"
                   params={{ slug: other.slug }}
-                  className={cn(
-                    "group inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground/80 transition-[color,border-color,transform,translate] duration-200 hover:border-foreground/20 hover:text-foreground motion-safe:hover:-translate-y-0.5",
-                  )}
+                  className="group inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground/80 transition-[color,border-color,transform,translate] duration-200 hover:border-brand-border/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand motion-safe:hover:-translate-y-0.5"
                 >
-                  <span className={cn("size-1.5 rounded-full", otherVisual.dotClass)} aria-hidden />
+                  <span
+                    className={cn("size-1.5 rounded-full", otherVisual.dotClass)}
+                    aria-hidden="true"
+                  />
                   {other.name}
                   <ChevronRight
                     className="size-3 text-muted-foreground transition-transform motion-safe:group-hover:translate-x-0.5"
-                    aria-hidden
+                    aria-hidden="true"
                   />
                 </Link>
               </li>

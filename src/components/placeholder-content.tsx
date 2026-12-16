@@ -7,7 +7,7 @@ export function PlaceholderContent({ title, note }: { title: string; note?: stri
   return (
     <main className="mx-auto max-w-3xl px-6 pb-16 pt-28 sm:px-10 sm:pt-32">
       <header className="mb-8">
-        <h1 className="font-display text-4xl leading-none text-foreground sm:text-6xl">
+        <h1 className="font-display text-5xl font-semibold leading-[0.95] tracking-[-0.05em] text-foreground sm:text-6xl">
           {title}
         </h1>
         {note ? (

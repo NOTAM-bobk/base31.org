@@ -63,7 +63,9 @@ function GameCard({ game, index }: { game: Game; index: number }) {
         </span>
       </div>
       <div className="flex flex-1 flex-col gap-2 p-5">
-        <h2 className="text-base font-medium text-foreground">{game.title}</h2>
+        <h2 className="text-base font-semibold tracking-[-0.015em] text-foreground">
+          {game.title}
+        </h2>
         <p className="text-sm leading-relaxed text-muted-foreground">{game.description}</p>
         <button
           type="button"
@@ -83,7 +85,9 @@ export function GamesContent() {
   return (
     <main className="mx-auto max-w-6xl px-6 pb-16 sm:px-10">
       <header className="flex flex-col gap-3 pb-10 pt-28 sm:pt-32">
-        <h1 className="font-display text-4xl leading-none text-foreground sm:text-6xl">Games</h1>
+        <h1 className="font-display text-5xl font-semibold leading-[0.95] tracking-[-0.05em] text-foreground sm:text-6xl">
+          Games
+        </h1>
         <p className="max-w-md text-sm leading-relaxed text-muted-foreground sm:max-w-xl sm:text-base">
           Playful ways to find a new site. Pick a game — they open up soon.
         </p>

@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as BlogRouteImport } from './routes/blog'
 import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as SubmitRouteImport } from './routes/submit'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ApiImageRouteImport } from './routes/api/image'
 import { Route as CategoriesIndexRouteImport } from './routes/categories/index'
@@ -36,6 +37,11 @@ const CookiesRoute = CookiesRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SubmitRoute = SubmitRouteImport.update({
+  id: '/submit',
+  path: '/submit',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -64,6 +70,7 @@ export interface FileRoutesByFullPath {
   '/blog': typeof BlogRoute
   '/cookies': typeof CookiesRoute
   '/privacy': typeof PrivacyRoute
+  '/submit': typeof SubmitRoute
   '/terms': typeof TermsRoute
   '/api/image': typeof ApiImageRoute
   '/categories/$slug': typeof CategoriesSlugRoute
@@ -74,6 +81,7 @@ export interface FileRoutesByTo {
   '/blog': typeof BlogRoute
   '/cookies': typeof CookiesRoute
   '/privacy': typeof PrivacyRoute
+  '/submit': typeof SubmitRoute
   '/terms': typeof TermsRoute
   '/api/image': typeof ApiImageRoute
   '/categories/$slug': typeof CategoriesSlugRoute
@@ -85,6 +93,7 @@ export interface FileRoutesById {
   '/blog': typeof BlogRoute
   '/cookies': typeof CookiesRoute
   '/privacy': typeof PrivacyRoute
+  '/submit': typeof SubmitRoute
   '/terms': typeof TermsRoute
   '/api/image': typeof ApiImageRoute
   '/categories/$slug': typeof CategoriesSlugRoute
@@ -97,6 +106,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/cookies'
     | '/privacy'
+    | '/submit'
     | '/terms'
     | '/api/image'
     | '/categories/$slug'
@@ -107,6 +117,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/cookies'
     | '/privacy'
+    | '/submit'
     | '/terms'
     | '/api/image'
     | '/categories/$slug'
@@ -117,6 +128,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/cookies'
     | '/privacy'
+    | '/submit'
     | '/terms'
     | '/api/image'
     | '/categories/$slug'
@@ -128,6 +140,7 @@ export interface RootRouteChildren {
   BlogRoute: typeof BlogRoute
   CookiesRoute: typeof CookiesRoute
   PrivacyRoute: typeof PrivacyRoute
+  SubmitRoute: typeof SubmitRoute
   TermsRoute: typeof TermsRoute
   ApiImageRoute: typeof ApiImageRoute
   CategoriesSlugRoute: typeof CategoriesSlugRoute
@@ -162,6 +175,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/submit': {
+      id: '/submit'
+      path: '/submit'
+      fullPath: '/submit'
+      preLoaderRoute: typeof SubmitRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -200,6 +220,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogRoute: BlogRoute,
   CookiesRoute: CookiesRoute,
   PrivacyRoute: PrivacyRoute,
+  SubmitRoute: SubmitRoute,
   TermsRoute: TermsRoute,
   ApiImageRoute: ApiImageRoute,
   CategoriesSlugRoute: CategoriesSlugRoute,

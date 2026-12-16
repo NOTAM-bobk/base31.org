@@ -1,43 +1,27 @@
 import { Link } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "framer-motion";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowUpRight, ChevronRight } from "lucide-react";
 import Aurora from "@/components/aurora";
 import { categoryVisuals } from "@/components/category-visuals";
 import { SiteCard } from "@/components/site-card";
-import { categories, categoryGroups, getCategoryCount } from "@/data/categories";
-import { sites, type Site } from "@/data/sites";
+import { categories, categoryGroups, getCategoryForSite } from "@/data/categories";
+import { rankSites, type DirectorySite } from "@/data/rank";
+import { useAllSites, useDirectory } from "@/lib/directory-store";
 import { avatarProxyUrl } from "@/lib/image-proxy";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 const trustedAvatars = ["Kai", "Nora", "Sana"];
 
-const newestSites = sites.slice(0, 6);
-const recentlyReleasedSites = sites.slice(6, 12);
-const sitesByUrl = new Map(sites.map((site) => [site.url, site]));
-
-function pickSites(urls: string[]) {
-  return urls.flatMap((url) => {
-    const site = sitesByUrl.get(url);
-    return site ? [site] : [];
-  });
-}
-
-const topPickSites = pickSites([
-  "https://milly.one/the-coat-check",
-  "https://prismtect.com/?r=base31",
-  "https://synfield.space/explore/",
-]);
-
-const promisingDirectorySites = pickSites([
+const promisingDirectoryUrls = [
   "https://cargames.si/",
   "https://freeonlinegames.si/",
   "https://brainrotgaming.com/",
   "https://solanabulls.com/",
   "https://codemodshub.com/",
   "https://minigolfspots.com/",
-]);
+];
 
 const heroContainer = {
   hidden: { opacity: 0 },
@@ -49,6 +33,14 @@ const heroItem = {
   show: { opacity: 1, y: 0, transition: { duration: 0.65, ease: EASE } },
 };
 
+function pickSitesByUrl(allSites: DirectorySite[], urls: string[]) {
+  const byUrl = new Map(allSites.map((site) => [site.url, site]));
+  return urls.flatMap((url) => {
+    const site = byUrl.get(url);
+    return site ? [site] : [];
+  });
+}
+
 function HeroAvatar({ seed }: { seed: string }) {
   const [failed, setFailed] = useState(false);
   const imageRef = useRef<HTMLImageElement>(null);
@@ -57,12 +49,12 @@ function HeroAvatar({ seed }: { seed: string }) {
   useEffect(() => {
     const image = imageRef.current;
     if (image && image.complete && image.naturalWidth === 0) setFailed(true);
-  });
+  }, []);
 
   if (failed) {
     return (
       <span
-        aria-hidden
+        aria-hidden="true"
         className="flex size-8 items-center justify-center rounded-full border-2 border-card bg-muted text-[11px] font-medium text-muted-foreground"
       >
         {seed.charAt(0)}
@@ -87,8 +79,10 @@ function HeroAvatar({ seed }: { seed: string }) {
 
 function SectionHeading({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="mb-6 flex items-center justify-between gap-4">
-      <h2 className="font-display text-3xl leading-none text-foreground sm:text-4xl">{title}</h2>
+    <div className="mb-6 flex items-end justify-between gap-4">
+      <h2 className="font-display text-[1.85rem] font-semibold leading-none tracking-[-0.04em] text-foreground sm:text-[2.35rem]">
+        {title}
+      </h2>
       {children}
     </div>
   );
@@ -118,7 +112,12 @@ function RevealSection({
 
   if (reducedMotion) {
     return (
-      <section id={id} aria-label={ariaLabel} aria-labelledby={ariaLabelledBy} className={className}>
+      <section
+        id={id}
+        aria-label={ariaLabel}
+        aria-labelledby={ariaLabelledBy}
+        className={className}
+      >
         {children}
       </section>
     );
@@ -140,11 +139,11 @@ function RevealSection({
   );
 }
 
-function SiteCarousel({ sites: carouselSites }: { sites: Site[] }) {
+function SiteCarousel({ sites: carouselSites }: { sites: DirectorySite[] }) {
   return (
-    <ul className="-mx-6 flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto scroll-px-6 px-6 pb-3 pt-1 [contain:paint] sm:-mx-10 sm:scroll-px-10 sm:px-10">
+    <ul className="-mx-6 flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto scroll-px-6 px-6 pb-2 pt-1 [contain:paint] [scrollbar-width:none] sm:-mx-10 sm:scroll-px-10 sm:px-10 [&::-webkit-scrollbar]:hidden">
       {carouselSites.map((site) => (
-        <li key={site.url} className="w-72 shrink-0 snap-start sm:w-80">
+        <li key={site.url} className="w-[19rem] shrink-0 snap-start sm:w-[21rem]">
           <SiteCard site={site} />
         </li>
       ))}
@@ -152,16 +151,28 @@ function SiteCarousel({ sites: carouselSites }: { sites: Site[] }) {
   );
 }
 
-function SiteRow({ title, sites: rowSites }: { title: string; sites: Site[] }) {
+function SiteRow({
+  title,
+  sites: rowSites,
+  note,
+}: {
+  title: string;
+  sites: DirectorySite[];
+  note?: string;
+}) {
   return (
     <RevealSection ariaLabel={title} className="border-t border-border py-8 sm:py-10">
-      <SectionHeading title={title} />
+      <SectionHeading title={title}>
+        {note ? (
+          <span className="hidden text-xs text-muted-foreground sm:inline">{note}</span>
+        ) : null}
+      </SectionHeading>
       <SiteCarousel sites={rowSites} />
     </RevealSection>
   );
 }
 
-function NewAndNoteworthy({ sites: rowSites }: { sites: Site[] }) {
+function NewAndNoteworthy({ sites: rowSites }: { sites: DirectorySite[] }) {
   return (
     <RevealSection
       id="new-and-noteworthy"
@@ -170,7 +181,7 @@ function NewAndNoteworthy({ sites: rowSites }: { sites: Site[] }) {
     >
       <SectionHeading title="New, and noteworthy">
         <span className="hidden items-center gap-1.5 text-xs text-muted-foreground sm:inline-flex">
-          <span className="relative flex size-1.5" aria-hidden>
+          <span className="relative flex size-1.5" aria-hidden="true">
             <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500/60 motion-reduce:hidden" />
             <span className="relative inline-flex size-1.5 rounded-full bg-emerald-500" />
           </span>
@@ -182,7 +193,13 @@ function NewAndNoteworthy({ sites: rowSites }: { sites: Site[] }) {
   );
 }
 
-function Categories({ onOpenCategories }: { onOpenCategories: () => void }) {
+function Categories({
+  counts,
+  onOpenCategories,
+}: {
+  counts: Record<string, number>;
+  onOpenCategories: () => void;
+}) {
   return (
     <RevealSection
       id="browse-categories"
@@ -192,27 +209,27 @@ function Categories({ onOpenCategories }: { onOpenCategories: () => void }) {
       <div className="mb-7 flex items-center justify-between gap-3 sm:mb-8 sm:gap-4">
         <h2
           id="categories-heading"
-          className="font-display text-3xl leading-none text-foreground sm:text-4xl"
+          className="font-display text-[1.85rem] font-semibold leading-none tracking-[-0.04em] text-foreground sm:text-[2.35rem]"
         >
           Categories
         </h2>
         <button
           type="button"
           onClick={onOpenCategories}
-          className="group inline-flex shrink-0 items-center gap-0.5 text-[13px] text-muted-foreground transition-colors hover:text-foreground sm:text-sm"
+          className="group inline-flex shrink-0 items-center gap-0.5 rounded-full text-[13px] text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:text-sm"
         >
           All categories
           <ChevronRight
             className="size-4 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5"
             strokeWidth={1.75}
-            aria-hidden
+            aria-hidden="true"
           />
         </button>
       </div>
       <div className="grid gap-x-8 gap-y-9 md:grid-cols-2 lg:grid-cols-3">
         {categoryGroups.map((group) => (
           <div key={group}>
-            <h3 className="mb-3 text-[13px] font-normal text-muted-foreground">{group}</h3>
+            <h3 className="mb-3 text-[13px] font-medium text-muted-foreground">{group}</h3>
             <ul className="space-y-0.5">
               {categories
                 .filter((category) => category.group === group)
@@ -223,22 +240,26 @@ function Categories({ onOpenCategories }: { onOpenCategories: () => void }) {
                       <Link
                         to="/categories/$slug"
                         params={{ slug: category.slug }}
-                        className="group -mx-2 flex items-center gap-2.5 rounded-lg px-2 py-2 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="group -mx-2 flex items-center gap-2.5 rounded-xl px-2 py-2 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
-                        <Icon
-                          className="size-4 shrink-0 text-foreground/70 transition-colors group-hover:text-foreground"
-                          strokeWidth={1.6}
-                          aria-hidden
-                        />
+                        <span
+                          className={`flex size-7 shrink-0 items-center justify-center rounded-lg border ${categoryVisuals[category.slug].tileClass}`}
+                        >
+                          <Icon
+                            className={`size-3.5 shrink-0 ${categoryVisuals[category.slug].iconClass}`}
+                            strokeWidth={1.8}
+                            aria-hidden="true"
+                          />
+                        </span>
                         <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground/90">
                           {category.name}
                         </span>
                         <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                          {getCategoryCount(category.slug)}
+                          {counts[category.slug] ?? 0}
                         </span>
                         <ChevronRight
                           className="size-3.5 shrink-0 text-muted-foreground/40 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5"
-                          aria-hidden
+                          aria-hidden="true"
                         />
                       </Link>
                     </li>
@@ -252,7 +273,7 @@ function Categories({ onOpenCategories }: { onOpenCategories: () => void }) {
   );
 }
 
-function PromisingDirectories({ sites: rowSites }: { sites: Site[] }) {
+function PromisingDirectories({ sites: rowSites }: { sites: DirectorySite[] }) {
   return (
     <RevealSection
       id="promising-directories"
@@ -265,7 +286,7 @@ function PromisingDirectories({ sites: rowSites }: { sites: Site[] }) {
   );
 }
 
-function AllSites({ sites: allSites }: { sites: Site[] }) {
+function AllSites({ sites: allSites }: { sites: DirectorySite[] }) {
   // No scroll-reveal here: this grid is taller than the viewport on mobile.
   // Keeping it always visible avoids a reveal threshold that can never fire.
   return (
@@ -277,7 +298,7 @@ function AllSites({ sites: allSites }: { sites: Site[] }) {
       <SectionHeading title="All sites">
         <span className="text-xs text-muted-foreground">{allSites.length} sites</span>
       </SectionHeading>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {allSites.map((site) => (
           <SiteCard key={site.url} site={site} />
         ))}
@@ -288,6 +309,32 @@ function AllSites({ sites: allSites }: { sites: Site[] }) {
 
 export function DiscoverContent({ onOpenCategories }: { onOpenCategories: () => void }) {
   const reducedMotion = useReducedMotion();
+  const allSites = useAllSites();
+  const { votedUrls } = useDirectory();
+
+  const newestSites = allSites.slice(0, 6);
+  const recentlyReleasedSites = allSites.slice(6, 12);
+
+  const topTodaySites = useMemo(
+    () =>
+      rankSites(allSites, votedUrls)
+        .slice(0, 3)
+        .map((entry) => entry.site),
+    [allSites, votedUrls],
+  );
+  const promisingDirectorySites = useMemo(
+    () => pickSitesByUrl(allSites, promisingDirectoryUrls),
+    [allSites],
+  );
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const site of allSites) {
+      const slug = getCategoryForSite(site)?.slug;
+      if (slug) counts[slug] = (counts[slug] ?? 0) + 1;
+    }
+    return counts;
+  }, [allSites]);
+
   const heroMotion = reducedMotion
     ? {}
     : { variants: heroContainer, initial: "hidden" as const, animate: "show" as const };
@@ -304,13 +351,13 @@ export function DiscoverContent({ onOpenCategories }: { onOpenCategories: () => 
     <>
       <motion.header
         {...heroMotion}
-        className="relative isolate flex min-h-[460px] w-full flex-col items-center justify-center gap-6 overflow-hidden pb-14 pt-28 text-center sm:min-h-[540px]"
+        className="relative isolate flex min-h-[500px] w-full flex-col items-center justify-center gap-6 overflow-hidden pb-16 pt-28 text-center sm:min-h-[560px]"
       >
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
         >
-          <div className="absolute inset-0 opacity-55 dark:opacity-75">
+          <div className="absolute inset-0 opacity-60 dark:opacity-75">
             <Aurora
               colorStops={["#5227FF", "#7cff67", "#5227FF"]}
               amplitude={1}
@@ -331,6 +378,7 @@ export function DiscoverContent({ onOpenCategories }: { onOpenCategories: () => 
           <div className="absolute inset-0 [background-image:radial-gradient(circle,var(--color-border)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_60%_60%_at_50%_45%,#000_10%,transparent_78%)] opacity-70" />
           <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-background" />
         </div>
+
         <motion.div
           {...heroItemMotion}
           className="inline-flex items-center gap-3 rounded-full border border-border bg-card/80 py-1 pl-1.5 pr-4 shadow-sm backdrop-blur-sm"
@@ -341,40 +389,52 @@ export function DiscoverContent({ onOpenCategories }: { onOpenCategories: () => 
             ))}
           </div>
           <span className="text-xs font-medium text-foreground/80 sm:text-sm">
-            Published by 500+ developers
+            {allSites.length} hand-picked sites
           </span>
         </motion.div>
+
         <motion.h1
           {...heroItemMotion}
-          className="font-display text-5xl leading-[1.05] text-foreground sm:text-7xl lg:text-8xl"
+          className="text-balance px-6 font-display text-[2.85rem] font-semibold leading-[0.95] tracking-[-0.05em] text-foreground min-[420px]:text-6xl sm:text-7xl lg:text-[5.4rem]"
         >
-          Find the Undicoverd
+          Find the Undiscovered
         </motion.h1>
-        <motion.div {...heroItemMotion} className="flex flex-col items-center gap-4">
-          <p className="max-w-md text-sm leading-relaxed text-muted-foreground sm:max-w-xl sm:text-base">
-            Find new sites, publish cool sites- In milliseconds
+
+        <motion.div {...heroItemMotion} className="flex flex-col items-center gap-5 px-6">
+          <p className="max-w-md text-[15px] leading-relaxed text-muted-foreground sm:max-w-xl sm:text-base">
+            A hand-picked index of fresh corners of the web. Find something new, or put your own
+            site on the map.
           </p>
-          <a
-            href="#"
-            className="group inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-medium text-background transition-[opacity,transform,scale] duration-200 hover:opacity-90 motion-safe:active:scale-95 sm:text-base"
-          >
-            Get a DR backlink of 73
-            <ArrowUpRight
-              className="size-4 motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5"
-              strokeWidth={1.8}
-              aria-hidden
-            />
-          </a>
+          <div className="flex flex-col items-center gap-3 sm:flex-row">
+            <Link
+              to="/submit"
+              className="group inline-flex h-12 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-semibold text-background transition-[opacity,transform,scale] duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:active:scale-95 sm:text-[15px]"
+            >
+              Submit your site
+              <ArrowUpRight
+                className="size-4 motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5"
+                strokeWidth={2}
+                aria-hidden="true"
+              />
+            </Link>
+            <a
+              href="#all-sites"
+              className="inline-flex h-12 items-center gap-2 rounded-full border border-border bg-card/70 px-6 text-sm font-medium text-foreground backdrop-blur-sm transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-[15px]"
+            >
+              Browse all sites
+            </a>
+          </div>
         </motion.div>
       </motion.header>
+
       <main className="mx-auto max-w-6xl px-6 pb-16 sm:px-10">
         <motion.div {...sectionsMotion}>
           <NewAndNoteworthy sites={newestSites} />
-          <SiteRow title="Top today" sites={topPickSites} />
+          <SiteRow title="Top today" sites={topTodaySites} note="Votes decide the order" />
           <SiteRow title="Recently released" sites={recentlyReleasedSites} />
-          <Categories onOpenCategories={onOpenCategories} />
+          <Categories counts={categoryCounts} onOpenCategories={onOpenCategories} />
           <PromisingDirectories sites={promisingDirectorySites} />
-          <AllSites sites={sites} />
+          <AllSites sites={allSites} />
         </motion.div>
       </main>
     </>
