@@ -14,6 +14,12 @@ function jsonResponse(body: unknown, status = 200): Response {
   } as unknown as Response;
 }
 
+function findImage(container: HTMLElement, srcPrefix: string): HTMLImageElement | undefined {
+  return Array.from(container.querySelectorAll("img")).find((image) =>
+    image.getAttribute("src")?.startsWith(srcPrefix),
+  );
+}
+
 beforeEach(() => {
   resetDirectoryStoreForTests({ data: { votes: { [DUST_URL]: 4 } } });
 });
@@ -25,17 +31,22 @@ afterEach(() => {
 });
 
 describe("SiteCard", () => {
-  it("proxies favicons, links to the site, and shows its category inside the card", () => {
+  it("loads a screenshot and favicon through proxies, links to the site, and shows its category", () => {
     const site = sites.find((candidate) => candidate.url === DUST_URL);
     expect(site).toBeDefined();
 
     const { container } = render(<SiteCard site={site!} />);
-    const img = container.querySelector("img");
-    expect(img).not.toBeNull();
 
-    const src = img?.getAttribute("src") ?? "";
-    expect(src.startsWith("/api/image?url=")).toBe(true);
-    expect(decodeURIComponent(src)).toContain(
+    const screenshot = findImage(container, "/api/screenshot?url=");
+    expect(screenshot).not.toBeNull();
+    expect(decodeURIComponent(screenshot?.getAttribute("src") ?? "")).toBe(
+      `/api/screenshot?url=${DUST_URL}`,
+    );
+    expect(screenshot).toHaveAttribute("loading", "lazy");
+
+    const favicon = findImage(container, "/api/image?url=");
+    expect(favicon).not.toBeNull();
+    expect(decodeURIComponent(favicon?.getAttribute("src") ?? "")).toContain(
       "https://www.google.com/s2/favicons?domain=crokocat.com",
     );
 
@@ -48,6 +59,46 @@ describe("SiteCard", () => {
     expect(link).toHaveAttribute("target", "_blank");
 
     expect(screen.getByRole("button", { name: "Vote for Dust Bot, 4 votes" })).toBeInTheDocument();
+  });
+
+  it("fades the real screenshot in after it loads", () => {
+    const site = sites.find((candidate) => candidate.url === DUST_URL)!;
+    const { container } = render(<SiteCard site={site} />);
+
+    const screenshot = findImage(container, "/api/screenshot?url=");
+    expect(screenshot).not.toBeNull();
+    expect(screenshot).toHaveClass("opacity-0");
+    expect(screen.queryByText("Preview unavailable")).toBeNull();
+
+    fireEvent.load(screenshot!);
+
+    expect(screenshot).toHaveClass("opacity-100");
+    expect(screen.queryByText("Preview unavailable")).toBeNull();
+  });
+
+  it("shows a clean category fallback when the screenshot fails", () => {
+    const site = sites.find((candidate) => candidate.url === DUST_URL)!;
+    const { container } = render(<SiteCard site={site} />);
+
+    const screenshot = findImage(container, "/api/screenshot?url=");
+    expect(screenshot).not.toBeNull();
+
+    fireEvent.error(screenshot!);
+
+    expect(findImage(container, "/api/screenshot?url=")).toBeUndefined();
+    expect(screen.getByText("Preview unavailable")).toBeInTheDocument();
+    expect(screen.getAllByText("Dust Bot").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("crokocat.com")).toHaveLength(2);
+  });
+
+  it("shows the plain fallback without a screenshot request when a preview has no link yet", () => {
+    const { container } = render(
+      <SiteCard site={{ name: "Your site", url: "", description: "" }} preview />,
+    );
+
+    expect(findImage(container, "/api/screenshot?url=")).toBeUndefined();
+    expect(screen.queryByText("Preview unavailable")).toBeNull();
+    expect(screen.getAllByText("your-site.com")).toHaveLength(2);
   });
 
   it("sends a card vote to the shared backend and updates the count", async () => {
@@ -101,18 +152,18 @@ describe("SiteCard", () => {
     const site = { name: "Zeta Lab", url: "https://zeta.example/", description: "Example site" };
     const { container } = render(<SiteCard site={site} />);
 
-    const first = container.querySelector("img");
+    const first = findImage(container, "/api/image?url=");
     expect(first).not.toBeNull();
     fireEvent.error(first!);
 
-    const second = container.querySelector("img");
+    const second = findImage(container, "/api/image?url=");
     expect(second).not.toBeNull();
     expect(decodeURIComponent(second?.getAttribute("src") ?? "")).toContain(
       "https://icons.duckduckgo.com/ip3/zeta.example.ico",
     );
     fireEvent.error(second!);
 
-    expect(container.querySelector("img")).toBeNull();
+    expect(findImage(container, "/api/image?url=")).toBeUndefined();
     expect(screen.getByText("Z")).toBeInTheDocument();
   });
 });

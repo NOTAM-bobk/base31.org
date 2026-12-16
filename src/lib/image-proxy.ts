@@ -1,4 +1,5 @@
 const PROXY_PATH = "/api/image";
+const SCREENSHOT_PATH = "/api/screenshot";
 
 /** Build a same-origin URL that loads a remote image through the cached proxy route. */
 export function proxyImageUrl(sourceUrl: string): string {
@@ -15,6 +16,10 @@ export function faviconFallbackSourceUrl(host: string): string {
 
 export function faviconProxyUrl(host: string, fallback = false): string {
   return proxyImageUrl(fallback ? faviconFallbackSourceUrl(host) : faviconSourceUrl(host));
+}
+
+export function screenshotProxyUrl(siteUrl: string): string {
+  return `${SCREENSHOT_PATH}?url=${encodeURIComponent(siteUrl)}`;
 }
 
 export function avatarProxyUrl(seed: string): string {

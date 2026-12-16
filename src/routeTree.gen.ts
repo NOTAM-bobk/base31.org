@@ -17,6 +17,7 @@ import { Route as SubmitRouteImport } from './routes/submit'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ApiDirectoryRouteImport } from './routes/api/directory'
 import { Route as ApiImageRouteImport } from './routes/api/image'
+import { Route as ApiScreenshotRouteImport } from './routes/api/screenshot'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
 import { Route as CategoriesIndexRouteImport } from './routes/categories/index'
@@ -62,6 +63,11 @@ const ApiImageRoute = ApiImageRouteImport.update({
   path: '/api/image',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiScreenshotRoute = ApiScreenshotRouteImport.update({
+  id: '/api/screenshot',
+  path: '/api/screenshot',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
   id: '/blog/',
   path: '/blog/',
@@ -92,6 +98,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/api/directory': typeof ApiDirectoryRoute
   '/api/image': typeof ApiImageRoute
+  '/api/screenshot': typeof ApiScreenshotRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/blog/': typeof BlogIndexRoute
@@ -106,6 +113,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/api/directory': typeof ApiDirectoryRoute
   '/api/image': typeof ApiImageRoute
+  '/api/screenshot': typeof ApiScreenshotRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/blog': typeof BlogIndexRoute
@@ -121,6 +129,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/api/directory': typeof ApiDirectoryRoute
   '/api/image': typeof ApiImageRoute
+  '/api/screenshot': typeof ApiScreenshotRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
   '/blog/': typeof BlogIndexRoute
@@ -137,6 +146,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/api/directory'
     | '/api/image'
+    | '/api/screenshot'
     | '/blog/$slug'
     | '/categories/$slug'
     | '/blog/'
@@ -151,6 +161,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/api/directory'
     | '/api/image'
+    | '/api/screenshot'
     | '/blog/$slug'
     | '/categories/$slug'
     | '/blog'
@@ -165,6 +176,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/api/directory'
     | '/api/image'
+    | '/api/screenshot'
     | '/blog/$slug'
     | '/categories/$slug'
     | '/blog/'
@@ -180,6 +192,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   ApiDirectoryRoute: typeof ApiDirectoryRoute
   ApiImageRoute: typeof ApiImageRoute
+  ApiScreenshotRoute: typeof ApiScreenshotRoute
   BlogSlugRoute: typeof BlogSlugRoute
   CategoriesSlugRoute: typeof CategoriesSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
@@ -244,6 +257,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiImageRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/screenshot': {
+      id: '/api/screenshot'
+      path: '/api/screenshot'
+      fullPath: '/api/screenshot'
+      preLoaderRoute: typeof ApiScreenshotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/': {
       id: '/blog/'
       path: '/blog'
@@ -284,6 +304,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   ApiDirectoryRoute: ApiDirectoryRoute,
   ApiImageRoute: ApiImageRoute,
+  ApiScreenshotRoute: ApiScreenshotRoute,
   BlogSlugRoute: BlogSlugRoute,
   CategoriesSlugRoute: CategoriesSlugRoute,
   BlogIndexRoute: BlogIndexRoute,
