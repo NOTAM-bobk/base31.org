@@ -1,5 +1,14 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUp, ArrowUpRight, ExternalLink, Plus, Sparkles, Trophy } from "lucide-react";
+import {
+  ArrowUp,
+  ArrowUpRight,
+  ExternalLink,
+  Info,
+  Plus,
+  RotateCw,
+  Sparkles,
+  Trophy,
+} from "lucide-react";
 import { useMemo } from "react";
 import { categoryVisuals } from "@/components/category-visuals";
 import { SiteCard } from "@/components/site-card";
@@ -7,7 +16,7 @@ import { SiteFavicon } from "@/components/site-favicon";
 import { VoteButton } from "@/components/vote-button";
 import { getCategoryForSite } from "@/data/categories";
 import { rankSites, type DirectorySite } from "@/data/rank";
-import { useAllSites, useDirectory } from "@/lib/directory-store";
+import { retryDirectory, useAllSites, useDirectory } from "@/lib/directory-store";
 import { siteHost } from "@/lib/site-url";
 import { cn } from "@/lib/utils";
 
@@ -40,9 +49,9 @@ function StatCard({
 
 export function ProfileContent() {
   const allSites = useAllSites();
-  const { votedUrls, submissions } = useDirectory();
+  const { votedUrls, votes, status, error } = useDirectory();
 
-  const ranked = useMemo(() => rankSites(allSites, votedUrls), [allSites, votedUrls]);
+  const ranked = useMemo(() => rankSites(allSites, votes, votedUrls), [allSites, votedUrls, votes]);
   const rankByUrl = useMemo(
     () => new Map(ranked.map((entry) => [entry.site.url, entry])),
     [ranked],
@@ -61,10 +70,7 @@ export function ProfileContent() {
     [allSites, rankByUrl, votedUrls],
   );
 
-  const submissionSites = useMemo(
-    () => allSites.filter((site) => site.isUserSubmitted),
-    [allSites],
-  );
+  const submissionSites = useMemo(() => allSites.filter((site) => site.isMine), [allSites]);
 
   const topVote = votedSites[0];
   const topVoteEntry = topVote ? rankByUrl.get(topVote.url) : undefined;
@@ -76,9 +82,30 @@ export function ProfileContent() {
           Profile
         </h1>
         <p className="mt-4 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Your votes and the sites you added, saved in this browser.
+          Your votes and the sites you added from this browser. Vote totals are shared with every
+          visitor.
         </p>
       </header>
+
+      {status === "error" ? (
+        <div
+          role="alert"
+          className="mt-5 flex flex-col items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/[0.07] px-4 py-3 text-sm text-amber-800 dark:text-amber-200 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <span className="flex items-start gap-2">
+            <Info className="mt-0.5 size-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+            {error ?? "Live activity is unavailable right now."}
+          </span>
+          <button
+            type="button"
+            onClick={() => void retryDirectory()}
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-amber-600/30 bg-background px-3.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          >
+            <RotateCw className="size-3.5" strokeWidth={2} aria-hidden="true" />
+            Try again
+          </button>
+        </div>
+      ) : null}
 
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
         <StatCard
@@ -94,10 +121,10 @@ export function ProfileContent() {
         <StatCard
           icon={Sparkles}
           label="Sites added"
-          value={submissions.length}
+          value={submissionSites.length}
           note={
-            submissions.length > 0
-              ? `Latest: ${submissions[0]?.name ?? ""}`
+            submissionSites.length > 0
+              ? `Latest: ${submissionSites[0]?.name ?? ""}`
               : "Share something you made"
           }
         />
@@ -148,22 +175,28 @@ export function ProfileContent() {
         </div>
 
         {votedSites.length === 0 ? (
-          <div className="mt-5 flex flex-col items-start gap-4 rounded-2xl border border-dashed border-border bg-muted/20 px-5 py-7 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-sm font-semibold text-foreground">No votes yet</p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Open Rank and vote for a site you&apos;d recommend. Your picks save here.
-              </p>
+          status === "loading" ? (
+            <div className="mt-5 rounded-2xl border border-dashed border-border bg-muted/20 px-5 py-7 text-sm text-muted-foreground">
+              Loading your votes…
             </div>
-            <Link
-              to="/"
-              search={{ tab: 1 }}
-              className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-foreground px-4 text-sm font-semibold text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            >
-              <Trophy className="size-3.5" strokeWidth={2} aria-hidden="true" />
-              Open Rank
-            </Link>
-          </div>
+          ) : (
+            <div className="mt-5 flex flex-col items-start gap-4 rounded-2xl border border-dashed border-border bg-muted/20 px-5 py-7 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-sm font-semibold text-foreground">No votes yet</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Open Rank and vote for a site you&apos;d recommend. Your picks appear here.
+                </p>
+              </div>
+              <Link
+                to="/"
+                search={{ tab: 1 }}
+                className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-foreground px-4 text-sm font-semibold text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              >
+                <Trophy className="size-3.5" strokeWidth={2} aria-hidden="true" />
+                Open Rank
+              </Link>
+            </div>
+          )
         ) : (
           <ul className="mt-5 space-y-3">
             {votedSites.map((site) => {
@@ -239,10 +272,11 @@ export function ProfileContent() {
               Your submissions
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Sites you added to Newbase. They also appear in Discover, Rank, and their category.
+              Sites you added to Newbase. They appear for every visitor in Discover, Rank, and their
+              category.
             </p>
           </div>
-          {submissions.length > 0 ? (
+          {submissionSites.length > 0 ? (
             <Link
               to="/submit"
               className="hidden shrink-0 items-center gap-1 text-sm font-medium text-brand transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:inline-flex"
@@ -254,21 +288,27 @@ export function ProfileContent() {
         </div>
 
         {submissionSites.length === 0 ? (
-          <div className="mt-5 flex flex-col items-start gap-4 rounded-2xl border border-dashed border-border bg-muted/20 px-5 py-7 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-sm font-semibold text-foreground">Nothing added yet</p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Built something small and useful? Put it on the map in three steps.
-              </p>
+          status === "loading" ? (
+            <div className="mt-5 rounded-2xl border border-dashed border-border bg-muted/20 px-5 py-7 text-sm text-muted-foreground">
+              Loading your submissions…
             </div>
-            <Link
-              to="/submit"
-              className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-brand px-4 text-sm font-semibold text-brand-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            >
-              <Plus className="size-3.5" strokeWidth={2.2} aria-hidden="true" />
-              Submit a site
-            </Link>
-          </div>
+          ) : (
+            <div className="mt-5 flex flex-col items-start gap-4 rounded-2xl border border-dashed border-border bg-muted/20 px-5 py-7 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-sm font-semibold text-foreground">Nothing added yet</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Built something small and useful? Put it on the map in three steps.
+                </p>
+              </div>
+              <Link
+                to="/submit"
+                className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-brand px-4 text-sm font-semibold text-brand-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              >
+                <Plus className="size-3.5" strokeWidth={2.2} aria-hidden="true" />
+                Submit a site
+              </Link>
+            </div>
+          )
         ) : (
           <div className="mt-5 grid gap-5 sm:grid-cols-2">
             {submissionSites.map((site) => (

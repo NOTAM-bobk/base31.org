@@ -1,18 +1,51 @@
-import { beforeEach, describe, expect, it } from "vitest";
-import { getBaseVotes, RANK_SEED_URLS, rankSites } from "@/data/rank";
+import { renderHook } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { rankSites } from "@/data/rank";
 import { sites } from "@/data/sites";
 import {
   addSubmission,
   findListedSite,
+  getDirectoryState,
   resetDirectoryStoreForTests,
+  retryDirectory,
   toggleVote,
+  useAllSites,
+  type UserSubmission,
 } from "@/lib/directory-store";
 import { canonicalUrlKey, normalizeSubmissionUrl, titleFromHost } from "@/lib/site-url";
 
 const validDescription = "A calm corner for small experiments and useful tools.";
+const DUST_URL = "https://crokocat.com/game/dustbot/";
+const COAT_CHECK_URL = "https://milly.one/the-coat-check";
+const VOTE_URL = "https://aidimedimebaby.video";
+
+function jsonResponse(body: unknown, status = 200): Response {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    json: async () => body,
+  } as unknown as Response;
+}
+
+function submission(overrides: Partial<UserSubmission> = {}): UserSubmission {
+  return {
+    id: "sub-example",
+    name: "Example Corner",
+    url: "https://example.com/",
+    description: validDescription,
+    category: "design",
+    createdAt: 1_700_000_000_000,
+    ...overrides,
+  };
+}
 
 beforeEach(() => {
   resetDirectoryStoreForTests();
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe("site URL helpers", () => {
@@ -57,51 +90,124 @@ describe("site URL helpers", () => {
 });
 
 describe("directory store", () => {
-  it("saves a submission and makes it available to the directory", () => {
-    const result = addSubmission({
+  it("loads shared totals, submissions, and this visitor's picks from the backend", async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(
+      jsonResponse({
+        votes: { [DUST_URL]: 2 },
+        votedUrls: [DUST_URL],
+        submissions: [submission()],
+        mySubmissionIds: ["sub-example"],
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    resetDirectoryStoreForTests({ autoLoad: true });
+
+    await retryDirectory();
+
+    const state = getDirectoryState();
+    expect(state.status).toBe("ready");
+    expect(state.votes).toEqual({ [DUST_URL]: 2 });
+    expect(state.votedUrls).toEqual([DUST_URL]);
+    expect(state.submissions[0]?.name).toBe("Example Corner");
+    expect(state.mySubmissionIds).toEqual(["sub-example"]);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/directory",
+      expect.objectContaining({ cache: "no-store" }),
+    );
+  });
+
+  it("shows an error when the shared backend cannot be reached", async () => {
+    const fetchMock = vi.fn().mockRejectedValueOnce(new Error("offline"));
+    vi.stubGlobal("fetch", fetchMock);
+    resetDirectoryStoreForTests({ autoLoad: true });
+
+    await retryDirectory();
+
+    expect(getDirectoryState()).toMatchObject({ status: "error", error: "offline" });
+  });
+
+  it("publishes a submission to the backend and adds it to shared sites", async () => {
+    const created = submission();
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({ ok: true, submission: created }, 201));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await addSubmission({
       name: "Example Corner",
       url: "example.com",
       description: validDescription,
       category: "design",
     });
 
-    expect(result.ok).toBe(true);
-    if (!result.ok) return;
-    expect(result.submission.url).toBe("https://example.com/");
-    expect(result.submission.category).toBe("design");
-
-    const stored = JSON.parse(window.localStorage.getItem("newbase.directory.v1") ?? "{}") as {
-      submissions?: { name: string }[];
-    };
-    expect(stored.submissions?.[0]?.name).toBe("Example Corner");
-    expect(
-      findListedSite("https://www.example.com/?utm_source=test", [result.submission])?.name,
-    ).toBe("Example Corner");
+    expect(result).toEqual({ ok: true, submission: created });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/directory",
+      expect.objectContaining({ method: "POST" }),
+    );
+    const request = fetchMock.mock.calls[0]?.[1] as RequestInit;
+    expect(JSON.parse(String(request.body))).toEqual({
+      action: "submit",
+      name: "Example Corner",
+      url: "https://example.com/",
+      description: validDescription,
+      category: "design",
+    });
+    expect(getDirectoryState().submissions[0]?.name).toBe("Example Corner");
+    expect(getDirectoryState().mySubmissionIds).toContain(created.id);
   });
 
-  it("blocks duplicates of built-in sites and submissions", () => {
+  it("blocks duplicates of built-in sites and shared submissions", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({ ok: true, submission: submission() }, 201));
+    vi.stubGlobal("fetch", fetchMock);
+
     expect(findListedSite("https://www.crokocat.com/game/dustbot", [])?.name).toBe("Dust Bot");
 
-    const first = addSubmission({
+    const first = await addSubmission({
       name: "Example Corner",
       url: "https://example.com",
       description: validDescription,
       category: "design",
     });
     expect(first.ok).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
 
-    const duplicate = addSubmission({
+    const duplicate = await addSubmission({
       name: "Another Name",
       url: "https://www.example.com/",
       description: validDescription,
       category: "design",
     });
     expect(duplicate).toEqual({ ok: false, error: "Example Corner is already on Newbase." });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it("rejects invalid details", () => {
+  it("returns the backend message when the shared directory rejects a duplicate", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({ error: "Example Corner is already on Newbase." }, 409));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await addSubmission({
+      name: "Another Name",
+      url: "https://example.com",
+      description: validDescription,
+      category: "design",
+    });
+
+    expect(result).toEqual({ ok: false, error: "Example Corner is already on Newbase." });
+    expect(getDirectoryState().submissions).toHaveLength(0);
+  });
+
+  it("rejects invalid details before calling the backend", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
     expect(
-      addSubmission({
+      await addSubmission({
         name: "A",
         url: "https://example.com",
         description: validDescription,
@@ -109,37 +215,129 @@ describe("directory store", () => {
       }),
     ).toMatchObject({ ok: false });
     expect(
-      addSubmission({
+      await addSubmission({
         name: "Example",
         url: "https://example.com",
         description: "Too short",
         category: "design",
       }),
     ).toMatchObject({ ok: false });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("toggles one vote per site", () => {
-    expect(toggleVote("https://example.com/")).toBe(true);
-    expect(toggleVote("https://example.com/")).toBe(false);
+  it("marks submissions as mine only for this visitor's ids", () => {
+    const mine = submission({ id: "mine", name: "Mine", url: "https://example.com/" });
+    const theirs = submission({
+      id: "theirs",
+      name: "Theirs",
+      url: "https://example.org/",
+      createdAt: 1_700_000_000_100,
+    });
+    resetDirectoryStoreForTests({
+      data: { submissions: [theirs, mine], mySubmissionIds: ["mine"] },
+    });
+
+    const { result } = renderHook(() => useAllSites());
+    const submitted = result.current.filter((site) => site.isUserSubmitted);
+
+    expect(result.current).toHaveLength(sites.length + 2);
+    expect(submitted.map((site) => site.name)).toEqual(["Theirs", "Mine"]);
+    expect(submitted.map((site) => site.isMine)).toEqual([false, true]);
+  });
+
+  it("toggles a vote optimistically and applies the shared total from the backend", async () => {
+    let resolveFetch: (response: Response) => void = () => {};
+    const fetchMock = vi.fn(
+      () =>
+        new Promise<Response>((resolve) => {
+          resolveFetch = resolve;
+        }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const pending = toggleVote(VOTE_URL);
+    expect(getDirectoryState().votedUrls).toContain(VOTE_URL);
+    expect(getDirectoryState().votes[VOTE_URL]).toBe(1);
+
+    resolveFetch(jsonResponse({ ok: true, voted: true, votes: 4, votedUrls: [`${VOTE_URL}/`] }));
+    await expect(pending).resolves.toEqual({ ok: true, voted: true, votes: 4 });
+    expect(getDirectoryState().votedUrls).toEqual([VOTE_URL]);
+    expect(getDirectoryState().votes[VOTE_URL]).toBe(4);
+
+    fetchMock.mockResolvedValueOnce(jsonResponse({ ok: true, voted: false, votes: 3 }));
+    await expect(toggleVote(VOTE_URL)).resolves.toEqual({ ok: true, voted: false, votes: 3 });
+    expect(getDirectoryState().votedUrls).not.toContain(VOTE_URL);
+    expect(getDirectoryState().votes[VOTE_URL]).toBe(3);
+  });
+
+  it("rolls back an optimistic vote when the backend fails", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({ error: "Could not save your vote right now." }, 503));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await toggleVote(VOTE_URL);
+
+    expect(result).toEqual({ ok: false, error: "Could not save your vote right now." });
+    expect(getDirectoryState().votedUrls).toEqual([]);
+    expect(getDirectoryState().votes[VOTE_URL]).toBeUndefined();
   });
 });
 
 describe("leaderboard data", () => {
-  it("uses real sites for every seeded score", () => {
-    const urls = new Set(sites.map((site) => site.url));
-    for (const url of RANK_SEED_URLS) expect(urls.has(url)).toBe(true);
+  it("gives every site zero votes until someone votes", () => {
+    const ranked = rankSites(sites);
+    expect(ranked.slice(0, 3).map((entry) => entry.site.name)).toEqual([
+      "Dust Bot",
+      "Crazy Frog AI Video Generator",
+      "Bulin 47 AI Video Generator",
+    ]);
+    expect(ranked.every((entry) => entry.votes === 0 && entry.movement === 0)).toBe(true);
   });
 
-  it("keeps a submitted site at zero votes until it is voted for", () => {
+  it("ranks by real shared vote totals and keeps ties in curated order", () => {
+    const dust = sites.find((site) => site.url === DUST_URL)!;
+    const coat = sites.find((site) => site.url === COAT_CHECK_URL)!;
+    const ranked = rankSites(sites, {
+      [dust.url]: 2,
+      [coat.url]: 2,
+      [sites[1]!.url]: 1,
+    });
+
+    expect(ranked[0]?.site.name).toBe("Dust Bot");
+    expect(ranked[1]?.site.name).toBe("The Coat Check");
+    expect(ranked[1]).toMatchObject({ votes: 2, rank: 2, baseRank: 18, movement: 16 });
+    expect(ranked[2]?.site.name).toBe("Crazy Frog AI Video Generator");
+    expect(ranked[2]?.votes).toBe(1);
+    expect(ranked[3]?.votes).toBe(0);
+  });
+
+  it("puts zero-vote submissions after built-ins and ranks them when voted", () => {
     const submitted = {
       name: "Example Corner",
       url: "https://example.com/",
       description: validDescription,
       category: "design" as const,
+      submittedAt: 1_700_000_000_000,
       isUserSubmitted: true,
     };
-    expect(getBaseVotes(submitted)).toBe(0);
-    const ranked = rankSites([...sites, submitted], [submitted.url]);
-    expect(ranked.find((entry) => entry.site.url === submitted.url)?.votes).toBe(1);
+    const allSites = [submitted, ...sites];
+
+    const withoutVotes = rankSites(allSites);
+    const zeroVoteEntry = withoutVotes.find((entry) => entry.site.url === submitted.url);
+    expect(zeroVoteEntry).toMatchObject({
+      rank: sites.length + 1,
+      votes: 0,
+      movement: 0,
+    });
+
+    const voted = rankSites(allSites, { [submitted.url]: 1 });
+    const votedEntry = voted.find((entry) => entry.site.url === submitted.url);
+    expect(votedEntry).toMatchObject({
+      rank: 1,
+      votes: 1,
+      voted: false,
+      movement: sites.length,
+    });
   });
 });

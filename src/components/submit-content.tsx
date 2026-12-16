@@ -285,7 +285,7 @@ function SuccessView({
         </h1>
         <p className="mx-auto mt-4 max-w-lg text-[15px] leading-relaxed text-muted-foreground">
           {submission.name} now sits at the top of Discover, in {category?.name ?? "its collection"}
-          , and on Rank. It is saved in this browser.
+          , and on Rank. It is live for every visitor.
         </p>
 
         <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -329,6 +329,7 @@ export function SubmitContent() {
   const [category, setCategory] = useState<CategorySlug | "">("");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [publishError, setPublishError] = useState("");
+  const [publishing, setPublishing] = useState(false);
   const [published, setPublished] = useState<UserSubmission | null>(null);
 
   const urlRef = useRef<HTMLInputElement>(null);
@@ -415,20 +416,23 @@ export function SubmitContent() {
     goToStep(2);
   };
 
-  const handlePublish = () => {
+  const handlePublish = async () => {
+    if (publishing) return;
     if (!category) {
       setErrors({ category: "Pick the collection that fits best." });
       setStep(1);
       return;
     }
 
-    const result = addSubmission({ name, url: urlInput, description, category });
+    setPublishing(true);
+    setPublishError("");
+    const result = await addSubmission({ name, url: urlInput, description, category });
+    setPublishing(false);
     if (!result.ok) {
       setPublishError(result.error);
       return;
     }
 
-    setPublishError("");
     setPublished(result.submission);
     scrollToTop(reducedMotion);
   };
@@ -800,25 +804,28 @@ export function SubmitContent() {
                         aria-hidden="true"
                       />
                       Your card appears at the top of Discover, in{" "}
-                      {selectedCategory?.name ?? "its collection"}, and on Rank. This browser saves
-                      your submission and votes.
+                      {selectedCategory?.name ?? "its collection"}, and on Rank. It is saved to the
+                      shared directory, so every visitor can see it and vote on it.
                     </p>
 
                     <div className="mt-7 flex flex-col-reverse items-stretch gap-3 border-t border-border/70 pt-6 min-[420px]:flex-row min-[420px]:items-center min-[420px]:justify-between">
                       <button
                         type="button"
                         onClick={() => goToStep(1)}
-                        className="inline-flex h-12 items-center justify-center gap-1.5 rounded-full border border-border bg-background px-5 text-sm font-medium text-foreground transition-colors hover:border-foreground/20 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+                        disabled={publishing}
+                        className="inline-flex h-12 items-center justify-center gap-1.5 rounded-full border border-border bg-background px-5 text-sm font-medium text-foreground transition-colors hover:border-foreground/20 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:cursor-wait disabled:opacity-60"
                       >
                         <ArrowLeft className="size-4" strokeWidth={1.9} aria-hidden="true" />
                         Edit details
                       </button>
                       <button
                         type="button"
-                        onClick={handlePublish}
-                        className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-brand px-6 text-sm font-semibold text-brand-foreground shadow-[0_14px_28px_-14px_var(--brand)] transition-[background-color,transform,scale,box-shadow] duration-200 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card motion-safe:active:scale-[0.98]"
+                        onClick={() => void handlePublish()}
+                        disabled={publishing}
+                        aria-busy={publishing || undefined}
+                        className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-brand px-6 text-sm font-semibold text-brand-foreground shadow-[0_14px_28px_-14px_var(--brand)] transition-[background-color,transform,scale,box-shadow] duration-200 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card motion-safe:active:scale-[0.98] disabled:cursor-wait disabled:opacity-70"
                       >
-                        Publish site
+                        {publishing ? "Publishing…" : "Publish site"}
                         <Sparkles
                           className="size-4 motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:scale-110"
                           strokeWidth={2}

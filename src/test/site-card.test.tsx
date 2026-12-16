@@ -1,18 +1,32 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SiteCard } from "@/components/site-card";
 import { sites } from "@/data/sites";
-import { resetDirectoryStoreForTests } from "@/lib/directory-store";
+import { getDirectoryState, resetDirectoryStoreForTests } from "@/lib/directory-store";
+
+const DUST_URL = "https://crokocat.com/game/dustbot/";
+
+function jsonResponse(body: unknown, status = 200): Response {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    json: async () => body,
+  } as unknown as Response;
+}
 
 beforeEach(() => {
-  resetDirectoryStoreForTests();
+  resetDirectoryStoreForTests({ data: { votes: { [DUST_URL]: 4 } } });
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 describe("SiteCard", () => {
   it("proxies favicons, links to the site, and shows its category inside the card", () => {
-    const site = sites.find((candidate) => candidate.url === "https://crokocat.com/game/dustbot/");
+    const site = sites.find((candidate) => candidate.url === DUST_URL);
     expect(site).toBeDefined();
 
     const { container } = render(<SiteCard site={site!} />);
@@ -33,27 +47,54 @@ describe("SiteCard", () => {
     expect(link).toHaveAttribute("href", site!.url);
     expect(link).toHaveAttribute("target", "_blank");
 
-    expect(
-      screen.getByRole("button", { name: /Vote for Dust Bot, 286 votes/ }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Vote for Dust Bot, 4 votes" })).toBeInTheDocument();
   });
 
-  it("toggles a card vote and saves it on this device", () => {
-    const site = sites.find((candidate) => candidate.url === "https://crokocat.com/game/dustbot/")!;
+  it("sends a card vote to the shared backend and updates the count", async () => {
+    const site = sites.find((candidate) => candidate.url === DUST_URL)!;
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse({ ok: true, voted: true, votes: 5, votedUrls: [site.url] }),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+
     render(<SiteCard site={site} />);
 
-    const vote = screen.getByRole("button", { name: /Vote for Dust Bot, 286 votes/ });
-    fireEvent.click(vote);
+    fireEvent.click(screen.getByRole("button", { name: "Vote for Dust Bot, 4 votes" }));
 
-    const pressed = screen.getByRole("button", {
-      name: /Remove your vote for Dust Bot, 287 votes/,
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", { name: "Remove your vote for Dust Bot, 5 votes" }),
+      ).toHaveAttribute("aria-pressed", "true");
     });
-    expect(pressed).toHaveAttribute("aria-pressed", "true");
+    expect(getDirectoryState().votedUrls).toContain(site.url);
+    expect(getDirectoryState().votes[site.url]).toBe(5);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/directory",
+      expect.objectContaining({ method: "POST" }),
+    );
+  });
 
-    const stored = JSON.parse(window.localStorage.getItem("newbase.directory.v1") ?? "{}") as {
-      votedUrls?: string[];
-    };
-    expect(stored.votedUrls).toContain(site.url);
+  it("rolls back the vote and shows an error when the backend rejects it", async () => {
+    const site = sites.find((candidate) => candidate.url === DUST_URL)!;
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({ error: "Could not save your vote right now." }, 503));
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<SiteCard site={site} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Vote for Dust Bot, 4 votes" }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Vote for Dust Bot, 4 votes" })).toHaveAttribute(
+        "aria-pressed",
+        "false",
+      );
+    });
+    expect(getDirectoryState().votedUrls).toEqual([]);
+    expect(getDirectoryState().votes[site.url]).toBe(4);
   });
 
   it("falls back to the initial letter when both favicon sources fail", () => {

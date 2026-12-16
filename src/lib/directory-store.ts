@@ -1,290 +1,324 @@
 import { useMemo, useSyncExternalStore } from "react";
-import { getCategory, type CategorySlug } from "@/data/categories";
-import type { DirectorySite } from "@/data/rank";
+import type { DirectorySite, VoteMap } from "@/data/rank";
 import { sites } from "@/data/sites";
+import type { DirectoryData, NewSubmissionInput, UserSubmission } from "@/lib/directory-types";
 import {
-  canonicalUrlKey,
-  normalizeSubmissionUrl,
-  SITE_DESCRIPTION_MAX,
-  SITE_DESCRIPTION_MIN,
-  SITE_NAME_MAX,
-  SITE_NAME_MIN,
-} from "@/lib/site-url";
+  cleanSubmissions,
+  findListedSite,
+  MAX_SUBMISSIONS,
+  MAX_VOTES_PER_VOTER,
+  parseUserSubmission,
+  validateSubmissionInput,
+} from "@/lib/directory-validation";
+import { canonicalUrlKey } from "@/lib/site-url";
 
-export type UserSubmission = {
-  id: string;
-  name: string;
-  url: string;
-  description: string;
-  category: CategorySlug;
-  createdAt: number;
+export type { NewSubmissionInput, UserSubmission } from "@/lib/directory-types";
+export { findListedSite } from "@/lib/directory-validation";
+
+export type DirectoryStatus = "loading" | "ready" | "error";
+
+export type DirectoryState = DirectoryData & {
+  status: DirectoryStatus;
+  error: string | null;
 };
 
-export type NewSubmissionInput = {
-  name: string;
-  url: string;
-  description: string;
-  category: CategorySlug;
-};
-
-export type DirectoryState = {
-  /** URLs the visitor voted for. One entry per site, toggled on and off. */
-  votedUrls: string[];
-  /** Sites added from the submit flow, newest first. */
-  submissions: UserSubmission[];
-};
+export type ToggleVoteResult =
+  { ok: true; voted: boolean; votes: number } | { ok: false; error: string };
 
 export type AddSubmissionResult =
   { ok: true; submission: UserSubmission } | { ok: false; error: string };
 
-const STORAGE_KEY = "newbase.directory.v1";
-const MAX_SUBMISSIONS = 20;
-const MAX_VOTES = 500;
+const EMPTY_DATA: DirectoryData = {
+  votes: {},
+  votedUrls: [],
+  submissions: [],
+  mySubmissionIds: [],
+};
 
-const SERVER_STATE: DirectoryState = { votedUrls: [], submissions: [] };
-const BUILT_IN_URLS = sites.map((site) => ({ name: site.name, url: site.url }));
+const LOADING_STATE: DirectoryState = {
+  status: "loading",
+  ...EMPTY_DATA,
+  error: null,
+};
+
 const BUILT_IN_KEYS = new Set(sites.map((site) => canonicalUrlKey(site.url)));
 
-function emptyState(): DirectoryState {
-  return { votedUrls: [], submissions: [] };
-}
-
-function parseSubmission(value: unknown): UserSubmission | null {
-  if (!value || typeof value !== "object") return null;
-  const record = value as Record<string, unknown>;
-  if (typeof record["url"] !== "string") return null;
-
-  const normalized = normalizeSubmissionUrl(record["url"]);
-  if (!normalized.ok) return null;
-
-  const category =
-    typeof record["category"] === "string" ? getCategory(record["category"]) : undefined;
-  if (!category) return null;
-
-  const name =
-    typeof record["name"] === "string" ? record["name"].trim().slice(0, SITE_NAME_MAX) : "";
-  const description =
-    typeof record["description"] === "string"
-      ? record["description"].trim().slice(0, SITE_DESCRIPTION_MAX)
-      : "";
-  if (name.length < SITE_NAME_MIN || description.length < SITE_DESCRIPTION_MIN) return null;
-
-  const rawCreatedAt = record["createdAt"];
-  const createdAt =
-    typeof rawCreatedAt === "number" && Number.isFinite(rawCreatedAt) ? rawCreatedAt : Date.now();
-
-  return {
-    id: canonicalUrlKey(normalized.url),
-    name,
-    url: normalized.url,
-    description,
-    category: category.slug,
-    createdAt,
-  };
-}
-
-function parseState(raw: string | null): DirectoryState {
-  if (!raw) return emptyState();
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object") return emptyState();
-    const record = parsed as Record<string, unknown>;
-
-    const rawVotes = record["votedUrls"];
-    const votedUrls = Array.isArray(rawVotes)
-      ? Array.from(
-          new Set(
-            rawVotes.filter(
-              (value): value is string => typeof value === "string" && value.length > 0,
-            ),
-          ),
-        ).slice(0, MAX_VOTES)
-      : [];
-
-    const submissions: UserSubmission[] = [];
-    const seen = new Set(BUILT_IN_KEYS);
-    const rawSubmissions = record["submissions"];
-    if (Array.isArray(rawSubmissions)) {
-      for (const item of rawSubmissions) {
-        const submission = parseSubmission(item);
-        if (!submission) continue;
-        const key = canonicalUrlKey(submission.url);
-        if (seen.has(key)) continue;
-        seen.add(key);
-        submissions.push(submission);
-        if (submissions.length >= MAX_SUBMISSIONS) break;
-      }
-    }
-
-    return { votedUrls, submissions };
-  } catch {
-    return emptyState();
-  }
-}
-
-let currentState: DirectoryState = SERVER_STATE;
+let currentState: DirectoryState = LOADING_STATE;
 let loaded = false;
-let storageBound = false;
+let autoLoad = true;
+let inFlight: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 
 function notify() {
   for (const listener of listeners) listener();
 }
 
-function readFromStorage() {
-  if (loaded || typeof window === "undefined") return;
-  loaded = true;
-  try {
-    currentState = parseState(window.localStorage.getItem(STORAGE_KEY));
-  } catch {
-    currentState = SERVER_STATE;
-  }
+function setState(next: DirectoryState) {
+  currentState = next;
+  notify();
 }
 
-function saveState(next: DirectoryState) {
-  currentState = next;
-  loaded = true;
-  if (typeof window !== "undefined") {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      // Storage can be blocked or full. The in-memory state still works for this tab.
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+function readError(value: unknown): string | undefined {
+  if (!isRecord(value)) return undefined;
+  return typeof value["error"] === "string" ? value["error"] : undefined;
+}
+
+function uniqueStrings(value: unknown, limit: number): string[] {
+  if (!Array.isArray(value)) return [];
+  const result: string[] = [];
+  const seen = new Set<string>();
+  for (const item of value) {
+    if (typeof item !== "string" || !item || seen.has(item)) continue;
+    seen.add(item);
+    result.push(item);
+    if (result.length >= limit) break;
+  }
+  return result;
+}
+
+function parseDirectoryData(value: unknown): DirectoryData {
+  const record = isRecord(value) ? value : {};
+  const votes: VoteMap = {};
+  const rawVotes = record["votes"];
+  if (isRecord(rawVotes)) {
+    for (const [url, count] of Object.entries(rawVotes)) {
+      if (typeof count === "number" && Number.isFinite(count) && count > 0) {
+        votes[url] = Math.floor(count);
+      }
     }
   }
-  notify();
+
+  const submissions = Array.isArray(record["submissions"])
+    ? cleanSubmissions(record["submissions"])
+    : [];
+  const submissionIds = new Set(submissions.map((submission) => submission.id));
+  const mySubmissionIds = uniqueStrings(record["mySubmissionIds"], 1000).filter((id) =>
+    submissionIds.has(id),
+  );
+
+  return {
+    votes,
+    votedUrls: uniqueStrings(record["votedUrls"], MAX_VOTES_PER_VOTER),
+    submissions,
+    mySubmissionIds,
+  };
 }
 
-function handleStorageEvent(event: StorageEvent) {
-  if (event.key !== STORAGE_KEY && event.key !== null) return;
-  loaded = true;
-  currentState = event.key === null ? emptyState() : parseState(event.newValue);
-  notify();
+async function loadDirectory(options: { force?: boolean } = {}): Promise<void> {
+  if (!autoLoad) return;
+  if (loaded && !options.force) return;
+  if (inFlight) return inFlight;
+
+  if (options.force) {
+    setState({ ...currentState, status: "loading", error: null });
+  }
+
+  inFlight = (async () => {
+    try {
+      const response = await fetch("/api/directory", {
+        headers: { accept: "application/json" },
+        cache: "no-store",
+      });
+      const body: unknown = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(readError(body) ?? "Live votes are unavailable right now.");
+      }
+      const data = parseDirectoryData(body);
+      loaded = true;
+      setState({ status: "ready", ...data, error: null });
+    } catch (error) {
+      loaded = true;
+      setState({
+        ...currentState,
+        status: "error",
+        error: error instanceof Error ? error.message : "Live votes are unavailable right now.",
+      });
+    } finally {
+      inFlight = null;
+    }
+  })();
+
+  return inFlight;
 }
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
-  if (!storageBound && typeof window !== "undefined") {
-    window.addEventListener("storage", handleStorageEvent);
-    storageBound = true;
-  }
+  if (!loaded && autoLoad) void loadDirectory();
   return () => {
     listeners.delete(listener);
   };
 }
 
 function getSnapshot(): DirectoryState {
-  readFromStorage();
   return currentState;
 }
 
 function getServerSnapshot(): DirectoryState {
-  return SERVER_STATE;
+  return LOADING_STATE;
 }
 
 export function useDirectory(): DirectoryState {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
 
-/** Built-in sites plus submitted sites, newest submission first. */
+/** Built-in sites plus every visitor's submitted sites, newest submission first. */
 export function useAllSites(): DirectorySite[] {
-  const { submissions } = useDirectory();
-  return useMemo<DirectorySite[]>(
-    () => [
-      ...submissions.map((submission) => ({
+  const { submissions, mySubmissionIds } = useDirectory();
+  return useMemo<DirectorySite[]>(() => {
+    const mine = new Set(mySubmissionIds);
+    const seen = new Set(BUILT_IN_KEYS);
+    const submittedSites: DirectorySite[] = [];
+    for (const submission of submissions) {
+      const key = canonicalUrlKey(submission.url);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      submittedSites.push({
         name: submission.name,
         url: submission.url,
         description: submission.description,
         category: submission.category,
         submittedAt: submission.createdAt,
         isUserSubmitted: true,
-      })),
-      ...sites,
-    ],
-    [submissions],
-  );
+        submissionId: submission.id,
+        isMine: mine.has(submission.id),
+      });
+    }
+    return [...submittedSites, ...sites];
+  }, [submissions, mySubmissionIds]);
 }
 
-/** Test-only helper: forget the in-memory snapshot so each test starts clean. */
-export function resetDirectoryStoreForTests() {
-  currentState = SERVER_STATE;
-  loaded = false;
-  if (typeof window !== "undefined") {
-    try {
-      window.localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // Ignore storage failures in tests.
+export function getDirectoryState(): DirectoryState {
+  return currentState;
+}
+
+export async function retryDirectory(): Promise<void> {
+  await loadDirectory({ force: true });
+}
+
+/** Toggle this visitor's vote and return the saved shared total. */
+export async function toggleVote(siteUrl: string): Promise<ToggleVoteResult> {
+  const before = currentState;
+  if (before.status === "loading") {
+    return { ok: false, error: "Voting is still loading. Try again in a moment." };
+  }
+
+  const wasVoted = before.votedUrls.includes(siteUrl);
+  const previousCount = before.votes[siteUrl] ?? 0;
+  const nextVoted = !wasVoted;
+  const optimisticCount = Math.max(0, previousCount + (nextVoted ? 1 : -1));
+
+  const withSite = (base: DirectoryState, voted: boolean, count: number): DirectoryState => {
+    const votedUrls = voted
+      ? Array.from(new Set([...base.votedUrls, siteUrl]))
+      : base.votedUrls.filter((url) => url !== siteUrl);
+    const votes = { ...base.votes };
+    if (count > 0) votes[siteUrl] = count;
+    else delete votes[siteUrl];
+    return { ...base, votedUrls, votes };
+  };
+
+  setState(withSite(before, nextVoted, optimisticCount));
+
+  try {
+    const response = await fetch("/api/directory", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ action: "toggle-vote", url: siteUrl }),
+    });
+    const body: unknown = await response.json().catch(() => null);
+    if (!response.ok || !isRecord(body) || body["ok"] !== true) {
+      throw new Error(readError(body) ?? "Could not save your vote. Try again.");
     }
+
+    const voted = Boolean(body["voted"]);
+    const rawVotes = body["votes"];
+    const votes =
+      typeof rawVotes === "number" && Number.isFinite(rawVotes)
+        ? Math.max(0, Math.floor(rawVotes))
+        : optimisticCount;
+
+    // Keep this visitor's voted URLs in app URL form; the backend may normalize URLs.
+    setState(withSite(currentState, voted, votes));
+
+    return { ok: true, voted, votes };
+  } catch (error) {
+    setState(withSite(currentState, wasVoted, previousCount));
+    return {
+      ok: false,
+      error: error instanceof Error ? error.message : "Could not save your vote. Try again.",
+    };
   }
 }
 
-export function findListedSite(
-  rawUrl: string,
-  submissions: readonly UserSubmission[],
-): { name: string; url: string } | undefined {
-  const key = canonicalUrlKey(rawUrl);
-  if (!key) return undefined;
+export async function addSubmission(input: NewSubmissionInput): Promise<AddSubmissionResult> {
+  const validation = validateSubmissionInput(input);
+  if (!validation.ok) return validation;
 
-  const builtIn = BUILT_IN_URLS.find((site) => canonicalUrlKey(site.url) === key);
-  if (builtIn) return builtIn;
-
-  const submitted = submissions.find((site) => canonicalUrlKey(site.url) === key);
-  return submitted ? { name: submitted.name, url: submitted.url } : undefined;
-}
-
-/** Toggle the visitor's vote for a site. Returns the new pressed state. */
-export function toggleVote(siteUrl: string): boolean {
-  const current = getSnapshot();
-  const wasVoted = current.votedUrls.includes(siteUrl);
-  const votedUrls = wasVoted
-    ? current.votedUrls.filter((value) => value !== siteUrl)
-    : [...current.votedUrls, siteUrl].slice(-MAX_VOTES);
-  saveState({ ...current, votedUrls });
-  return !wasVoted;
-}
-
-export function addSubmission(input: NewSubmissionInput): AddSubmissionResult {
-  const normalized = normalizeSubmissionUrl(input.url);
-  if (!normalized.ok) return { ok: false, error: normalized.error };
-
-  const current = getSnapshot();
-  const duplicate = findListedSite(normalized.url, current.submissions);
+  const duplicate = findListedSite(validation.value.url, currentState.submissions);
   if (duplicate) {
     return { ok: false, error: `${duplicate.name} is already on Newbase.` };
   }
 
-  const name = input.name.trim();
-  if (name.length < SITE_NAME_MIN || name.length > SITE_NAME_MAX) {
+  try {
+    const response = await fetch("/api/directory", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ action: "submit", ...validation.value }),
+    });
+    const body: unknown = await response.json().catch(() => null);
+    if (!response.ok || !isRecord(body) || body["ok"] !== true) {
+      throw new Error(readError(body) ?? "Could not publish your site. Try again.");
+    }
+
+    const submission = parseUserSubmission(body["submission"]);
+    if (!submission) throw new Error("Could not publish your site. Try again.");
+
+    const key = canonicalUrlKey(submission.url);
+    const existing = currentState.submissions.filter(
+      (entry) => entry.id !== submission.id && canonicalUrlKey(entry.url) !== key,
+    );
+    const submissions = [submission, ...existing].slice(0, MAX_SUBMISSIONS);
+    const mySubmissionIds = Array.from(new Set([submission.id, ...currentState.mySubmissionIds]));
+
+    setState({
+      ...currentState,
+      status: "ready",
+      error: null,
+      submissions,
+      mySubmissionIds,
+    });
+
+    return { ok: true, submission };
+  } catch (error) {
     return {
       ok: false,
-      error: `Add a site name between ${SITE_NAME_MIN} and ${SITE_NAME_MAX} characters.`,
+      error: error instanceof Error ? error.message : "Could not publish your site. Try again.",
     };
   }
+}
 
-  const description = input.description.trim();
-  if (description.length < SITE_DESCRIPTION_MIN || description.length > SITE_DESCRIPTION_MAX) {
-    return {
-      ok: false,
-      error: `Add a description between ${SITE_DESCRIPTION_MIN} and ${SITE_DESCRIPTION_MAX} characters.`,
-    };
-  }
+/** Test-only helper: reset the in-memory snapshot. By default tests start loaded and empty. */
+export function resetDirectoryStoreForTests(
+  options: { autoLoad?: boolean; data?: Partial<DirectoryData> } = {},
+) {
+  autoLoad = options.autoLoad ?? false;
+  inFlight = null;
+  loaded = !autoLoad;
+  const data: DirectoryData = { ...EMPTY_DATA, ...(options.data ?? {}) };
+  currentState = autoLoad
+    ? { ...LOADING_STATE, ...data, status: "loading", error: null }
+    : { status: "ready", ...data, error: null };
+  notify();
+}
 
-  const category = getCategory(input.category);
-  if (!category) return { ok: false, error: "Choose a category for your site." };
-
-  const key = canonicalUrlKey(normalized.url);
-  const submission: UserSubmission = {
-    id: key,
-    name,
-    url: normalized.url,
-    description,
-    category: category.slug,
-    createdAt: Date.now(),
-  };
-
-  saveState({
-    ...current,
-    submissions: [submission, ...current.submissions].slice(0, MAX_SUBMISSIONS),
-  });
-
-  return { ok: true, submission };
+/** Test-only helper: set a loaded snapshot without network calls. */
+export function setDirectoryForTests(data: Partial<DirectoryData>) {
+  autoLoad = false;
+  loaded = true;
+  currentState = { ...currentState, ...data, status: "ready", error: null };
+  notify();
 }

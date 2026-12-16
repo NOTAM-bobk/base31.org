@@ -15,7 +15,7 @@
 
 - The navigation is one shared component (`src/components/ui/top-nav-bar.tsx`) pinned to the top of the page; its options live in a single list there, so page-level changes to the menu happen in that one place.
 - The index controls the selected navigation item and renders Discover, Rank, Categories and Games inline, keeping the shared nav visible for every tab.
-- Site entries live in `src/data/sites.ts` as name, link and description; the Discover sections render them directly and do not fetch from a backend.
+- Built-in site entries live in `src/data/sites.ts` as name, link and description. Votes and user submissions are shared through the Cloudflare Worker in `worker/directory-api.js` (Durable Object storage, deployed at `https://newbase-api.mathclass.uk`). The app talks to it only through the same-origin route `src/routes/api/directory.ts` and server proxy `src/lib/directory-api.server.ts`; the client store is `src/lib/directory-store.ts`. The Worker URL can be overridden with `NEWBASE_API_URL`.
 - Categories and each site's category assignment live in `src/data/categories.ts`; `/categories` lists every category and `/categories/$slug` lists only that category's sites. Category pages are file routes under `src/routes/categories/`.
 - Site cards are shared through `src/components/site-card.tsx`, which loads each site's favicon and shows its category as light text directly under the card.
 - Remote images (site favicons and hero avatars) load through the same-origin cached proxy route `src/routes/api/image.ts`; URL helpers live in `src/lib/image-proxy.ts` and the caching/allowlist logic lives in `src/lib/image-proxy.server.ts`. Add new remote image hosts to the allowlist there.

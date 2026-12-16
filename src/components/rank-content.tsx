@@ -1,12 +1,17 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowDown, ArrowUp, ExternalLink, Info, Minus, Trophy } from "lucide-react";
+import { ArrowDown, ArrowUp, ExternalLink, Info, Minus, RotateCw, Trophy } from "lucide-react";
 import { useMemo, useState } from "react";
 import { categoryVisuals } from "@/components/category-visuals";
 import { SiteFavicon } from "@/components/site-favicon";
 import { VoteButton, type VoteChange } from "@/components/vote-button";
 import { getCategoryForSite } from "@/data/categories";
 import { rankSites, type RankedSite } from "@/data/rank";
-import { useAllSites, useDirectory } from "@/lib/directory-store";
+import {
+  getDirectoryState,
+  retryDirectory,
+  useAllSites,
+  useDirectory,
+} from "@/lib/directory-store";
 import { siteHost } from "@/lib/site-url";
 import { cn } from "@/lib/utils";
 
@@ -143,26 +148,25 @@ function RankRow({
 export function RankContent() {
   const reducedMotion = useReducedMotion();
   const allSites = useAllSites();
-  const { votedUrls } = useDirectory();
+  const { votedUrls, votes, status, error } = useDirectory();
   const [showAll, setShowAll] = useState(false);
   const [announcement, setAnnouncement] = useState("");
 
-  const ranked = useMemo(() => rankSites(allSites, votedUrls), [allSites, votedUrls]);
+  const ranked = useMemo(() => rankSites(allSites, votes, votedUrls), [allSites, votedUrls, votes]);
   const visible = showAll ? ranked : ranked.slice(0, COLLAPSED_COUNT);
   const topSite = ranked[0];
 
   const handleVoteChange = (entry: RankedSite, change: VoteChange) => {
-    const nextVotedUrls = change.voted
-      ? [...votedUrls, entry.site.url]
-      : votedUrls.filter((url) => url !== entry.site.url);
-    const next = rankSites(allSites, nextVotedUrls).find(
+    const current = getDirectoryState();
+    const next = rankSites(allSites, current.votes, current.votedUrls).find(
       (item) => item.site.url === entry.site.url,
     );
     if (!next) return;
+    const voteLabel = next.votes === 1 ? "vote" : "votes";
     setAnnouncement(
       change.voted
-        ? `Voted for ${change.name}. Now number ${next.rank} with ${next.votes} votes.`
-        : `Removed your vote for ${change.name}. Now number ${next.rank} with ${next.votes} votes.`,
+        ? `Voted for ${change.name}. Now number ${next.rank} with ${next.votes} ${voteLabel}.`
+        : `Removed your vote for ${change.name}. Now number ${next.rank} with ${next.votes} ${voteLabel}.`,
     );
   };
 
@@ -197,9 +201,29 @@ export function RankContent() {
 
         <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground">
           <Info className="size-3.5 shrink-0" strokeWidth={1.9} aria-hidden="true" />
-          One vote per site. Votes are saved in this browser.
+          One vote per site. Totals update for every visitor.
         </p>
       </header>
+
+      {status === "error" ? (
+        <div
+          role="alert"
+          className="mb-5 flex flex-col items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/[0.07] px-4 py-3 text-sm text-amber-800 dark:text-amber-200 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <span className="flex items-start gap-2">
+            <Info className="mt-0.5 size-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+            {error ?? "Live votes are unavailable right now."}
+          </span>
+          <button
+            type="button"
+            onClick={() => void retryDirectory()}
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-amber-600/30 bg-background px-3.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          >
+            <RotateCw className="size-3.5" strokeWidth={2} aria-hidden="true" />
+            Try again
+          </button>
+        </div>
+      ) : null}
 
       <div className="mb-3 flex items-center justify-between gap-4 border-b border-border pb-3 text-xs font-medium text-muted-foreground">
         <span>Live standings</span>

@@ -22,4 +22,12 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).toBe("/submit");
   });
+
+  it("matches the shared directory API route", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    const matches = router.matchRoutes("/api/directory");
+
+    expect(matches.at(-1)?.routeId).toBe("/api/directory");
+  });
 });

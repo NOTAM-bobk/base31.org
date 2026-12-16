@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ArrowUpRight, ChevronRight } from "lucide-react";
+import { ArrowUpRight, ChevronRight, Trophy } from "lucide-react";
 import Aurora from "@/components/aurora";
 import { categoryVisuals } from "@/components/category-visuals";
 import { SiteCard } from "@/components/site-card";
@@ -286,6 +286,59 @@ function PromisingDirectories({ sites: rowSites }: { sites: DirectorySite[] }) {
   );
 }
 
+function TopToday({
+  sites: rowSites,
+  status,
+}: {
+  sites: (DirectorySite & { voteCount: number })[];
+  status: "loading" | "ready" | "error";
+}) {
+  const hasVotes = rowSites.some((site) => site.voteCount > 0);
+  if (hasVotes) {
+    return <SiteRow title="Top today" sites={rowSites} note="Votes decide the order" />;
+  }
+
+  return (
+    <section aria-label="Top today" className="border-t border-border py-8 sm:py-10">
+      <SectionHeading title="Top today">
+        <span className="text-xs text-muted-foreground">Votes decide the order</span>
+      </SectionHeading>
+      <div className="flex flex-col items-start gap-4 rounded-2xl border border-dashed border-border bg-muted/20 px-5 py-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-3">
+          <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
+            <Trophy className="size-4" strokeWidth={2} aria-hidden="true" />
+          </span>
+          <div>
+            <p className="text-sm font-semibold text-foreground">
+              {status === "loading"
+                ? "Loading live votes…"
+                : status === "error"
+                  ? "Live votes are unavailable right now."
+                  : "No votes yet"}
+            </p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {status === "ready"
+                ? "Open Rank and back a site you want more people to find."
+                : status === "loading"
+                  ? "The leaderboard updates as soon as totals arrive."
+                  : "The leaderboard will return when the shared vote service is back."}
+            </p>
+          </div>
+        </div>
+        {status === "ready" ? (
+          <Link
+            to="/"
+            search={{ tab: 1 }}
+            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-foreground px-4 text-sm font-semibold text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          >
+            Open Rank
+          </Link>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
 function AllSites({ sites: allSites }: { sites: DirectorySite[] }) {
   // No scroll-reveal here: this grid is taller than the viewport on mobile.
   // Keeping it always visible avoids a reveal threshold that can never fire.
@@ -310,17 +363,17 @@ function AllSites({ sites: allSites }: { sites: DirectorySite[] }) {
 export function DiscoverContent({ onOpenCategories }: { onOpenCategories: () => void }) {
   const reducedMotion = useReducedMotion();
   const allSites = useAllSites();
-  const { votedUrls } = useDirectory();
+  const { votedUrls, votes, status } = useDirectory();
 
   const newestSites = allSites.slice(0, 6);
   const recentlyReleasedSites = allSites.slice(6, 12);
 
   const topTodaySites = useMemo(
     () =>
-      rankSites(allSites, votedUrls)
+      rankSites(allSites, votes, votedUrls)
         .slice(0, 3)
-        .map((entry) => entry.site),
-    [allSites, votedUrls],
+        .map((entry) => ({ ...entry.site, voteCount: entry.votes })),
+    [allSites, votedUrls, votes],
   );
   const promisingDirectorySites = useMemo(
     () => pickSitesByUrl(allSites, promisingDirectoryUrls),
@@ -430,7 +483,7 @@ export function DiscoverContent({ onOpenCategories }: { onOpenCategories: () => 
       <main className="mx-auto max-w-6xl px-6 pb-16 sm:px-10">
         <motion.div {...sectionsMotion}>
           <NewAndNoteworthy sites={newestSites} />
-          <SiteRow title="Top today" sites={topTodaySites} note="Votes decide the order" />
+          <TopToday sites={topTodaySites} status={status} />
           <SiteRow title="Recently released" sites={recentlyReleasedSites} />
           <Categories counts={categoryCounts} onOpenCategories={onOpenCategories} />
           <PromisingDirectories sites={promisingDirectorySites} />
