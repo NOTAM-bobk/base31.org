@@ -30,4 +30,18 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).toBe("/api/directory");
   });
+
+  it("matches the blog, legal pages and category pages", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    expect(router.matchRoutes("/blog").at(-1)?.routeId).toBe("/blog/");
+    expect(router.matchRoutes("/blog/why-you-vote-before-you-submit").at(-1)?.routeId).toBe(
+      "/blog/$slug",
+    );
+    expect(router.matchRoutes("/privacy").at(-1)?.routeId).toBe("/privacy");
+    expect(router.matchRoutes("/terms").at(-1)?.routeId).toBe("/terms");
+    expect(router.matchRoutes("/cookies").at(-1)?.routeId).toBe("/cookies");
+    expect(router.matchRoutes("/guidelines").at(-1)?.routeId).toBe("/guidelines");
+    expect(router.matchRoutes("/categories/quizzes").at(-1)?.routeId).toBe("/categories/$slug");
+  });
 });

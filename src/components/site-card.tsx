@@ -5,6 +5,7 @@ import { VoteButton } from "@/components/vote-button";
 import { getCategoryForSite } from "@/data/categories";
 import type { DirectorySite } from "@/data/rank";
 import { siteHost } from "@/lib/site-url";
+import { pricingLabel } from "@/lib/submission-fields";
 import { cn } from "@/lib/utils";
 
 const FALLBACK_VISUAL = {
@@ -125,8 +126,13 @@ export function SiteCard({
                 site.name || "Your site"
               )}
             </h3>
-            <p className="mt-0.5 truncate text-xs text-muted-foreground">
-              {host || "your-site.com"}
+            <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+              <span className="truncate">{host || "your-site.com"}</span>
+              {site.pricing ? (
+                <span className="shrink-0 rounded-full border border-border bg-muted/60 px-1.5 py-px text-[10px] font-medium text-muted-foreground">
+                  {pricingLabel(site.pricing)}
+                </span>
+              ) : null}
             </p>
           </div>
 
@@ -137,6 +143,19 @@ export function SiteCard({
           <p className="mt-3 line-clamp-3 text-[13px] leading-relaxed text-muted-foreground">
             {site.description}
           </p>
+        ) : null}
+
+        {site.tags && site.tags.length > 0 ? (
+          <ul aria-label="Tags" className="mt-2.5 flex flex-wrap gap-1">
+            {site.tags.slice(0, 4).map((tag) => (
+              <li
+                key={tag}
+                className="rounded-full bg-muted/70 px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
+              >
+                #{tag}
+              </li>
+            ))}
+          </ul>
         ) : null}
 
         <div className="min-h-4 flex-1" />

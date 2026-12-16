@@ -1,11 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PlaceholderContent } from "@/components/placeholder-content";
+import { LegalPage } from "@/components/legal-page";
+import { getLegalDoc } from "@/data/legal";
+
+const doc = getLegalDoc("terms")!;
 
 export const Route = createFileRoute("/terms")({
-  head: () => ({ meta: [{ title: "Terms — Newbase" }] }),
+  head: () => ({
+    meta: [
+      { title: "Terms of Service — Newbase" },
+      { name: "description", content: doc.summary },
+      { property: "og:title", content: "Terms of Service — Newbase" },
+      { property: "og:description", content: doc.summary },
+    ],
+  }),
   component: TermsPage,
 });
 
 function TermsPage() {
-  return <PlaceholderContent title="Terms of Service" note="Terms and conditions." />;
+  return <LegalPage doc={doc} />;
 }

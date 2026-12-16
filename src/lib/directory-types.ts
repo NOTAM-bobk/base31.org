@@ -1,4 +1,5 @@
 import type { CategorySlug } from "@/data/categories";
+import type { SitePricing } from "@/lib/submission-fields";
 
 export type UserSubmission = {
   id: string;
@@ -7,6 +8,10 @@ export type UserSubmission = {
   description: string;
   category: CategorySlug;
   createdAt: number;
+  /** Public display name of the maker or team that submitted the site. */
+  maker?: string;
+  pricing?: SitePricing;
+  tags?: string[];
 };
 
 export type NewSubmissionInput = {
@@ -14,6 +19,11 @@ export type NewSubmissionInput = {
   url: string;
   description: string;
   category: CategorySlug;
+  maker: string;
+  /** Kept private. Used only to reach the submitter about the listing. */
+  email: string;
+  pricing: SitePricing | "";
+  tags: readonly string[];
 };
 
 export type DirectoryData = {

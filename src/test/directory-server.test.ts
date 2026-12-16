@@ -7,6 +7,12 @@ const VOTER_B = "22222222-2222-4222-8222-222222222222";
 const DESCRIPTION = "A small game about a dusty robot and its many hats.";
 const NO_SLASH_URL = "https://aidimedimebaby.video";
 const SITE_URL = "https://milk-and-cookies.example/";
+const SUBMIT_FIELDS = {
+  maker: "Maya Chen",
+  email: "maya@example.com",
+  pricing: "free",
+  tags: ["design", "community"],
+};
 
 function workerJson(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -28,6 +34,18 @@ function postRequest(body: unknown, headers: Record<string, string> = {}) {
   });
 }
 
+function submitBody(overrides: Record<string, unknown> = {}) {
+  return {
+    action: "submit",
+    name: "Milk and Cookies",
+    url: SITE_URL,
+    description: DESCRIPTION,
+    category: "design",
+    ...SUBMIT_FIELDS,
+    ...overrides,
+  };
+}
+
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
@@ -41,6 +59,9 @@ describe("directory API route", () => {
       url: SITE_URL,
       description: DESCRIPTION,
       category: "design",
+      maker: "Maya Chen",
+      pricing: "free",
+      tags: ["design", "community"],
       createdAt: 1_700_000_000_000,
     };
     const fetchMock = vi.fn().mockResolvedValueOnce(
@@ -66,12 +87,23 @@ describe("directory API route", () => {
     const data = (await response.json()) as {
       votes: Record<string, number>;
       votedUrls: string[];
-      submissions: { id: string; name: string }[];
+      submissions: {
+        id: string;
+        name: string;
+        maker?: string;
+        pricing?: string;
+        tags?: string[];
+      }[];
       mySubmissionIds: string[];
     };
     expect(data.votes).toEqual({ [NO_SLASH_URL]: 2, [SITE_URL]: 1, "https://unknown.example/": 4 });
     expect(data.votedUrls).toEqual([NO_SLASH_URL, SITE_URL]);
     expect(data.submissions.map((item) => item.id)).toEqual(["sub-1"]);
+    expect(data.submissions[0]).toMatchObject({
+      maker: "Maya Chen",
+      pricing: "free",
+      tags: ["design", "community"],
+    });
     expect(data.mySubmissionIds).toEqual(["sub-1"]);
 
     const setCookie = response.headers.get("set-cookie") ?? "";
@@ -190,13 +222,13 @@ describe("directory API route", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     const response = await handleDirectoryRequest(
-      postRequest({
-        action: "submit",
-        name: "Dust Bot Again",
-        url: "https://www.crokocat.com/game/dustbot",
-        description: DESCRIPTION,
-        category: "games",
-      }),
+      postRequest(
+        submitBody({
+          name: "Dust Bot Again",
+          url: "https://www.crokocat.com/game/dustbot",
+          category: "games",
+        }),
+      ),
     );
 
     expect(response.status).toBe(409);
@@ -204,13 +236,16 @@ describe("directory API route", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("validates submissions and publishes new sites to the backend", async () => {
+  it("validates submissions and publishes new sites with all details to the backend", async () => {
     const created = {
       id: "sub-created",
       name: "Milk and Cookies",
       url: SITE_URL,
       description: DESCRIPTION,
       category: "design",
+      maker: "Maya Chen",
+      pricing: "free",
+      tags: ["design", "community"],
       createdAt: 1_700_000_000_000,
     };
     const fetchMock = vi
@@ -218,27 +253,22 @@ describe("directory API route", () => {
       .mockResolvedValueOnce(workerJson({ ok: true, submission: created }, 201));
     vi.stubGlobal("fetch", fetchMock);
 
-    const invalid = await handleDirectoryRequest(
-      postRequest({
-        action: "submit",
-        name: "M",
-        url: SITE_URL,
-        description: DESCRIPTION,
-        category: "design",
-      }),
-    );
+    const invalid = await handleDirectoryRequest(postRequest(submitBody({ name: "M" })));
     expect(invalid.status).toBe(400);
     await expect(invalid.json()).resolves.toMatchObject({ error: expect.any(String) });
     expect(fetchMock).not.toHaveBeenCalled();
 
+    const badTags = await handleDirectoryRequest(postRequest(submitBody({ tags: ["only-one"] })));
+    expect(badTags.status).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
+
     const response = await handleDirectoryRequest(
-      postRequest({
-        action: "submit",
-        name: "  Milk and Cookies  ",
-        url: "milk-and-cookies.example",
-        description: DESCRIPTION,
-        category: "design",
-      }),
+      postRequest(
+        submitBody({
+          name: "  Milk and Cookies  ",
+          url: "milk-and-cookies.example",
+        }),
+      ),
     );
 
     expect(response.status).toBe(201);
@@ -251,41 +281,51 @@ describe("directory API route", () => {
       url: SITE_URL,
       description: DESCRIPTION,
       category: "design",
+      maker: "Maya Chen",
+      email: "maya@example.com",
+      pricing: "free",
+      tags: ["design", "community"],
     });
   });
 
-  it("maps duplicate and limit errors from the backend when publishing", async () => {
+  it("maps the vote requirement and other backend errors when publishing", async () => {
     const fetchMock = vi
       .fn()
+      .mockResolvedValueOnce(workerJson({ error: "vote_required", required: 3, votes: 1 }, 403))
       .mockResolvedValueOnce(workerJson({ error: "duplicate", name: "Milk and Cookies" }, 409))
       .mockResolvedValueOnce(workerJson({ error: "submit_limit" }, 429))
-      .mockResolvedValueOnce(workerJson({ error: "full" }, 503));
+      .mockResolvedValueOnce(workerJson({ error: "full" }, 503))
+      .mockResolvedValueOnce(workerJson({ error: "invalid_email" }, 400));
     vi.stubGlobal("fetch", fetchMock);
 
-    const body = {
-      action: "submit",
-      name: "Milk and Cookies",
-      url: SITE_URL,
-      description: DESCRIPTION,
-      category: "design",
-    };
+    const gated = await handleDirectoryRequest(postRequest(submitBody()));
+    expect(gated.status).toBe(403);
+    await expect(gated.json()).resolves.toEqual({
+      error: "Vote for 3 other sites before submitting yours.",
+    });
 
-    const duplicate = await handleDirectoryRequest(postRequest(body));
+    const duplicate = await handleDirectoryRequest(postRequest(submitBody()));
     expect(duplicate.status).toBe(409);
     await expect(duplicate.json()).resolves.toEqual({
       error: "Milk and Cookies is already on Newbase.",
     });
 
-    const limited = await handleDirectoryRequest(postRequest(body));
+    const limited = await handleDirectoryRequest(postRequest(submitBody()));
     expect(limited.status).toBe(429);
     await expect(limited.json()).resolves.toEqual({
       error: "You have reached the submission limit for this browser.",
     });
 
-    const full = await handleDirectoryRequest(postRequest(body));
+    const full = await handleDirectoryRequest(postRequest(submitBody()));
     expect(full.status).toBe(503);
     await expect(full.json()).resolves.toEqual({
       error: "The directory is not accepting new sites right now.",
+    });
+
+    const invalidField = await handleDirectoryRequest(postRequest(submitBody()));
+    expect(invalidField.status).toBe(400);
+    await expect(invalidField.json()).resolves.toEqual({
+      error: "Check your site details and try again.",
     });
   });
 });

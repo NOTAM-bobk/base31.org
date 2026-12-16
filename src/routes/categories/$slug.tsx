@@ -1,7 +1,8 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { useMemo } from "react";
 import { categoryVisuals } from "@/components/category-visuals";
+import { PageBreadcrumbs } from "@/components/page-breadcrumbs";
 import { SiteCard } from "@/components/site-card";
 import { categories, getCategory, getCategoryForSite } from "@/data/categories";
 import { useAllSites } from "@/lib/directory-store";
@@ -44,17 +45,13 @@ function CategoryPage() {
 
   return (
     <main className="mx-auto max-w-6xl px-6 pb-20 pt-24 sm:px-10 sm:pt-28">
-      <Link
-        to="/categories"
-        className="group inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <ArrowLeft
-          className="size-4 transition-transform group-hover:-translate-x-0.5"
-          strokeWidth={1.75}
-          aria-hidden="true"
-        />
-        All categories
-      </Link>
+      <PageBreadcrumbs
+        items={[
+          { label: "Home", to: "/" },
+          { label: "Categories", to: "/categories" },
+          { label: category.name },
+        ]}
+      />
 
       <header className="rise-in mt-6 border-b border-border pb-8 sm:mt-8">
         <div className="flex flex-wrap items-center gap-3">

@@ -5,6 +5,17 @@ import { DirectoryStore } from "../../worker/directory-api.js";
 const VOTER_A = "11111111-1111-4111-8111-111111111111";
 const VOTER_B = "22222222-2222-4222-8222-222222222222";
 const DESCRIPTION = "A small game about a dusty robot and its many hats.";
+const SUPPORT_URLS = [
+  "https://aidimedimebaby.video",
+  "https://krillion.me/",
+  "https://mimicparty.me/",
+];
+const SUBMIT_FIELDS = {
+  maker: "Maya Chen",
+  email: "maya@example.com",
+  pricing: "free",
+  tags: ["game", "daily"],
+};
 
 function createStore(initialState?: unknown) {
   const data = new Map<string, unknown>();
@@ -39,6 +50,13 @@ function postJson(store: DirectoryStore, path: string, body: unknown) {
       body: JSON.stringify(body),
     }),
   );
+}
+
+async function castVotes(store: DirectoryStore, voterId: string, siteUrls: string[]) {
+  for (const siteUrl of siteUrls) {
+    const response = await postJson(store, "/vote", { voterId, siteUrl });
+    expect(response.status).toBe(200);
+  }
 }
 
 describe("DirectoryStore worker", () => {
@@ -102,9 +120,63 @@ describe("DirectoryStore worker", () => {
     await expect(badVote.json()).resolves.toEqual({ error: "invalid_voter" });
   });
 
-  it("stores submissions for every visitor and records who added them", async () => {
+  it("requires votes for other sites before a submission can be published", async () => {
     const { store, ready } = createStore();
     await ready();
+
+    const body = {
+      voterId: VOTER_A,
+      name: "Summer Quiz Club",
+      url: "https://summer-quiz.example",
+      description: DESCRIPTION,
+      category: "quizzes",
+      ...SUBMIT_FIELDS,
+    };
+
+    const blocked = await postJson(store, "/submit", body);
+    expect(blocked.status).toBe(403);
+    await expect(blocked.json()).resolves.toEqual({
+      error: "vote_required",
+      required: 3,
+      votes: 0,
+    });
+
+    await castVotes(store, VOTER_A, SUPPORT_URLS.slice(0, 2));
+    const stillBlocked = await postJson(store, "/submit", body);
+    expect(stillBlocked.status).toBe(403);
+    await expect(stillBlocked.json()).resolves.toEqual({
+      error: "vote_required",
+      required: 3,
+      votes: 2,
+    });
+
+    await castVotes(store, VOTER_A, SUPPORT_URLS.slice(2));
+    const published = await postJson(store, "/submit", body);
+    expect(published.status).toBe(201);
+    const publishedBody = (await published.json()) as {
+      ok: boolean;
+      submission: {
+        name: string;
+        category: string;
+        maker: string;
+        pricing: string;
+        tags: string[];
+      };
+    };
+    expect(publishedBody.ok).toBe(true);
+    expect(publishedBody.submission).toMatchObject({
+      name: "Summer Quiz Club",
+      category: "quizzes",
+      maker: "Maya Chen",
+      pricing: "free",
+      tags: ["game", "daily"],
+    });
+  });
+
+  it("stores submissions for every visitor, keeps email private, and records who added them", async () => {
+    const { store, ready } = createStore();
+    await ready();
+    await castVotes(store, VOTER_A, SUPPORT_URLS);
 
     const created = await postJson(store, "/submit", {
       voterId: VOTER_A,
@@ -112,23 +184,38 @@ describe("DirectoryStore worker", () => {
       url: "https://milk-and-cookies.example",
       description: DESCRIPTION,
       category: "design",
+      ...SUBMIT_FIELDS,
     });
     expect(created.status).toBe(201);
     const createdBody = (await created.json()) as {
       ok: boolean;
-      submission: { id: string; name: string; url: string; category: string };
+      submission: {
+        id: string;
+        name: string;
+        url: string;
+        category: string;
+        maker: string;
+        pricing: string;
+        tags: string[];
+      };
     };
     expect(createdBody.ok).toBe(true);
     expect(createdBody.submission).toMatchObject({
       name: "Milk and Cookies",
       url: "https://milk-and-cookies.example/",
       category: "design",
+      maker: "Maya Chen",
+      pricing: "free",
+      tags: ["game", "daily"],
     });
+    expect(JSON.stringify(createdBody)).not.toContain("maya@example.com");
 
     const stateA = await (await getState(store, VOTER_A)).json();
     expect(stateA.submissions.map((item: { name: string }) => item.name)).toEqual([
       "Milk and Cookies",
     ]);
+    expect(stateA.submissions[0]).toMatchObject({ maker: "Maya Chen", pricing: "free" });
+    expect(JSON.stringify(stateA)).not.toContain("maya@example.com");
     expect(stateA.mySubmissionIds).toEqual([createdBody.submission.id]);
 
     const stateB = await (await getState(store, VOTER_B)).json();
@@ -139,6 +226,7 @@ describe("DirectoryStore worker", () => {
   it("blocks duplicate submissions across visitors and rejects bad details", async () => {
     const { store, ready } = createStore();
     await ready();
+    await castVotes(store, VOTER_A, SUPPORT_URLS);
 
     const first = await postJson(store, "/submit", {
       voterId: VOTER_A,
@@ -146,6 +234,7 @@ describe("DirectoryStore worker", () => {
       url: "https://milk-and-cookies.example",
       description: DESCRIPTION,
       category: "design",
+      ...SUBMIT_FIELDS,
     });
     expect(first.status).toBe(201);
 
@@ -155,6 +244,7 @@ describe("DirectoryStore worker", () => {
       url: "https://www.milk-and-cookies.example/?utm_source=test",
       description: DESCRIPTION,
       category: "design",
+      ...SUBMIT_FIELDS,
     });
     expect(duplicate.status).toBe(409);
     await expect(duplicate.json()).resolves.toEqual({
@@ -168,6 +258,7 @@ describe("DirectoryStore worker", () => {
       url: "https://other.example",
       description: DESCRIPTION,
       category: "not-a-category",
+      ...SUBMIT_FIELDS,
     });
     expect(badCategory.status).toBe(400);
     await expect(badCategory.json()).resolves.toEqual({ error: "invalid_category" });
@@ -178,8 +269,38 @@ describe("DirectoryStore worker", () => {
       url: "https://other.example",
       description: "Too short",
       category: "design",
+      ...SUBMIT_FIELDS,
     });
     expect(shortDescription.status).toBe(400);
     await expect(shortDescription.json()).resolves.toEqual({ error: "invalid_description" });
+  });
+
+  it("validates the extra fields: maker, email, pricing and tags", async () => {
+    const { store, ready } = createStore();
+    await ready();
+    await castVotes(store, VOTER_A, SUPPORT_URLS);
+
+    const base = {
+      voterId: VOTER_A,
+      name: "Field Notes",
+      url: "https://field-notes.example",
+      description: DESCRIPTION,
+      category: "community",
+      ...SUBMIT_FIELDS,
+    };
+
+    const cases: { body: Record<string, unknown>; error: string }[] = [
+      { body: { ...base, maker: "A" }, error: "invalid_maker" },
+      { body: { ...base, email: "not-an-email" }, error: "invalid_email" },
+      { body: { ...base, pricing: "gold" }, error: "invalid_pricing" },
+      { body: { ...base, tags: ["only-one"] }, error: "invalid_tags" },
+      { body: { ...base, tags: ["ok", "x"] }, error: "invalid_tags" },
+    ];
+
+    for (const testCase of cases) {
+      const response = await postJson(store, "/submit", testCase.body);
+      expect(response.status).toBe(400);
+      await expect(response.json()).resolves.toEqual({ error: testCase.error });
+    }
   });
 });

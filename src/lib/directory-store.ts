@@ -11,6 +11,11 @@ import {
   validateSubmissionInput,
 } from "@/lib/directory-validation";
 import { canonicalUrlKey } from "@/lib/site-url";
+import {
+  countSupportVotes,
+  VOTES_REQUIRED_BEFORE_SUBMIT,
+  voteGateMessage,
+} from "@/lib/submission-fields";
 
 export type { NewSubmissionInput, UserSubmission } from "@/lib/directory-types";
 export { findListedSite } from "@/lib/directory-validation";
@@ -185,6 +190,9 @@ export function useAllSites(): DirectorySite[] {
         isUserSubmitted: true,
         submissionId: submission.id,
         isMine: mine.has(submission.id),
+        ...(submission.maker ? { maker: submission.maker } : {}),
+        ...(submission.pricing ? { pricing: submission.pricing } : {}),
+        ...(submission.tags && submission.tags.length > 0 ? { tags: submission.tags } : {}),
       });
     }
     return [...submittedSites, ...sites];
@@ -261,6 +269,12 @@ export async function addSubmission(input: NewSubmissionInput): Promise<AddSubmi
   const duplicate = findListedSite(validation.value.url, currentState.submissions);
   if (duplicate) {
     return { ok: false, error: `${duplicate.name} is already on Newbase.` };
+  }
+
+  if (
+    countSupportVotes(currentState.votedUrls, validation.value.url) < VOTES_REQUIRED_BEFORE_SUBMIT
+  ) {
+    return { ok: false, error: voteGateMessage() };
   }
 
   try {

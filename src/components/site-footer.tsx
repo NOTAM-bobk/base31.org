@@ -129,9 +129,9 @@ export function SiteFooter() {
                 <ul className="mt-3">
                   {[
                     { label: "Games & puzzles", slug: "games" as const },
-                    { label: "Creative & design", slug: "design" as const },
-                    { label: "Tech & software", slug: "developer" as const },
-                    { label: "Directories", slug: "directories" as const },
+                    { label: "Quizzes & tests", slug: "quizzes" as const },
+                    { label: "Printables & paper craft", slug: "printables" as const },
+                    { label: "Community & social", slug: "community" as const },
                   ].map((item) => (
                     <li key={item.slug}>
                       <Link
@@ -239,6 +239,12 @@ export function SiteFooter() {
                 className="inline-flex min-h-9 items-center transition-colors hover:text-white focus-visible:text-white focus-visible:outline-none focus-visible:underline focus-visible:underline-offset-4"
               >
                 Cookies
+              </Link>
+              <Link
+                to="/guidelines"
+                className="inline-flex min-h-9 items-center transition-colors hover:text-white focus-visible:text-white focus-visible:outline-none focus-visible:underline focus-visible:underline-offset-4"
+              >
+                Guidelines
               </Link>
               <button
                 type="button"

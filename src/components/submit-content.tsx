@@ -9,34 +9,61 @@ import {
   Info,
   Link2,
   Sparkles,
+  Vote,
 } from "lucide-react";
 import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { categoryVisuals } from "@/components/category-visuals";
+import { PageBreadcrumbs } from "@/components/page-breadcrumbs";
 import { SiteCard } from "@/components/site-card";
-import { categories, getCategory, type CategorySlug } from "@/data/categories";
-import type { DirectorySite } from "@/data/rank";
+import { VoteButton } from "@/components/vote-button";
+import { categories, getCategory, getCategoryForSite, type CategorySlug } from "@/data/categories";
+import { compareSites, type DirectorySite } from "@/data/rank";
 import {
   addSubmission,
   findListedSite,
+  getDirectoryState,
+  retryDirectory,
+  useAllSites,
   useDirectory,
   type UserSubmission,
 } from "@/lib/directory-store";
 import {
+  canonicalUrlKey,
   normalizeSubmissionUrl,
   SITE_DESCRIPTION_MAX,
   SITE_NAME_MAX,
+  siteHost,
   titleFromHost,
   validateSiteDescription,
   validateSiteName,
 } from "@/lib/site-url";
+import {
+  CONTACT_EMAIL_MAX,
+  countSupportVotes,
+  isSitePricing,
+  parseTags,
+  PRICING_OPTIONS,
+  SUBMITTER_NAME_MAX,
+  TAGS_MAX,
+  TAGS_MIN,
+  validateContactEmail,
+  validatePricing,
+  validateSubmitterName,
+  validateTags,
+  VOTES_REQUIRED_BEFORE_SUBMIT,
+  voteGateMessage,
+  type SitePricing,
+} from "@/lib/submission-fields";
 import { cn } from "@/lib/utils";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const VOTE_CANDIDATE_COUNT = 6;
 
 const STEPS = [
   { id: "link", label: "Link", title: "Start with your link" },
   { id: "details", label: "Details", title: "Tell people what it is" },
-  { id: "review", label: "Review", title: "One last look" },
+  { id: "info", label: "More info", title: "A little more about it" },
+  { id: "review", label: "Vote & publish", title: "Support others, then go live" },
 ] as const;
 
 type FieldErrors = {
@@ -44,6 +71,10 @@ type FieldErrors = {
   name?: string;
   description?: string;
   category?: string;
+  maker?: string;
+  email?: string;
+  pricing?: string;
+  tags?: string;
 };
 
 const SPARKS = [
@@ -58,6 +89,26 @@ const SPARKS = [
 function scrollToTop(reduced: boolean | null) {
   if (typeof window === "undefined") return;
   window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+}
+
+function fieldClass(hasError: boolean, extra?: string) {
+  return cn(
+    "mt-2 h-12 w-full rounded-2xl border bg-background px-4 text-[15px] font-medium text-foreground placeholder:font-normal placeholder:text-muted-foreground/70 transition-[border-color,box-shadow] duration-200 focus:outline-none",
+    hasError
+      ? "border-rose-400 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10"
+      : "border-input focus:border-brand focus:ring-4 focus:ring-brand/10",
+    extra,
+  );
+}
+
+/** Pick a stable handful of sites that could use a vote, starting with the least-voted ones. */
+function pickVoteCandidates(allSites: readonly DirectorySite[], excludeUrl: string) {
+  const excludeKey = canonicalUrlKey(excludeUrl);
+  const votes = getDirectoryState().votes;
+  return allSites
+    .filter((site) => Boolean(site.url) && canonicalUrlKey(site.url) !== excludeKey)
+    .sort((a, b) => (votes[a.url] ?? 0) - (votes[b.url] ?? 0) || compareSites(a, b))
+    .slice(0, VOTE_CANDIDATE_COUNT);
 }
 
 function SubmitHeader() {
@@ -135,7 +186,7 @@ function Stepper({ current, onGoBack }: { current: number; onGoBack: (index: num
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "mx-2.5 h-px min-w-4 flex-1 transition-colors duration-300 sm:mx-4",
+                    "mx-2 h-px min-w-3 flex-1 transition-colors duration-300 sm:mx-3",
                     isComplete ? "bg-brand/50" : "bg-border",
                   )}
                 />
@@ -169,12 +220,10 @@ function StepActions({
   onBack,
   backLabel = "Back",
   nextLabel,
-  nextIcon,
 }: {
   onBack?: () => void;
   backLabel?: string;
   nextLabel: string;
-  nextIcon?: "arrow" | "publish";
 }) {
   return (
     <div className="mt-7 flex flex-col-reverse items-stretch gap-3 border-t border-border/70 pt-6 min-[420px]:flex-row min-[420px]:items-center min-[420px]:justify-between">
@@ -195,15 +244,11 @@ function StepActions({
         className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-brand px-6 text-sm font-semibold text-brand-foreground shadow-[0_14px_28px_-14px_var(--brand)] transition-[background-color,transform,scale,box-shadow] duration-200 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card motion-safe:active:scale-[0.98]"
       >
         {nextLabel}
-        {nextIcon === "publish" ? (
-          <Sparkles className="size-4" strokeWidth={2} aria-hidden="true" />
-        ) : (
-          <ArrowRight
-            className="size-4 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5"
-            strokeWidth={2.1}
-            aria-hidden="true"
-          />
-        )}
+        <ArrowRight
+          className="size-4 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5"
+          strokeWidth={2.1}
+          aria-hidden="true"
+        />
       </button>
     </div>
   );
@@ -235,16 +280,27 @@ function SuccessView({
     category: submission.category,
     submittedAt: submission.createdAt,
     isUserSubmitted: true,
+    ...(submission.maker ? { maker: submission.maker } : {}),
+    ...(submission.pricing ? { pricing: submission.pricing } : {}),
+    ...(submission.tags && submission.tags.length > 0 ? { tags: submission.tags } : {}),
   };
 
   return (
     <main className="mx-auto max-w-6xl px-6 pb-20 pt-8 sm:px-10 sm:pt-10">
       <SubmitHeader />
+      <PageBreadcrumbs
+        className="mt-8"
+        items={[
+          { label: "Home", to: "/" },
+          { label: "Submit a site", to: "/submit" },
+          { label: "Published" },
+        ]}
+      />
       <motion.section
         initial={reducedMotion ? false : { opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: EASE }}
-        className="mx-auto mt-12 max-w-3xl text-center sm:mt-16"
+        className="mx-auto mt-10 max-w-3xl text-center sm:mt-14"
       >
         <div className="relative mx-auto flex size-20 items-center justify-center">
           {!reducedMotion
@@ -320,13 +376,19 @@ function SuccessView({
 
 export function SubmitContent() {
   const reducedMotion = useReducedMotion();
-  const { submissions } = useDirectory();
+  const allSites = useAllSites();
+  const { submissions, votedUrls, status: directoryStatus, error: directoryError } = useDirectory();
 
   const [step, setStep] = useState(0);
   const [urlInput, setUrlInput] = useState("");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState<CategorySlug | "">("");
+  const [maker, setMaker] = useState("");
+  const [email, setEmail] = useState("");
+  const [pricing, setPricing] = useState<SitePricing | "">("");
+  const [tagsInput, setTagsInput] = useState("");
+  const [voteCandidates, setVoteCandidates] = useState<DirectorySite[]>([]);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [publishError, setPublishError] = useState("");
   const [publishing, setPublishing] = useState(false);
@@ -335,11 +397,19 @@ export function SubmitContent() {
   const urlRef = useRef<HTMLInputElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
+  const makerRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const tagsRef = useRef<HTMLInputElement>(null);
 
   const normalized = normalizeSubmissionUrl(urlInput);
   const host = normalized.ok ? normalized.host : "";
   const normalizedUrl = normalized.ok ? normalized.url : "";
   const duplicate = normalizedUrl ? findListedSite(normalizedUrl, submissions) : undefined;
+  const parsedTags = useMemo(() => parseTags(tagsInput), [tagsInput]);
+
+  const supportVotes = countSupportVotes(votedUrls, normalizedUrl);
+  const remainingVotes = Math.max(0, VOTES_REQUIRED_BEFORE_SUBMIT - supportVotes);
+  const canPublish = remainingVotes === 0;
 
   const previewSite = useMemo<DirectorySite>(() => {
     const previewName = name.trim() || (host ? titleFromHost(host) : "Your site");
@@ -350,9 +420,12 @@ export function SubmitContent() {
         description.trim() ||
         "Your site's story will appear here. Tell people what makes it worth a click.",
       ...(category ? { category } : {}),
+      ...(maker.trim() ? { maker: maker.trim() } : {}),
+      ...(pricing ? { pricing } : {}),
+      ...(parsedTags.length > 0 ? { tags: parsedTags.slice(0, TAGS_MAX) } : {}),
       isUserSubmitted: true,
     };
-  }, [category, description, duplicate, host, name, normalizedUrl]);
+  }, [category, description, duplicate, host, maker, name, normalizedUrl, parsedTags, pricing]);
 
   const selectedCategory = category ? getCategory(category) : undefined;
   const previewKey = normalizedUrl && !duplicate ? normalizedUrl : "preview-placeholder";
@@ -416,6 +489,30 @@ export function SubmitContent() {
     goToStep(2);
   };
 
+  const handleInfoSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const makerError = validateSubmitterName(maker);
+    const emailError = validateContactEmail(email);
+    const pricingError = validatePricing(pricing);
+    const tagsError = validateTags(parsedTags);
+    const nextErrors: FieldErrors = {};
+    if (makerError) nextErrors.maker = makerError;
+    if (emailError) nextErrors.email = emailError;
+    if (pricingError) nextErrors.pricing = pricingError;
+    if (tagsError) nextErrors.tags = tagsError;
+
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
+      if (makerError) makerRef.current?.focus();
+      else if (emailError) emailRef.current?.focus();
+      else if (tagsError) tagsRef.current?.focus();
+      return;
+    }
+
+    setVoteCandidates(pickVoteCandidates(allSites, normalizedUrl));
+    goToStep(3);
+  };
+
   const handlePublish = async () => {
     if (publishing) return;
     if (!category) {
@@ -423,10 +520,27 @@ export function SubmitContent() {
       setStep(1);
       return;
     }
+    if (!canPublish) {
+      setPublishError(voteGateMessage());
+      return;
+    }
+    if (!isSitePricing(pricing)) {
+      setStep(2);
+      return;
+    }
 
     setPublishing(true);
     setPublishError("");
-    const result = await addSubmission({ name, url: urlInput, description, category });
+    const result = await addSubmission({
+      name,
+      url: urlInput,
+      description,
+      category,
+      maker,
+      email,
+      pricing,
+      tags: parsedTags,
+    });
     setPublishing(false);
     if (!result.ok) {
       setPublishError(result.error);
@@ -444,6 +558,11 @@ export function SubmitContent() {
     setName("");
     setDescription("");
     setCategory("");
+    setMaker("");
+    setEmail("");
+    setPricing("");
+    setTagsInput("");
+    setVoteCandidates([]);
     setErrors({});
     setPublishError("");
     scrollToTop(reducedMotion);
@@ -465,8 +584,12 @@ export function SubmitContent() {
   return (
     <main className="mx-auto max-w-6xl px-6 pb-20 pt-8 sm:px-10 sm:pt-10">
       <SubmitHeader />
+      <PageBreadcrumbs
+        className="mt-8"
+        items={[{ label: "Home", to: "/" }, { label: "Submit a site" }]}
+      />
 
-      <div className="mt-10 max-w-2xl sm:mt-12">
+      <div className="mt-6 max-w-2xl sm:mt-8">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-border/70 bg-brand-soft px-3 py-1 text-xs font-semibold text-brand">
           <Sparkles className="size-3.5" strokeWidth={2} aria-hidden="true" />
           Free to list
@@ -475,8 +598,8 @@ export function SubmitContent() {
           Put your site on the map.
         </h1>
         <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">
-          Paste the link, tell us what it is, and check the card before it goes live. Three short
-          steps, one nice listing.
+          Paste the link, tell us what it is, add a few details, and back other sites before yours
+          goes live. Four short steps, one nice listing.
         </p>
       </div>
 
@@ -489,7 +612,7 @@ export function SubmitContent() {
               <motion.div key={step} {...stepMotion}>
                 {step === 0 ? (
                   <form onSubmit={handleLinkSubmit} noValidate>
-                    <p className="text-xs font-semibold text-brand">Step 1 of 3</p>
+                    <p className="text-xs font-semibold text-brand">Step 1 of {STEPS.length}</p>
                     <h2 className="mt-1.5 font-display text-2xl font-semibold tracking-[-0.035em] text-foreground sm:text-3xl">
                       Start with your link.
                     </h2>
@@ -566,7 +689,7 @@ export function SubmitContent() {
 
                 {step === 1 ? (
                   <form onSubmit={handleDetailsSubmit} noValidate>
-                    <p className="text-xs font-semibold text-brand">Step 2 of 3</p>
+                    <p className="text-xs font-semibold text-brand">Step 2 of {STEPS.length}</p>
                     <h2 className="mt-1.5 font-display text-2xl font-semibold tracking-[-0.035em] text-foreground sm:text-3xl">
                       Tell people what it is.
                     </h2>
@@ -603,12 +726,7 @@ export function SubmitContent() {
                           }}
                           aria-invalid={Boolean(errors.name)}
                           aria-describedby={errors.name ? "site-name-error" : undefined}
-                          className={cn(
-                            "mt-2 h-12 w-full rounded-2xl border bg-background px-4 text-[15px] font-medium text-foreground placeholder:font-normal placeholder:text-muted-foreground/70 transition-[border-color,box-shadow] duration-200 focus:outline-none",
-                            errors.name
-                              ? "border-rose-400 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10"
-                              : "border-input focus:border-brand focus:ring-4 focus:ring-brand/10",
-                          )}
+                          className={fieldClass(Boolean(errors.name))}
                         />
                         <FieldError id="site-name-error" message={errors.name} />
                       </div>
@@ -662,8 +780,8 @@ export function SubmitContent() {
                             id="site-description-help"
                             className="mt-2 text-xs leading-relaxed text-muted-foreground"
                           >
-                            One or two plain sentences work best. You can edit this later by
-                            submitting again.
+                            One or two plain sentences work best. Tell people what they can do
+                            there.
                           </p>
                         )}
                       </div>
@@ -726,21 +844,336 @@ export function SubmitContent() {
                       </fieldset>
                     </div>
 
-                    <StepActions onBack={() => goToStep(0)} nextLabel="Review the card" />
+                    <StepActions onBack={() => goToStep(0)} nextLabel="Add more info" />
                   </form>
                 ) : null}
 
                 {step === 2 ? (
-                  <div>
-                    <p className="text-xs font-semibold text-brand">Step 3 of 3</p>
+                  <form onSubmit={handleInfoSubmit} noValidate>
+                    <p className="text-xs font-semibold text-brand">Step 3 of {STEPS.length}</p>
                     <h2 className="mt-1.5 font-display text-2xl font-semibold tracking-[-0.035em] text-foreground sm:text-3xl">
-                      One last look.
+                      A little more about it.
                     </h2>
                     <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">
-                      This is how your card will appear across Newbase. Publish when it feels right.
+                      People like to know who made a site, how it is paid for and what it is about.
+                      Your email stays private.
                     </p>
 
-                    <dl className="mt-6 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-background/60">
+                    <div className="mt-6 space-y-5">
+                      <div>
+                        <div className="flex items-center justify-between gap-3">
+                          <label
+                            htmlFor="site-maker"
+                            className="text-sm font-semibold text-foreground"
+                          >
+                            Made by
+                          </label>
+                          <span className="text-xs tabular-nums text-muted-foreground">
+                            {maker.length}/{SUBMITTER_NAME_MAX}
+                          </span>
+                        </div>
+                        <input
+                          ref={makerRef}
+                          id="site-maker"
+                          name="maker"
+                          type="text"
+                          autoComplete="name"
+                          maxLength={SUBMITTER_NAME_MAX}
+                          placeholder="Your name or your team"
+                          value={maker}
+                          onChange={(event) => {
+                            setMaker(event.target.value);
+                            clearError("maker");
+                          }}
+                          aria-invalid={Boolean(errors.maker)}
+                          aria-describedby={errors.maker ? "site-maker-error" : undefined}
+                          className={fieldClass(Boolean(errors.maker))}
+                        />
+                        <FieldError id="site-maker-error" message={errors.maker} />
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="site-email"
+                          className="text-sm font-semibold text-foreground"
+                        >
+                          Contact email
+                        </label>
+                        <input
+                          ref={emailRef}
+                          id="site-email"
+                          name="email"
+                          type="email"
+                          inputMode="email"
+                          autoComplete="email"
+                          maxLength={CONTACT_EMAIL_MAX}
+                          placeholder="you@example.com"
+                          value={email}
+                          onChange={(event) => {
+                            setEmail(event.target.value);
+                            clearError("email");
+                          }}
+                          aria-invalid={Boolean(errors.email)}
+                          aria-describedby={errors.email ? "site-email-error" : "site-email-help"}
+                          className={fieldClass(Boolean(errors.email))}
+                        />
+                        {errors.email ? (
+                          <FieldError id="site-email-error" message={errors.email} />
+                        ) : (
+                          <p
+                            id="site-email-help"
+                            className="mt-2 text-xs leading-relaxed text-muted-foreground"
+                          >
+                            We only use this to reach you about your listing. It is never shown
+                            publicly.
+                          </p>
+                        )}
+                      </div>
+
+                      <fieldset>
+                        <legend className="text-sm font-semibold text-foreground">Pricing</legend>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          How do people pay to use your site?
+                        </p>
+                        <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                          {PRICING_OPTIONS.map((option) => {
+                            const selected = pricing === option.value;
+                            return (
+                              <button
+                                key={option.value}
+                                type="button"
+                                aria-pressed={selected}
+                                onClick={() => {
+                                  setPricing(option.value);
+                                  clearError("pricing");
+                                }}
+                                className={cn(
+                                  "rounded-2xl border px-3 py-2.5 text-left transition-[border-color,background-color,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card",
+                                  selected
+                                    ? "border-brand bg-brand-soft ring-4 ring-brand/10"
+                                    : "border-border bg-background hover:border-brand-border/70 hover:bg-muted/40",
+                                )}
+                              >
+                                <span className="flex items-center justify-between gap-2">
+                                  <span className="text-sm font-semibold text-foreground">
+                                    {option.label}
+                                  </span>
+                                  {selected ? (
+                                    <Check
+                                      className="size-4 shrink-0 text-brand"
+                                      strokeWidth={2.4}
+                                      aria-hidden="true"
+                                    />
+                                  ) : null}
+                                </span>
+                                <span className="mt-0.5 block text-[11px] leading-snug text-muted-foreground">
+                                  {option.hint}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <FieldError id="site-pricing-error" message={errors.pricing} />
+                      </fieldset>
+
+                      <div>
+                        <div className="flex items-center justify-between gap-3">
+                          <label
+                            htmlFor="site-tags"
+                            className="text-sm font-semibold text-foreground"
+                          >
+                            Tags
+                          </label>
+                          <span
+                            className={cn(
+                              "text-xs tabular-nums",
+                              parsedTags.length > TAGS_MAX
+                                ? "text-amber-600 dark:text-amber-400"
+                                : "text-muted-foreground",
+                            )}
+                          >
+                            {parsedTags.length}/{TAGS_MAX}
+                          </span>
+                        </div>
+                        <input
+                          ref={tagsRef}
+                          id="site-tags"
+                          name="tags"
+                          type="text"
+                          autoComplete="off"
+                          autoCapitalize="none"
+                          placeholder="puzzle, daily, browser game"
+                          value={tagsInput}
+                          onChange={(event) => {
+                            setTagsInput(event.target.value);
+                            clearError("tags");
+                          }}
+                          aria-invalid={Boolean(errors.tags)}
+                          aria-describedby={errors.tags ? "site-tags-error" : "site-tags-help"}
+                          className={fieldClass(Boolean(errors.tags))}
+                        />
+                        {parsedTags.length > 0 ? (
+                          <ul aria-label="Tags preview" className="mt-2 flex flex-wrap gap-1.5">
+                            {parsedTags.slice(0, TAGS_MAX + 2).map((tag) => (
+                              <li
+                                key={tag}
+                                className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground"
+                              >
+                                #{tag}
+                              </li>
+                            ))}
+                          </ul>
+                        ) : null}
+                        {errors.tags ? (
+                          <FieldError id="site-tags-error" message={errors.tags} />
+                        ) : (
+                          <p
+                            id="site-tags-help"
+                            className="mt-2 text-xs leading-relaxed text-muted-foreground"
+                          >
+                            Separate tags with commas. Add {TAGS_MIN} to {TAGS_MAX} short tags that
+                            describe your site.
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <StepActions onBack={() => goToStep(1)} nextLabel="Continue to voting" />
+                  </form>
+                ) : null}
+
+                {step === 3 ? (
+                  <div>
+                    <p className="text-xs font-semibold text-brand">Step 4 of {STEPS.length}</p>
+                    <h2 className="mt-1.5 font-display text-2xl font-semibold tracking-[-0.035em] text-foreground sm:text-3xl">
+                      Support others, then go live.
+                    </h2>
+                    <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">
+                      Newbase works when people back good sites. Vote for{" "}
+                      {VOTES_REQUIRED_BEFORE_SUBMIT} other sites to unlock publishing, then check
+                      your card.
+                    </p>
+
+                    <section
+                      aria-labelledby="support-heading"
+                      className="mt-6 rounded-2xl border border-border bg-background/60 p-4 sm:p-5"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <h3
+                            id="support-heading"
+                            className="flex items-center gap-2 text-sm font-semibold text-foreground"
+                          >
+                            <Vote
+                              className="size-4 text-brand"
+                              strokeWidth={2}
+                              aria-hidden="true"
+                            />
+                            Vote for other sites
+                          </h3>
+                          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                            {canPublish
+                              ? `You're set. You have backed ${supportVotes} ${
+                                  supportVotes === 1 ? "site" : "sites"
+                                }. You can still add more votes below.`
+                              : `Pick ${remainingVotes} more ${
+                                  remainingVotes === 1 ? "site" : "sites"
+                                } you like. Every vote helps a small site get found.`}
+                          </p>
+                        </div>
+                        <span
+                          className={cn(
+                            "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold tabular-nums",
+                            canPublish
+                              ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                              : "bg-brand-soft text-brand",
+                          )}
+                        >
+                          {canPublish ? (
+                            <Check className="size-3.5" strokeWidth={2.6} aria-hidden="true" />
+                          ) : null}
+                          {supportVotes} of {VOTES_REQUIRED_BEFORE_SUBMIT} votes
+                        </span>
+                      </div>
+                      <div
+                        role="progressbar"
+                        aria-label="Votes cast toward publishing"
+                        aria-valuemin={0}
+                        aria-valuemax={VOTES_REQUIRED_BEFORE_SUBMIT}
+                        aria-valuenow={Math.min(supportVotes, VOTES_REQUIRED_BEFORE_SUBMIT)}
+                        className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted"
+                      >
+                        <div
+                          className={cn(
+                            "h-full rounded-full transition-[width,background-color] duration-300 motion-reduce:transition-none",
+                            canPublish ? "bg-emerald-500" : "bg-brand",
+                          )}
+                          style={{
+                            width: `${Math.min(
+                              100,
+                              (supportVotes / VOTES_REQUIRED_BEFORE_SUBMIT) * 100,
+                            )}%`,
+                          }}
+                        />
+                      </div>
+
+                      {directoryStatus === "error" ? (
+                        <div
+                          role="alert"
+                          className="mt-4 flex flex-col items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/[0.07] px-3.5 py-3 text-xs text-amber-800 dark:text-amber-200"
+                        >
+                          <span className="flex items-start gap-2">
+                            <Info
+                              className="mt-0.5 size-3.5 shrink-0"
+                              strokeWidth={2}
+                              aria-hidden="true"
+                            />
+                            {directoryError ?? "Live votes are unavailable right now."}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => void retryDirectory()}
+                            className="font-semibold underline underline-offset-4 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                          >
+                            Try again
+                          </button>
+                        </div>
+                      ) : directoryStatus === "loading" ? (
+                        <p className="mt-4 text-xs text-muted-foreground">
+                          Loading sites to vote on…
+                        </p>
+                      ) : voteCandidates.length > 0 ? (
+                        <ul className="mt-4 space-y-2">
+                          {voteCandidates.map((site) => {
+                            const siteCategory = getCategoryForSite(site);
+                            return (
+                              <li
+                                key={site.url}
+                                className="flex items-center gap-3 rounded-xl border border-border/80 bg-card px-3 py-2.5"
+                              >
+                                <div className="min-w-0 flex-1">
+                                  <p className="truncate text-sm font-semibold text-foreground">
+                                    {site.name}
+                                  </p>
+                                  <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                                    {siteHost(site.url)}
+                                    {siteCategory ? ` · ${siteCategory.name}` : ""}
+                                  </p>
+                                </div>
+                                <VoteButton site={site} />
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      ) : (
+                        <p className="mt-4 text-xs text-muted-foreground">
+                          No other sites are available to vote on right now.
+                        </p>
+                      )}
+                    </section>
+
+                    <h3 className="mt-6 text-sm font-semibold text-foreground">Review your card</h3>
+                    <dl className="mt-3 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-background/60">
                       <ReviewRow label="Address">
                         <a
                           href={urlInput}
@@ -772,6 +1205,32 @@ export function SubmitContent() {
                         </span>
                       </ReviewRow>
                       <ReviewRow label="Description">{description.trim()}</ReviewRow>
+                      <ReviewRow label="Made by">{maker.trim()}</ReviewRow>
+                      <ReviewRow label="Email">
+                        <span className="inline-flex flex-wrap items-center gap-1.5">
+                          <span className="break-all">{email.trim()}</span>
+                          <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                            Private
+                          </span>
+                        </span>
+                      </ReviewRow>
+                      <ReviewRow label="Pricing">
+                        {isSitePricing(pricing)
+                          ? PRICING_OPTIONS.find((option) => option.value === pricing)?.label
+                          : "Not set"}
+                      </ReviewRow>
+                      <ReviewRow label="Tags">
+                        <span className="flex flex-wrap gap-1.5">
+                          {parsedTags.map((tag) => (
+                            <span
+                              key={tag}
+                              className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground"
+                            >
+                              #{tag}
+                            </span>
+                          ))}
+                        </span>
+                      </ReviewRow>
                     </dl>
 
                     {publishError ? (
@@ -788,10 +1247,10 @@ export function SubmitContent() {
                           <p>{publishError}</p>
                           <button
                             type="button"
-                            onClick={() => goToStep(0)}
+                            onClick={() => goToStep(2)}
                             className="mt-1 font-semibold underline underline-offset-4 hover:opacity-80"
                           >
-                            Edit the link
+                            Edit details
                           </button>
                         </div>
                       </div>
@@ -811,7 +1270,7 @@ export function SubmitContent() {
                     <div className="mt-7 flex flex-col-reverse items-stretch gap-3 border-t border-border/70 pt-6 min-[420px]:flex-row min-[420px]:items-center min-[420px]:justify-between">
                       <button
                         type="button"
-                        onClick={() => goToStep(1)}
+                        onClick={() => goToStep(2)}
                         disabled={publishing}
                         className="inline-flex h-12 items-center justify-center gap-1.5 rounded-full border border-border bg-background px-5 text-sm font-medium text-foreground transition-colors hover:border-foreground/20 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:cursor-wait disabled:opacity-60"
                       >
@@ -821,11 +1280,17 @@ export function SubmitContent() {
                       <button
                         type="button"
                         onClick={() => void handlePublish()}
-                        disabled={publishing}
+                        disabled={publishing || !canPublish}
                         aria-busy={publishing || undefined}
-                        className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-brand px-6 text-sm font-semibold text-brand-foreground shadow-[0_14px_28px_-14px_var(--brand)] transition-[background-color,transform,scale,box-shadow] duration-200 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card motion-safe:active:scale-[0.98] disabled:cursor-wait disabled:opacity-70"
+                        className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-brand px-6 text-sm font-semibold text-brand-foreground shadow-[0_14px_28px_-14px_var(--brand)] transition-[background-color,transform,scale,box-shadow] duration-200 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card motion-safe:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:brightness-100"
                       >
-                        {publishing ? "Publishing…" : "Publish site"}
+                        {publishing
+                          ? "Publishing…"
+                          : canPublish
+                            ? "Publish site"
+                            : `Vote for ${remainingVotes} more ${
+                                remainingVotes === 1 ? "site" : "sites"
+                              }`}
                         <Sparkles
                           className="size-4 motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:scale-110"
                           strokeWidth={2}
@@ -840,13 +1305,7 @@ export function SubmitContent() {
           </div>
         </section>
 
-        <aside
-          aria-label="Live card preview"
-          className={cn(
-            "lg:sticky lg:top-8 lg:order-last lg:mt-[3.25rem]",
-            step === 2 && "order-first",
-          )}
-        >
+        <aside aria-label="Live card preview" className="lg:sticky lg:top-8 lg:order-last">
           <div className="rounded-[28px] border border-border/80 bg-gradient-to-b from-brand-soft/80 via-muted/30 to-background p-4 sm:p-5">
             <div className="mb-4 flex items-center justify-between gap-3">
               <p className="text-sm font-semibold text-foreground">Live card preview</p>
@@ -861,7 +1320,11 @@ export function SubmitContent() {
                 ? "Add a link to see the domain and favicon fill in."
                 : step === 1
                   ? "Try a few words. The preview updates after every keystroke."
-                  : "Happy with it? Publish it to the directory."}
+                  : step === 2
+                    ? "Pricing and tags show up on your card."
+                    : canPublish
+                      ? "Ready when you are. Publish it to the directory."
+                      : "Vote for other sites above to unlock publishing."}
             </p>
           </div>
         </aside>

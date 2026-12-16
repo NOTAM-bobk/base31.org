@@ -1,11 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PlaceholderContent } from "@/components/placeholder-content";
+import { LegalPage } from "@/components/legal-page";
+import { getLegalDoc } from "@/data/legal";
+
+const doc = getLegalDoc("privacy")!;
 
 export const Route = createFileRoute("/privacy")({
-  head: () => ({ meta: [{ title: "Privacy Policy — Newbase" }] }),
+  head: () => ({
+    meta: [
+      { title: "Privacy Policy — Newbase" },
+      { name: "description", content: doc.summary },
+      { property: "og:title", content: "Privacy Policy — Newbase" },
+      { property: "og:description", content: doc.summary },
+    ],
+  }),
   component: PrivacyPage,
 });
 
 function PrivacyPage() {
-  return <PlaceholderContent title="Privacy Policy" note="Privacy policy and legal details." />;
+  return <LegalPage doc={doc} />;
 }

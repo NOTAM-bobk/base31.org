@@ -8,8 +8,10 @@ import {
   getDirectoryState,
   resetDirectoryStoreForTests,
   retryDirectory,
+  setDirectoryForTests,
   toggleVote,
   useAllSites,
+  type NewSubmissionInput,
   type UserSubmission,
 } from "@/lib/directory-store";
 import { canonicalUrlKey, normalizeSubmissionUrl, titleFromHost } from "@/lib/site-url";
@@ -18,6 +20,7 @@ const validDescription = "A calm corner for small experiments and useful tools."
 const DUST_URL = "https://crokocat.com/game/dustbot/";
 const COAT_CHECK_URL = "https://milly.one/the-coat-check";
 const VOTE_URL = "https://aidimedimebaby.video";
+const SUPPORT_VOTES = [DUST_URL, COAT_CHECK_URL, VOTE_URL];
 
 function jsonResponse(body: unknown, status = 200): Response {
   return {
@@ -34,9 +37,31 @@ function submission(overrides: Partial<UserSubmission> = {}): UserSubmission {
     url: "https://example.com/",
     description: validDescription,
     category: "design",
+    maker: "Maya Chen",
+    pricing: "free",
+    tags: ["design", "tools"],
     createdAt: 1_700_000_000_000,
     ...overrides,
   };
+}
+
+function newSubmission(overrides: Partial<NewSubmissionInput> = {}): NewSubmissionInput {
+  return {
+    name: "Example Corner",
+    url: "example.com",
+    description: validDescription,
+    category: "design",
+    maker: "Maya Chen",
+    email: "maya@example.com",
+    pricing: "free",
+    tags: ["design", "tools"],
+    ...overrides,
+  };
+}
+
+/** Give this visitor three votes so the submission gate is open. */
+function giveSupportVotes(votedUrls: string[] = SUPPORT_VOTES) {
+  setDirectoryForTests({ votedUrls });
 }
 
 beforeEach(() => {
@@ -109,6 +134,11 @@ describe("directory store", () => {
     expect(state.votes).toEqual({ [DUST_URL]: 2 });
     expect(state.votedUrls).toEqual([DUST_URL]);
     expect(state.submissions[0]?.name).toBe("Example Corner");
+    expect(state.submissions[0]).toMatchObject({
+      maker: "Maya Chen",
+      pricing: "free",
+      tags: ["design", "tools"],
+    });
     expect(state.mySubmissionIds).toEqual(["sub-example"]);
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/directory",
@@ -126,19 +156,40 @@ describe("directory store", () => {
     expect(getDirectoryState()).toMatchObject({ status: "error", error: "offline" });
   });
 
-  it("publishes a submission to the backend and adds it to shared sites", async () => {
+  it("asks for votes on other sites before accepting a submission", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    expect(await addSubmission(newSubmission())).toEqual({
+      ok: false,
+      error: "Vote for 3 other sites before submitting yours.",
+    });
+
+    giveSupportVotes(SUPPORT_VOTES.slice(0, 2));
+    expect(await addSubmission(newSubmission())).toEqual({
+      ok: false,
+      error: "Vote for 3 other sites before submitting yours.",
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    // Voting for the site itself does not count toward the three support votes.
+    giveSupportVotes([DUST_URL, COAT_CHECK_URL, "https://example.com/"]);
+    expect(await addSubmission(newSubmission())).toEqual({
+      ok: false,
+      error: "Vote for 3 other sites before submitting yours.",
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("publishes a submission to the backend with all details and adds it to shared sites", async () => {
     const created = submission();
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(jsonResponse({ ok: true, submission: created }, 201));
     vi.stubGlobal("fetch", fetchMock);
+    giveSupportVotes();
 
-    const result = await addSubmission({
-      name: "Example Corner",
-      url: "example.com",
-      description: validDescription,
-      category: "design",
-    });
+    const result = await addSubmission(newSubmission());
 
     expect(result).toEqual({ ok: true, submission: created });
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -153,6 +204,10 @@ describe("directory store", () => {
       url: "https://example.com/",
       description: validDescription,
       category: "design",
+      maker: "Maya Chen",
+      email: "maya@example.com",
+      pricing: "free",
+      tags: ["design", "tools"],
     });
     expect(getDirectoryState().submissions[0]?.name).toBe("Example Corner");
     expect(getDirectoryState().mySubmissionIds).toContain(created.id);
@@ -163,24 +218,17 @@ describe("directory store", () => {
       .fn()
       .mockResolvedValueOnce(jsonResponse({ ok: true, submission: submission() }, 201));
     vi.stubGlobal("fetch", fetchMock);
+    giveSupportVotes();
 
     expect(findListedSite("https://www.crokocat.com/game/dustbot", [])?.name).toBe("Dust Bot");
 
-    const first = await addSubmission({
-      name: "Example Corner",
-      url: "https://example.com",
-      description: validDescription,
-      category: "design",
-    });
+    const first = await addSubmission(newSubmission());
     expect(first.ok).toBe(true);
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
-    const duplicate = await addSubmission({
-      name: "Another Name",
-      url: "https://www.example.com/",
-      description: validDescription,
-      category: "design",
-    });
+    const duplicate = await addSubmission(
+      newSubmission({ name: "Another Name", url: "https://www.example.com/" }),
+    );
     expect(duplicate).toEqual({ ok: false, error: "Example Corner is already on Newbase." });
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
@@ -188,15 +236,16 @@ describe("directory store", () => {
   it("returns the backend message when the shared directory rejects a duplicate", async () => {
     const fetchMock = vi
       .fn()
-      .mockResolvedValueOnce(jsonResponse({ error: "Example Corner is already on Newbase." }, 409));
+      .mockResolvedValueOnce(
+        jsonResponse(
+          { error: "Example Corner is already on Newbase.", name: "Example Corner" },
+          409,
+        ),
+      );
     vi.stubGlobal("fetch", fetchMock);
+    giveSupportVotes();
 
-    const result = await addSubmission({
-      name: "Another Name",
-      url: "https://example.com",
-      description: validDescription,
-      category: "design",
-    });
+    const result = await addSubmission(newSubmission({ name: "Another Name" }));
 
     expect(result).toEqual({ ok: false, error: "Example Corner is already on Newbase." });
     expect(getDirectoryState().submissions).toHaveLength(0);
@@ -205,32 +254,34 @@ describe("directory store", () => {
   it("rejects invalid details before calling the backend", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
+    giveSupportVotes();
 
-    expect(
-      await addSubmission({
-        name: "A",
-        url: "https://example.com",
-        description: validDescription,
-        category: "design",
-      }),
-    ).toMatchObject({ ok: false });
-    expect(
-      await addSubmission({
-        name: "Example",
-        url: "https://example.com",
-        description: "Too short",
-        category: "design",
-      }),
-    ).toMatchObject({ ok: false });
+    const invalidInputs: Partial<NewSubmissionInput>[] = [
+      { name: "A" },
+      { description: "Too short" },
+      { maker: "A" },
+      { email: "not-an-email" },
+      { pricing: "" },
+      { tags: ["only-one"] },
+      { tags: ["ok", "x"] },
+      { category: "not-a-category" as NewSubmissionInput["category"] },
+    ];
+
+    for (const override of invalidInputs) {
+      expect(await addSubmission(newSubmission(override))).toMatchObject({ ok: false });
+    }
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("marks submissions as mine only for this visitor's ids", () => {
+  it("marks submissions as mine only for this visitor's ids and keeps listing details", () => {
     const mine = submission({ id: "mine", name: "Mine", url: "https://example.com/" });
     const theirs = submission({
       id: "theirs",
       name: "Theirs",
       url: "https://example.org/",
+      category: "quizzes",
+      pricing: "freemium",
+      tags: ["quiz", "fun"],
       createdAt: 1_700_000_000_100,
     });
     resetDirectoryStoreForTests({
@@ -243,6 +294,11 @@ describe("directory store", () => {
     expect(result.current).toHaveLength(sites.length + 2);
     expect(submitted.map((site) => site.name)).toEqual(["Theirs", "Mine"]);
     expect(submitted.map((site) => site.isMine)).toEqual([false, true]);
+    expect(submitted[0]).toMatchObject({
+      maker: "Maya Chen",
+      pricing: "freemium",
+      tags: ["quiz", "fun"],
+    });
   });
 
   it("toggles a vote optimistically and applies the shared total from the backend", async () => {

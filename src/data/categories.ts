@@ -2,14 +2,20 @@ import { sites, type Site } from "@/data/sites";
 
 export type CategorySlug =
   | "games"
-  | "kids"
+  | "quizzes"
   | "media"
+  | "kids"
   | "ai-tools"
   | "design"
+  | "photography"
+  | "printables"
   | "developer"
   | "directories"
+  | "community"
   | "productivity"
+  | "finance"
   | "wellbeing"
+  | "local"
   | "reference";
 
 export type CategoryGroup = "Play" | "Create" | "Explore";
@@ -31,15 +37,21 @@ export const categories: Category[] = [
     group: "Play",
   },
   {
-    slug: "kids",
-    name: "Kids & family",
-    description: "Playful, printable and family-friendly corners of the web.",
+    slug: "quizzes",
+    name: "Quizzes & tests",
+    description: "Personality quizzes, reaction tests and playful self-checks.",
     group: "Play",
   },
   {
     slug: "media",
     name: "Music & media",
     description: "Music discovery, sound toys, film experiments and comics.",
+    group: "Play",
+  },
+  {
+    slug: "kids",
+    name: "Kids & family",
+    description: "Playful, printable and family-friendly corners of the web.",
     group: "Play",
   },
   {
@@ -55,6 +67,18 @@ export const categories: Category[] = [
     group: "Create",
   },
   {
+    slug: "photography",
+    name: "Photo & video",
+    description: "Portfolios, camera gear and editing references for visual storytellers.",
+    group: "Create",
+  },
+  {
+    slug: "printables",
+    name: "Printables & paper craft",
+    description: "Printable cards, paper crafts, planners and templates you can make at home.",
+    group: "Create",
+  },
+  {
     slug: "developer",
     name: "Tech & software",
     description: "Developer resources, software and analytical tools for building things.",
@@ -67,15 +91,33 @@ export const categories: Category[] = [
     group: "Explore",
   },
   {
+    slug: "community",
+    name: "Community & social",
+    description: "Small forums, shared spaces and places where people trade ideas.",
+    group: "Explore",
+  },
+  {
     slug: "productivity",
     name: "Productivity",
     description: "Calculators, converters, typing tests and everyday utilities.",
     group: "Explore",
   },
   {
+    slug: "finance",
+    name: "Money & finance",
+    description: "Price checks, fee calculators and tools for planning your money.",
+    group: "Explore",
+  },
+  {
     slug: "wellbeing",
     name: "Health & reflection",
     description: "Health references, personality quizzes and reflective experiments.",
+    group: "Explore",
+  },
+  {
+    slug: "local",
+    name: "Local & services",
+    description: "City guides and finders for shops, courses and services near you.",
     group: "Explore",
   },
   {
@@ -111,23 +153,28 @@ export const categoryAssignments: Record<string, CategorySlug> = {
   "https://playatyours.com/play/the-switched-lunch/": "games",
   "https://puzzlify.app/en/puzzle-maker/": "games",
 
-  // Kids & family
-  "https://partypagekit.com/bingo-card-generator/": "kids",
-  "https://jigsaway.com/": "kids",
-  "https://onlinekidsgames.net": "kids",
-  "https://www.virtualbouquetmaker.com/": "kids",
-  "https://allpartygames.com/": "kids",
-  "https://www.squishyguide.com/en/templates/": "kids",
-  "https://www.paperdollprintables.com/maker/": "kids",
+  // Quizzes & tests
+  "https://toporbottomtest.com/": "quizzes",
+  "https://mbti.rikiplay.kr/": "quizzes",
+  "https://echo.melsori.com/": "quizzes",
+  "https://tranquillab.app/": "quizzes",
+  "https://reaction-time-test.org/": "quizzes",
+  "https://reactiontimetest.si/": "quizzes",
+  "https://cpstest.si/": "quizzes",
 
   // Music & media
   "https://lokisvideo.com/": "media",
   "https://randomsonggenerator.app/": "media",
   "https://www.muscans.org/": "media",
-  "https://pdrive.fun/": "media",
   "https://shortdramafix.com/": "media",
   "https://gesturesynthlab.com/": "media",
   "https://trendingtiktoksongs.com/": "media",
+
+  // Kids & family
+  "https://jigsaway.com/": "kids",
+  "https://onlinekidsgames.net": "kids",
+  "https://www.virtualbouquetmaker.com/": "kids",
+  "https://allpartygames.com/": "kids",
 
   // AI tools
   "https://crazyfrogai.art/": "ai-tools",
@@ -145,22 +192,27 @@ export const categoryAssignments: Record<string, CategorySlug> = {
   "https://tools.hellokeyboard.com/color-shades-generator/": "design",
   "https://prismtect.com/?r=base31": "design",
   "https://www.sozaibiyori.com/": "design",
-  "https://jaellefrancoeur.com/": "design",
   "https://synfield.space/explore/": "design",
   "https://www.irorecipe.com/": "design",
-  "https://wehomzfurn.com/pages/paper-furniture-kit": "design",
   "https://appscreen.pro": "design",
-  "https://quxnet.net/about": "design",
   "https://drawingideas.net/random-drawing-generator/": "design",
   "https://sulayman-bowles.dev/": "design",
-  "https://deslove.com/": "design",
-  "https://www.kurashiprint.com/": "design",
+  "https://www.kurashiprint.com/": "printables",
+
+  // Photo & video
+  "https://geardex.app/?utm_source=base31&utm_medium=directory&utm_campaign=launch-directories":
+    "photography",
+  "https://jaellefrancoeur.com/": "photography",
+  "https://photocraftdownload.com/": "photography",
+
+  // Printables & paper craft
+  "https://partypagekit.com/bingo-card-generator/": "printables",
+  "https://www.squishyguide.com/en/templates/": "printables",
+  "https://www.paperdollprintables.com/maker/": "printables",
+  "https://wehomzfurn.com/pages/paper-furniture-kit": "printables",
 
   // Tech & software
-  "https://www.agprolabs.com/": "developer",
   "https://followertracker.io/": "developer",
-  "https://geardex.app/?utm_source=base31&utm_medium=directory&utm_campaign=launch-directories":
-    "developer",
   "https://codemodshub.com/": "developer",
   "https://softwareinspect.com/": "developer",
   "https://dagmor.app/": "developer",
@@ -173,31 +225,33 @@ export const categoryAssignments: Record<string, CategorySlug> = {
   "https://solanabulls.com/": "directories",
   "https://brainrotgaming.com/": "directories",
   "https://geometrydash.si/": "directories",
-  "https://smallenginelookup.com/": "directories",
+  "https://smallenginelookup.com/": "local",
   "https://browsergame.online": "directories",
   "https://browsergames.top": "directories",
-  "https://ceramiccoatingshopsnearme.com/": "directories",
-  "https://minigolfspots.com/": "directories",
+  "https://ceramiccoatingshopsnearme.com/": "local",
+  "https://minigolfspots.com/": "local",
   "https://realrank.lol": "directories",
+
+  // Community & social
+  "https://quxnet.net/about": "community",
+  "https://deslove.com/": "community",
+  "https://igyeon.com/": "community",
+  "https://pdrive.fun/": "community",
 
   // Productivity
   "https://multiconverter.online/uniruler/": "productivity",
-  "https://reaction-time-test.org/": "productivity",
-  "https://reactiontimetest.si/": "productivity",
   "https://typingtest.si/": "productivity",
-  "https://meuquintodia.com/": "productivity",
-  "https://cpstest.si/": "productivity",
   "https://www.taishokutodoke.com/": "productivity",
-  "https://shopchinaguide.com/guides/price-check/": "productivity",
-  "https://steamvaults.org/tools/steam-market-fee-calculator": "productivity",
+
+  // Money & finance
+  "https://www.agprolabs.com/": "finance",
+  "https://meuquintodia.com/": "finance",
+  "https://shopchinaguide.com/guides/price-check/": "finance",
+  "https://steamvaults.org/tools/steam-market-fee-calculator": "finance",
 
   // Health & reflection
   "https://www.aligurtuna.com/": "wellbeing",
-  "https://toporbottomtest.com/": "wellbeing",
   "https://apennyforthoughts.com/": "wellbeing",
-  "https://mbti.rikiplay.kr/": "wellbeing",
-  "https://echo.melsori.com/": "wellbeing",
-  "https://tranquillab.app/": "wellbeing",
   "https://dream.melsori.com/": "wellbeing",
 
   // Reference & learning
@@ -205,14 +259,12 @@ export const categoryAssignments: Record<string, CategorySlug> = {
   "https://azerothsurvivors.app/": "reference",
   "https://gamecreatorradar.com/": "reference",
   "https://footballlegends.si/": "reference",
-  "https://photocraftdownload.com/": "reference",
   "https://defendersrpggames.net/": "reference",
   "https://easymorsecode.com/": "reference",
   "https://all22pokemon.online/": "reference",
   "https://acehangar.com/": "reference",
   "https://aion2classfinder.com/": "reference",
   "https://www.whocriedagi.com/": "reference",
-  "https://igyeon.com/": "reference",
 };
 
 export function getCategory(slug: string) {

@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { useMemo } from "react";
 import { categoryVisuals } from "@/components/category-visuals";
+import { PageBreadcrumbs } from "@/components/page-breadcrumbs";
 import { categories, categoryGroups, getCategoryForSite } from "@/data/categories";
 import { useAllSites } from "@/lib/directory-store";
 import { cn } from "@/lib/utils";
@@ -20,17 +21,7 @@ export function CategoriesContent({ showBackLink = false }: { showBackLink?: boo
   return (
     <main className="mx-auto max-w-6xl px-6 pb-20 pt-24 sm:px-10 sm:pt-28">
       {showBackLink ? (
-        <Link
-          to="/"
-          className="group inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ArrowLeft
-            className="size-4 transition-transform group-hover:-translate-x-0.5"
-            strokeWidth={1.75}
-            aria-hidden="true"
-          />
-          Back to Discover
-        </Link>
+        <PageBreadcrumbs items={[{ label: "Home", to: "/" }, { label: "Categories" }]} />
       ) : null}
 
       <header

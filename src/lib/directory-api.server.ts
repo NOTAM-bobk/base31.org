@@ -1,5 +1,6 @@
 import { sites } from "@/data/sites";
 import { canonicalUrlKey } from "@/lib/site-url";
+import { voteGateMessage } from "@/lib/submission-fields";
 import type { DirectoryData } from "@/lib/directory-types";
 import {
   cleanSubmissions,
@@ -241,11 +242,20 @@ export async function handleDirectoryRequest(request: Request): Promise<Response
 
   if (action === "submit") {
     const categoryValue = body["category"];
+    const rawTags = body["tags"];
     const validation = validateSubmissionInput({
       name: typeof body["name"] === "string" ? body["name"] : "",
       url: typeof body["url"] === "string" ? body["url"] : "",
       description: typeof body["description"] === "string" ? body["description"] : "",
       category: isCategorySlug(categoryValue) ? categoryValue : "",
+      maker: typeof body["maker"] === "string" ? body["maker"] : "",
+      email: typeof body["email"] === "string" ? body["email"] : "",
+      pricing: typeof body["pricing"] === "string" ? body["pricing"] : "",
+      tags: Array.isArray(rawTags)
+        ? rawTags.filter((tag): tag is string => typeof tag === "string")
+        : typeof rawTags === "string"
+          ? rawTags
+          : [],
     });
     if (!validation.ok) return jsonResponse({ error: validation.error }, 400, setCookie);
 
@@ -275,11 +285,18 @@ export async function handleDirectoryRequest(request: Request): Promise<Response
         } else if (code === "submit_limit") {
           message = "You have reached the submission limit for this browser.";
           status = 429;
+        } else if (code === "vote_required") {
+          message = voteGateMessage();
+          status = 403;
         } else if (
           code === "invalid_url" ||
           code === "invalid_name" ||
           code === "invalid_description" ||
-          code === "invalid_category"
+          code === "invalid_category" ||
+          code === "invalid_maker" ||
+          code === "invalid_email" ||
+          code === "invalid_pricing" ||
+          code === "invalid_tags"
         ) {
           message = "Check your site details and try again.";
           status = 400;

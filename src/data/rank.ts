@@ -1,5 +1,6 @@
 import type { CategorySlug } from "@/data/categories";
 import { sites, type Site } from "@/data/sites";
+import type { SitePricing } from "@/lib/submission-fields";
 
 /** A built-in site, or a site someone added from the submit flow. */
 export type DirectorySite = Site & {
@@ -10,6 +11,10 @@ export type DirectorySite = Site & {
   submissionId?: string;
   /** True when this browser's visitor added the site. */
   isMine?: boolean;
+  /** Public maker or team name for submitted sites. */
+  maker?: string;
+  pricing?: SitePricing;
+  tags?: string[];
 };
 
 export type VoteMap = Record<string, number>;
