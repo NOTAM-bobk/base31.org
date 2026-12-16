@@ -43,7 +43,7 @@ function FeaturedPost({ post }: { post: BlogPost }) {
     <Link
       to="/blog/$slug"
       params={{ slug: post.slug }}
-      className="group grid overflow-hidden rounded-[28px] border border-border bg-card shadow-[0_1px_0_0_rgba(255,255,255,0.8)_inset,0_24px_60px_-46px_rgba(21,19,30,0.55)] transition-[transform,border-color,box-shadow] duration-300 hover:border-brand-border/70 hover:shadow-[0_1px_0_0_rgba(255,255,255,0.8)_inset,0_30px_70px_-40px_rgba(91,46,255,0.4)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:hover:-translate-y-1 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]"
+      className="group grid overflow-hidden rounded-[28px] border border-border bg-card shadow-[0_1px_0_0_rgba(255,255,255,0.8)_inset,0_24px_60px_-46px_rgba(21,19,30,0.55)] transition-[transform,border-color,box-shadow] duration-300 hover:border-brand-border/70 hover:shadow-[0_1px_0_0_rgba(255,255,255,0.8)_inset,0_30px_70px_-40px_rgba(220,38,38,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:hover:-translate-y-1 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]"
     >
       <div
         aria-hidden="true"
@@ -100,7 +100,7 @@ function PostCard({ post }: { post: BlogPost }) {
     <Link
       to="/blog/$slug"
       params={{ slug: post.slug }}
-      className="group flex h-full flex-col rounded-[24px] border border-border bg-card p-6 transition-[transform,border-color,box-shadow] duration-300 hover:border-brand-border/70 hover:shadow-[0_22px_50px_-34px_rgba(91,46,255,0.4)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:hover:-translate-y-1"
+      className="group flex h-full flex-col rounded-[24px] border border-border bg-card p-6 transition-[transform,border-color,box-shadow] duration-300 hover:border-brand-border/70 hover:shadow-[0_22px_50px_-34px_rgba(220,38,38,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:hover:-translate-y-1"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span

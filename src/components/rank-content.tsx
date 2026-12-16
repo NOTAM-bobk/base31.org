@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { categoryVisuals } from "@/components/category-visuals";
 import { SiteFavicon } from "@/components/site-favicon";
 import { VoteButton, type VoteChange } from "@/components/vote-button";
-import { getCategoryForSite } from "@/data/categories";
+import { getCategoriesForSite } from "@/data/categories";
 import { rankSites, type RankedSite } from "@/data/rank";
 import {
   getDirectoryState,
@@ -59,7 +59,8 @@ function RankRow({
   onVoteChange: (entry: RankedSite, change: VoteChange) => void;
 }) {
   const { site, rank, voted, movement } = entry;
-  const category = getCategoryForSite(site);
+  const siteCategories = getCategoriesForSite(site);
+  const category = siteCategories[0];
   const visual = category ? categoryVisuals[category.slug] : undefined;
   const isPodium = rank <= 3;
   const host = siteHost(site.url);
@@ -71,7 +72,7 @@ function RankRow({
       className={cn(
         "group relative flex items-center gap-3 rounded-2xl border bg-card p-3 transition-[border-color,box-shadow] duration-200 sm:gap-4 sm:p-4",
         isPodium
-          ? "border-brand-border/70 shadow-[0_1px_0_0_rgba(255,255,255,0.8)_inset,0_18px_40px_-30px_rgba(91,46,255,0.45)]"
+          ? "border-brand-border/70 shadow-[0_1px_0_0_rgba(255,255,255,0.8)_inset,0_18px_40px_-30px_rgba(220,38,38,0.3)]"
           : "border-border/80 hover:border-foreground/15",
       )}
     >
@@ -126,6 +127,7 @@ function RankRow({
                 /
               </span>
               {category.name}
+              {siteCategories.length > 1 ? ` +${siteCategories.length - 1}` : ""}
             </>
           ) : null}
         </p>

@@ -36,6 +36,8 @@ const TAGS_MIN = 2;
 const TAGS_MAX = 5;
 const TAG_MIN = 2;
 const TAG_MAX = 20;
+const CATEGORIES_MIN = 1;
+const CATEGORIES_MAX = 3;
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -94,6 +96,35 @@ function readVoterId(value) {
   return typeof value === "string" && VOTER_PATTERN.test(value) ? value : null;
 }
 
+function parseCategories(body) {
+  let raw;
+  if (Array.isArray(body.categories)) raw = body.categories;
+  else if (typeof body.categories === "string") raw = body.categories.split(",");
+  else if (typeof body.category === "string") raw = [body.category];
+  else raw = [];
+
+  const list = [];
+  for (const item of raw) {
+    const slug = typeof item === "string" ? item.trim() : "";
+    if (!CATEGORY_SLUGS.has(slug)) return null;
+    if (!list.includes(slug)) list.push(slug);
+  }
+  if (list.length < CATEGORIES_MIN || list.length > CATEGORIES_MAX) return null;
+  return list;
+}
+
+function normalizeStoredCategories(category, categories) {
+  const source = Array.isArray(categories) && categories.length > 0 ? categories : category ? [category] : [];
+  const list = [];
+  for (const slug of source) {
+    if (typeof slug === "string" && CATEGORY_SLUGS.has(slug) && !list.includes(slug)) {
+      list.push(slug);
+      if (list.length >= CATEGORIES_MAX) break;
+    }
+  }
+  return list;
+}
+
 function parseTags(raw) {
   const parts = [];
   if (typeof raw === "string") parts.push(...raw.split(/[,\n]/));
@@ -145,17 +176,22 @@ export class DirectoryStore {
     const submissions = [...this.state.submissions]
       .sort((a, b) => b.createdAt - a.createdAt)
       .slice(0, MAX_SUBMISSIONS)
-      .map(({ id, name, url, description, category, maker, pricing, tags, createdAt }) => ({
-        id,
-        name,
-        url,
-        description,
-        category,
-        ...(maker ? { maker } : {}),
-        ...(pricing ? { pricing } : {}),
-        ...(Array.isArray(tags) && tags.length > 0 ? { tags } : {}),
-        createdAt,
-      }));
+      .map(({ id, name, url, description, category, categories, maker, pricing, tags, createdAt }) => {
+        const list = normalizeStoredCategories(category, categories);
+        const primary = list[0] || category;
+        return {
+          id,
+          name,
+          url,
+          description,
+          category: primary,
+          ...(list.length > 0 ? { categories: list } : {}),
+          ...(maker ? { maker } : {}),
+          ...(pricing ? { pricing } : {}),
+          ...(Array.isArray(tags) && tags.length > 0 ? { tags } : {}),
+          createdAt,
+        };
+      });
     const votedUrls = Object.keys(this.state.votes).filter(
       (siteUrl) => this.state.votes[siteUrl][voterId],
     );
@@ -203,10 +239,11 @@ export class DirectoryStore {
       return errorResponse("invalid_description", 400);
     }
 
-    const category = typeof body.category === "string" ? body.category : "";
-    if (!CATEGORY_SLUGS.has(category)) {
+    const categories = parseCategories(body);
+    if (!categories) {
       return errorResponse("invalid_category", 400);
     }
+    const category = categories[0];
 
     const maker = typeof body.maker === "string" ? body.maker.trim() : "";
     if (maker.length < MAKER_MIN || maker.length > MAKER_MAX) {
@@ -264,6 +301,7 @@ export class DirectoryStore {
       url,
       description,
       category,
+      categories,
       maker,
       email,
       pricing,
@@ -283,6 +321,7 @@ export class DirectoryStore {
           url: submission.url,
           description: submission.description,
           category: submission.category,
+          categories: submission.categories,
           maker: submission.maker,
           pricing: submission.pricing,
           tags: submission.tags,

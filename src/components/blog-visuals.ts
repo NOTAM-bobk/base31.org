@@ -12,12 +12,12 @@ export type BlogAccent = {
 };
 
 export const blogAccents: Record<BlogPost["accent"], BlogAccent> = {
-  violet: {
+  red: {
     coverClass:
-      "from-violet-500 via-indigo-400 to-sky-300 dark:from-violet-900 dark:via-indigo-900 dark:to-sky-900",
-    chipClass: "bg-violet-500/10 text-violet-700 dark:text-violet-300",
-    dotClass: "bg-violet-500",
-    textClass: "text-violet-700 dark:text-violet-300",
+      "from-red-600 via-red-500 to-orange-300 dark:from-red-900 dark:via-red-800 dark:to-orange-950",
+    chipClass: "bg-red-500/10 text-red-700 dark:text-red-300",
+    dotClass: "bg-red-600",
+    textClass: "text-red-700 dark:text-red-300",
   },
   emerald: {
     coverClass:

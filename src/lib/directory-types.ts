@@ -6,7 +6,10 @@ export type UserSubmission = {
   name: string;
   url: string;
   description: string;
+  /** Primary category (first item of `categories`). Kept for older clients. */
   category: CategorySlug;
+  /** Every category the listing belongs to, primary first. */
+  categories: CategorySlug[];
   createdAt: number;
   /** Public display name of the maker or team that submitted the site. */
   maker?: string;
@@ -18,7 +21,8 @@ export type NewSubmissionInput = {
   name: string;
   url: string;
   description: string;
-  category: CategorySlug;
+  category?: CategorySlug | undefined;
+  categories?: CategorySlug[] | undefined;
   maker: string;
   /** Kept private. Used only to reach the submitter about the listing. */
   email: string;

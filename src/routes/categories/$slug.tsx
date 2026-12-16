@@ -4,9 +4,12 @@ import { useMemo } from "react";
 import { categoryVisuals } from "@/components/category-visuals";
 import { PageBreadcrumbs } from "@/components/page-breadcrumbs";
 import { SiteCard } from "@/components/site-card";
-import { categories, getCategory, getCategoryForSite } from "@/data/categories";
+import {
+  categories,
+  getCategory,
+  getSitesForCategoryFrom,
+} from "@/data/categories";
 import { useAllSites } from "@/lib/directory-store";
-import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/categories/$slug")({
   loader: ({ params }) => {
@@ -37,14 +40,14 @@ function CategoryPage() {
   const { category } = Route.useLoaderData();
   const allSites = useAllSites();
   const categorySites = useMemo(
-    () => allSites.filter((site) => getCategoryForSite(site)?.slug === category.slug),
+    () => getSitesForCategoryFrom(allSites, category.slug),
     [allSites, category.slug],
   );
   const visual = categoryVisuals[category.slug];
   const Icon = visual.icon;
 
   return (
-    <main className="mx-auto max-w-6xl px-6 pb-20 pt-24 sm:px-10 sm:pt-28">
+    <main className="mx-auto max-w-6xl px-5 pb-20 pt-24 sm:px-10 sm:pt-28">
       <PageBreadcrumbs
         items={[
           { label: "Home", to: "/" },
@@ -54,18 +57,11 @@ function CategoryPage() {
       />
 
       <header className="rise-in mt-6 border-b border-border pb-8 sm:mt-8">
-        <div className="flex flex-wrap items-center gap-3">
-          <span
-            className={cn(
-              "flex size-11 items-center justify-center rounded-xl border",
-              visual.tileClass,
-            )}
-          >
-            <Icon className={cn("size-5", visual.iconClass)} strokeWidth={1.7} aria-hidden="true" />
+        <div className="flex items-center gap-3">
+          <span className="flex size-10 items-center justify-center rounded-lg border border-border bg-muted/50">
+            <Icon className="size-5 text-foreground/70" strokeWidth={1.7} aria-hidden="true" />
           </span>
-          <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
-            {category.group}
-          </span>
+          <span className="text-sm font-medium text-muted-foreground">{category.group}</span>
         </div>
         <h1 className="mt-4 font-display text-5xl font-semibold leading-[0.95] tracking-[-0.05em] text-foreground sm:text-6xl">
           {category.name}
@@ -80,7 +76,7 @@ function CategoryPage() {
       </header>
 
       {categorySites.length ? (
-        <div className="rise-in mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="rise-in mt-8 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
           {categorySites.map((site) => (
             <SiteCard key={site.url} site={site} />
           ))}
@@ -92,32 +88,25 @@ function CategoryPage() {
       )}
 
       <nav aria-label="Other categories" className="rise-in mt-14 border-t border-border pt-8">
-        <h2 className="text-sm font-semibold tracking-[-0.01em] text-muted-foreground">
+        <h2 className="text-sm font-semibold tracking-[-0.01em] text-foreground">
           Keep exploring
         </h2>
-        <ul className="mt-4 flex flex-wrap gap-2">
-          {getOtherCategories(category.slug).map((other) => {
-            const otherVisual = categoryVisuals[other.slug];
-            return (
-              <li key={other.slug}>
-                <Link
-                  to="/categories/$slug"
-                  params={{ slug: other.slug }}
-                  className="group inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground/80 transition-[color,border-color,transform,translate] duration-200 hover:border-brand-border/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand motion-safe:hover:-translate-y-0.5"
-                >
-                  <span
-                    className={cn("size-1.5 rounded-full", otherVisual.dotClass)}
-                    aria-hidden="true"
-                  />
-                  {other.name}
-                  <ChevronRight
-                    className="size-3 text-muted-foreground transition-transform motion-safe:group-hover:translate-x-0.5"
-                    aria-hidden="true"
-                  />
-                </Link>
-              </li>
-            );
-          })}
+        <ul className="mt-3 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
+          {getOtherCategories(category.slug).map((other) => (
+            <li key={other.slug} className="border-b border-border/70">
+              <Link
+                to="/categories/$slug"
+                params={{ slug: other.slug }}
+                className="group flex items-center justify-between gap-3 rounded-sm py-2.5 text-sm text-foreground/85 transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              >
+                <span className="truncate font-medium">{other.name}</span>
+                <ChevronRight
+                  className="size-3.5 shrink-0 text-muted-foreground/40 transition-transform group-hover:translate-x-0.5 group-hover:text-brand"
+                  aria-hidden="true"
+                />
+              </Link>
+            </li>
+          ))}
         </ul>
       </nav>
     </main>

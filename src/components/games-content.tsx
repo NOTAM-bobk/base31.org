@@ -32,7 +32,7 @@ const games: Game[] = [
     title: "Website personality quiz",
     description: "A few quick questions to reveal which kind of web browsing soul you are.",
     icon: Brain,
-    accent: "from-violet-500/15 to-violet-500/0 text-violet-500",
+    accent: "from-red-500/15 to-red-500/0 text-red-600 dark:text-red-400",
   },
 ];
 

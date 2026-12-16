@@ -5,7 +5,6 @@ import type { DirectoryData } from "@/lib/directory-types";
 import {
   cleanSubmissions,
   findBuiltInSite,
-  isCategorySlug,
   MAX_VOTES_PER_VOTER,
   parseUserSubmission,
   validateSubmissionInput,
@@ -242,12 +241,19 @@ export async function handleDirectoryRequest(request: Request): Promise<Response
 
   if (action === "submit") {
     const categoryValue = body["category"];
+    const categoriesValue = body["categories"];
+    const rawCategories = Array.isArray(categoriesValue)
+      ? categoriesValue
+      : typeof categoriesValue === "string"
+        ? categoriesValue
+        : undefined;
     const rawTags = body["tags"];
     const validation = validateSubmissionInput({
       name: typeof body["name"] === "string" ? body["name"] : "",
       url: typeof body["url"] === "string" ? body["url"] : "",
       description: typeof body["description"] === "string" ? body["description"] : "",
-      category: isCategorySlug(categoryValue) ? categoryValue : "",
+      category: typeof categoryValue === "string" ? categoryValue : "",
+      ...(rawCategories !== undefined ? { categories: rawCategories } : {}),
       maker: typeof body["maker"] === "string" ? body["maker"] : "",
       email: typeof body["email"] === "string" ? body["email"] : "",
       pricing: typeof body["pricing"] === "string" ? body["pricing"] : "",
@@ -293,6 +299,7 @@ export async function handleDirectoryRequest(request: Request): Promise<Response
           code === "invalid_name" ||
           code === "invalid_description" ||
           code === "invalid_category" ||
+          code === "invalid_categories" ||
           code === "invalid_maker" ||
           code === "invalid_email" ||
           code === "invalid_pricing" ||

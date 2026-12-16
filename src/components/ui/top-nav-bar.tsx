@@ -12,7 +12,7 @@ const navItems = [
   { label: "Profile", icon: User },
 ];
 
-const LABEL_WIDTH = 72;
+const LABEL_WIDTH = 68;
 
 export function TopNavBar({
   className,
@@ -36,7 +36,7 @@ export function TopNavBar({
       transition={{ type: "spring", stiffness: 300, damping: 26 }}
       aria-label="Top Navigation"
       className={cn(
-        "fixed inset-x-0 top-4 z-20 mx-auto flex h-[52px] w-fit min-w-[320px] max-w-[95vw] items-center space-x-1 rounded-full border border-border bg-card p-2 shadow-xl",
+        "fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-30 mx-auto flex h-14 w-fit max-w-[calc(100vw-1.5rem)] items-center space-x-0.5 rounded-full border border-border bg-card p-1.5 shadow-lg sm:top-4 sm:h-[52px] sm:space-x-1 sm:p-2",
         className,
       )}
     >
@@ -56,7 +56,7 @@ export function TopNavBar({
               onSelect?.(idx);
             }}
             className={cn(
-              "relative flex h-10 min-w-[44px] items-center gap-0 rounded-full px-3 py-2 transition-[color,background-color,transform,scale] duration-200 motion-safe:active:scale-95 [&_svg]:size-[22px]",
+              "relative flex h-11 min-w-[44px] items-center justify-center gap-0 rounded-full px-2.5 py-2 transition-[color,background-color,transform,scale] duration-200 motion-safe:active:scale-95 sm:h-10 sm:px-3 [&_svg]:size-[21px] sm:[&_svg]:size-[22px]",
               isActive ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted",
             )}
           >
@@ -84,7 +84,7 @@ export function TopNavBar({
                       opacity: { duration: 0.19 },
                     }
               }
-              className="flex max-w-[72px] items-center overflow-hidden"
+              className="hidden max-w-[68px] items-center overflow-hidden sm:flex"
             >
               <span
                 className="select-none overflow-hidden text-ellipsis whitespace-nowrap text-xs font-medium"

@@ -41,6 +41,7 @@ function submitBody(overrides: Record<string, unknown> = {}) {
     url: SITE_URL,
     description: DESCRIPTION,
     category: "design",
+    categories: ["design"],
     ...SUBMIT_FIELDS,
     ...overrides,
   };
@@ -243,6 +244,7 @@ describe("directory API route", () => {
       url: SITE_URL,
       description: DESCRIPTION,
       category: "design",
+      categories: ["design"],
       maker: "Maya Chen",
       pricing: "free",
       tags: ["design", "community"],
@@ -281,6 +283,7 @@ describe("directory API route", () => {
       url: SITE_URL,
       description: DESCRIPTION,
       category: "design",
+      categories: ["design"],
       maker: "Maya Chen",
       email: "maya@example.com",
       pricing: "free",

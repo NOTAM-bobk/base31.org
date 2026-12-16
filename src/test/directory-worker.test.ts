@@ -275,6 +275,48 @@ describe("DirectoryStore worker", () => {
     await expect(shortDescription.json()).resolves.toEqual({ error: "invalid_description" });
   });
 
+  it("stores multiple categories for a submission and returns them in shared state", async () => {
+    const { store, ready } = createStore();
+    await ready();
+    await castVotes(store, VOTER_A, SUPPORT_URLS);
+
+    const created = await postJson(store, "/submit", {
+      voterId: VOTER_A,
+      name: "Multi Corner",
+      url: "https://multi-corner.example",
+      description: DESCRIPTION,
+      category: "design",
+      categories: ["design", "community", "productivity"],
+      ...SUBMIT_FIELDS,
+    });
+    expect(created.status).toBe(201);
+    const createdBody = (await created.json()) as {
+      ok: boolean;
+      submission: { category: string; categories: string[] };
+    };
+    expect(createdBody.submission).toMatchObject({
+      category: "design",
+      categories: ["design", "community", "productivity"],
+    });
+
+    const state = await (await getState(store, VOTER_A)).json();
+    expect(state.submissions[0]).toMatchObject({
+      category: "design",
+      categories: ["design", "community", "productivity"],
+    });
+
+    const tooMany = await postJson(store, "/submit", {
+      voterId: VOTER_A,
+      name: "Too Many Corners",
+      url: "https://too-many.example",
+      description: DESCRIPTION,
+      categories: ["design", "community", "productivity", "games"],
+      ...SUBMIT_FIELDS,
+    });
+    expect(tooMany.status).toBe(400);
+    await expect(tooMany.json()).resolves.toEqual({ error: "invalid_category" });
+  });
+
   it("validates the extra fields: maker, email, pricing and tags", async () => {
     const { store, ready } = createStore();
     await ready();

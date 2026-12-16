@@ -17,7 +17,7 @@ export type BlogPost = {
   author: string;
   authorRole: string;
   topic: string;
-  accent: "violet" | "emerald" | "amber" | "sky" | "rose";
+  accent: "red" | "emerald" | "amber" | "sky" | "rose";
   blocks: BlogBlock[];
 };
 
@@ -32,7 +32,7 @@ export const blogPosts: BlogPost[] = [
     author: "Newbase editors",
     authorRole: "Curation desk",
     topic: "Community",
-    accent: "violet",
+    accent: "red",
     blocks: [
       {
         type: "paragraph",

@@ -186,6 +186,7 @@ export function useAllSites(): DirectorySite[] {
         url: submission.url,
         description: submission.description,
         category: submission.category,
+        categories: submission.categories,
         submittedAt: submission.createdAt,
         isUserSubmitted: true,
         submissionId: submission.id,

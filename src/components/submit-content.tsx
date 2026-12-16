@@ -8,7 +8,6 @@ import {
   Check,
   Info,
   Link2,
-  Sparkles,
   Vote,
 } from "lucide-react";
 import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
@@ -38,6 +37,7 @@ import {
   validateSiteName,
 } from "@/lib/site-url";
 import {
+  CATEGORIES_MAX,
   CONTACT_EMAIL_MAX,
   countSupportVotes,
   isSitePricing,
@@ -70,7 +70,7 @@ type FieldErrors = {
   url?: string;
   name?: string;
   description?: string;
-  category?: string;
+  categories?: string;
   maker?: string;
   email?: string;
   pricing?: string;
@@ -81,7 +81,7 @@ const SPARKS = [
   { x: -58, y: -42, color: "bg-amber-400" },
   { x: 54, y: -50, color: "bg-sky-400" },
   { x: 72, y: 8, color: "bg-emerald-400" },
-  { x: -72, y: 12, color: "bg-fuchsia-400" },
+  { x: -72, y: 12, color: "bg-orange-400" },
   { x: 34, y: 54, color: "bg-brand" },
   { x: -40, y: 50, color: "bg-rose-400" },
 ] as const;
@@ -93,7 +93,7 @@ function scrollToTop(reduced: boolean | null) {
 
 function fieldClass(hasError: boolean, extra?: string) {
   return cn(
-    "mt-2 h-12 w-full rounded-2xl border bg-background px-4 text-[15px] font-medium text-foreground placeholder:font-normal placeholder:text-muted-foreground/70 transition-[border-color,box-shadow] duration-200 focus:outline-none",
+    "mt-2 h-12 w-full rounded-2xl border bg-background px-4 text-base font-medium text-foreground placeholder:font-normal placeholder:text-muted-foreground/70 transition-[border-color,box-shadow] duration-200 focus:outline-none sm:text-[15px]",
     hasError
       ? "border-rose-400 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10"
       : "border-input focus:border-brand focus:ring-4 focus:ring-brand/10",
@@ -272,12 +272,16 @@ function SuccessView({
   onReset: () => void;
   reducedMotion: boolean | null;
 }) {
-  const category = getCategory(submission.category);
+  const submissionCategories = submission.categories
+    .map((slug) => getCategory(slug))
+    .filter((item): item is NonNullable<typeof item> => Boolean(item));
+  const categoryNames = submissionCategories.map((item) => item.name);
   const site: DirectorySite = {
     name: submission.name,
     url: submission.url,
     description: submission.description,
     category: submission.category,
+    categories: submission.categories,
     submittedAt: submission.createdAt,
     isUserSubmitted: true,
     ...(submission.maker ? { maker: submission.maker } : {}),
@@ -286,7 +290,7 @@ function SuccessView({
   };
 
   return (
-    <main className="mx-auto max-w-6xl px-6 pb-20 pt-8 sm:px-10 sm:pt-10">
+    <main className="mx-auto max-w-6xl px-5 pb-20 pt-8 sm:px-10 sm:pt-10">
       <SubmitHeader />
       <PageBreadcrumbs
         className="mt-8"
@@ -340,8 +344,9 @@ function SuccessView({
           Your site is in the directory.
         </h1>
         <p className="mx-auto mt-4 max-w-lg text-[15px] leading-relaxed text-muted-foreground">
-          {submission.name} now sits at the top of Discover, in {category?.name ?? "its collection"}
-          , and on Rank. It is live for every visitor.
+          {submission.name} now sits at the top of Discover, in{" "}
+          {categoryNames.length > 0 ? categoryNames.join(", ") : "its collection"}, and on Rank.
+          It is live for every visitor.
         </p>
 
         <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -383,7 +388,7 @@ export function SubmitContent() {
   const [urlInput, setUrlInput] = useState("");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [category, setCategory] = useState<CategorySlug | "">("");
+  const [selectedCategories, setSelectedCategories] = useState<CategorySlug[]>([]);
   const [maker, setMaker] = useState("");
   const [email, setEmail] = useState("");
   const [pricing, setPricing] = useState<SitePricing | "">("");
@@ -419,15 +424,29 @@ export function SubmitContent() {
       description:
         description.trim() ||
         "Your site's story will appear here. Tell people what makes it worth a click.",
-      ...(category ? { category } : {}),
+      ...(selectedCategories.length > 0
+        ? { category: selectedCategories[0]!, categories: selectedCategories }
+        : {}),
       ...(maker.trim() ? { maker: maker.trim() } : {}),
       ...(pricing ? { pricing } : {}),
       ...(parsedTags.length > 0 ? { tags: parsedTags.slice(0, TAGS_MAX) } : {}),
       isUserSubmitted: true,
     };
-  }, [category, description, duplicate, host, maker, name, normalizedUrl, parsedTags, pricing]);
+  }, [
+    description,
+    duplicate,
+    host,
+    maker,
+    name,
+    normalizedUrl,
+    parsedTags,
+    pricing,
+    selectedCategories,
+  ]);
 
-  const selectedCategory = category ? getCategory(category) : undefined;
+  const selectedCategoryOptions = selectedCategories
+    .map((slug) => getCategory(slug))
+    .filter((item): item is NonNullable<typeof item> => Boolean(item));
   const previewKey = normalizedUrl && !duplicate ? normalizedUrl : "preview-placeholder";
 
   const clearError = (field: keyof FieldErrors) => {
@@ -437,6 +456,23 @@ export function SubmitContent() {
       delete next[field];
       return next;
     });
+  };
+
+  const toggleCategory = (slug: CategorySlug) => {
+    if (selectedCategories.includes(slug)) {
+      setSelectedCategories(selectedCategories.filter((item) => item !== slug));
+      clearError("categories");
+      return;
+    }
+    if (selectedCategories.length >= CATEGORIES_MAX) {
+      setErrors((current) => ({
+        ...current,
+        categories: `Pick up to ${CATEGORIES_MAX} collections. Remove one to add another.`,
+      }));
+      return;
+    }
+    setSelectedCategories([...selectedCategories, slug]);
+    clearError("categories");
   };
 
   const goToStep = (next: number) => {
@@ -477,7 +513,11 @@ export function SubmitContent() {
     const nextErrors: FieldErrors = {};
     if (nameError) nextErrors.name = nameError;
     if (descriptionError) nextErrors.description = descriptionError;
-    if (!category) nextErrors.category = "Pick the collection that fits best.";
+    if (selectedCategories.length === 0) {
+      nextErrors.categories = "Pick at least one collection.";
+    } else if (selectedCategories.length > CATEGORIES_MAX) {
+      nextErrors.categories = `Pick up to ${CATEGORIES_MAX} collections.`;
+    }
 
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
@@ -515,8 +555,8 @@ export function SubmitContent() {
 
   const handlePublish = async () => {
     if (publishing) return;
-    if (!category) {
-      setErrors({ category: "Pick the collection that fits best." });
+    if (selectedCategories.length === 0) {
+      setErrors({ categories: "Pick at least one collection." });
       setStep(1);
       return;
     }
@@ -535,7 +575,8 @@ export function SubmitContent() {
       name,
       url: urlInput,
       description,
-      category,
+      category: selectedCategories[0]!,
+      categories: selectedCategories,
       maker,
       email,
       pricing,
@@ -557,7 +598,7 @@ export function SubmitContent() {
     setUrlInput("");
     setName("");
     setDescription("");
-    setCategory("");
+    setSelectedCategories([]);
     setMaker("");
     setEmail("");
     setPricing("");
@@ -582,7 +623,7 @@ export function SubmitContent() {
       };
 
   return (
-    <main className="mx-auto max-w-6xl px-6 pb-20 pt-8 sm:px-10 sm:pt-10">
+    <main className="mx-auto max-w-6xl px-5 pb-20 pt-8 sm:px-10 sm:pt-10">
       <SubmitHeader />
       <PageBreadcrumbs
         className="mt-8"
@@ -590,8 +631,7 @@ export function SubmitContent() {
       />
 
       <div className="mt-6 max-w-2xl sm:mt-8">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-border/70 bg-brand-soft px-3 py-1 text-xs font-semibold text-brand">
-          <Sparkles className="size-3.5" strokeWidth={2} aria-hidden="true" />
+        <span className="inline-flex items-center rounded-full border border-brand-border/70 bg-brand-soft px-3 py-1 text-xs font-semibold text-brand">
           Free to list
         </span>
         <h1 className="mt-4 text-balance font-display text-4xl font-semibold leading-[0.96] tracking-[-0.05em] text-foreground sm:text-6xl">
@@ -694,8 +734,8 @@ export function SubmitContent() {
                       Tell people what it is.
                     </h2>
                     <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">
-                      A clear name and a short description do most of the work. Pick the collection
-                      that fits best.
+                      A clear name and a short description do most of the work. Pick up to three
+                      collections that fit best.
                     </p>
 
                     <div className="mt-6 space-y-5">
@@ -767,7 +807,7 @@ export function SubmitContent() {
                             errors.description ? "site-description-error" : "site-description-help"
                           }
                           className={cn(
-                            "mt-2 min-h-[7.25rem] w-full resize-y rounded-2xl border bg-background px-4 py-3 text-[15px] leading-relaxed text-foreground placeholder:text-muted-foreground/70 transition-[border-color,box-shadow] duration-200 focus:outline-none",
+                            "mt-2 min-h-[7.25rem] w-full resize-y rounded-2xl border bg-background px-4 py-3 text-base leading-relaxed text-foreground placeholder:text-muted-foreground/70 transition-[border-color,box-shadow] duration-200 focus:outline-none sm:text-[15px]",
                             errors.description
                               ? "border-rose-400 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10"
                               : "border-input focus:border-brand focus:ring-4 focus:ring-brand/10",
@@ -787,42 +827,50 @@ export function SubmitContent() {
                       </div>
 
                       <fieldset>
-                        <legend className="text-sm font-semibold text-foreground">
-                          Collection
-                        </legend>
+                        <legend className="sr-only">Collections</legend>
+                        <div className="flex items-center justify-between gap-3">
+                          <span
+                            className="text-sm font-semibold text-foreground"
+                            aria-hidden="true"
+                          >
+                            Collections
+                          </span>
+                          <span className="text-xs tabular-nums text-muted-foreground">
+                            {selectedCategories.length}/{CATEGORIES_MAX} selected
+                          </span>
+                        </div>
                         <p className="mt-1 text-xs text-muted-foreground">
-                          Choose the corner of Newbase where your site belongs.
+                          Pick up to {CATEGORIES_MAX}. The first one you choose is the main
+                          collection shown on your card.
                         </p>
                         <div className="mt-3 grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
                           {categories.map((item) => {
                             const visual = categoryVisuals[item.slug];
                             const Icon = visual.icon;
-                            const selected = category === item.slug;
+                            const selectedIndex = selectedCategories.indexOf(item.slug);
+                            const selected = selectedIndex >= 0;
                             return (
                               <button
                                 key={item.slug}
                                 type="button"
                                 aria-pressed={selected}
-                                onClick={() => {
-                                  setCategory(item.slug);
-                                  clearError("category");
-                                }}
+                                onClick={() => toggleCategory(item.slug)}
                                 className={cn(
-                                  "flex min-h-[3.4rem] items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-left transition-[border-color,background-color,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card",
+                                  "flex min-h-[3.4rem] items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left transition-[border-color,background-color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card",
                                   selected
-                                    ? "border-brand bg-brand-soft ring-4 ring-brand/10"
-                                    : "border-border bg-background hover:border-brand-border/70 hover:bg-muted/40",
+                                    ? "border-brand bg-brand-soft/60"
+                                    : "border-border bg-background hover:border-foreground/20 hover:bg-muted/40",
                                 )}
                               >
                                 <span
                                   className={cn(
-                                    "flex size-8 shrink-0 items-center justify-center rounded-[10px] border",
+                                    "flex size-8 shrink-0 items-center justify-center rounded-lg border",
                                     visual.tileClass,
                                   )}
                                 >
                                   <Icon
                                     className={cn("size-4", visual.iconClass)}
-                                    strokeWidth={1.9}
+                                    strokeWidth={1.8}
                                     aria-hidden="true"
                                   />
                                 </span>
@@ -830,17 +878,31 @@ export function SubmitContent() {
                                   {item.name}
                                 </span>
                                 {selected ? (
-                                  <Check
-                                    className="size-4 shrink-0 text-brand"
-                                    strokeWidth={2.4}
+                                  <span className="inline-flex shrink-0 items-center gap-1.5">
+                                    {selectedIndex === 0 ? (
+                                      <span className="text-[10px] font-semibold text-brand">
+                                        Main
+                                      </span>
+                                    ) : null}
+                                    <span className="flex size-5 items-center justify-center rounded-md bg-brand text-brand-foreground">
+                                      <Check
+                                        className="size-3.5"
+                                        strokeWidth={2.8}
+                                        aria-hidden="true"
+                                      />
+                                    </span>
+                                  </span>
+                                ) : (
+                                  <span
+                                    className="size-5 shrink-0 rounded-md border border-border bg-background"
                                     aria-hidden="true"
                                   />
-                                ) : null}
+                                )}
                               </button>
                             );
                           })}
                         </div>
-                        <FieldError id="site-category-error" message={errors.category} />
+                        <FieldError id="site-categories-error" message={errors.categories} />
                       </fieldset>
                     </div>
 
@@ -1190,19 +1252,38 @@ export function SubmitContent() {
                         </a>
                       </ReviewRow>
                       <ReviewRow label="Name">{name.trim()}</ReviewRow>
-                      <ReviewRow label="Collection">
-                        <span className="inline-flex items-center gap-2">
-                          <span
-                            className={cn(
-                              "size-1.5 rounded-full",
-                              selectedCategory
-                                ? categoryVisuals[selectedCategory.slug].dotClass
-                                : "bg-brand",
-                            )}
-                            aria-hidden="true"
-                          />
-                          {selectedCategory?.name ?? "No collection selected"}
-                        </span>
+                      <ReviewRow
+                        label={selectedCategoryOptions.length === 1 ? "Collection" : "Collections"}
+                      >
+                        {selectedCategoryOptions.length > 0 ? (
+                          <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+                            {selectedCategoryOptions.map((item, index) => (
+                              <span key={item.slug} className="inline-flex items-center gap-1.5">
+                                {index === 0 ? (
+                                  <span
+                                    className={cn(
+                                      "size-1.5 rounded-full",
+                                      categoryVisuals[item.slug].dotClass,
+                                    )}
+                                    aria-hidden="true"
+                                  />
+                                ) : (
+                                  <span className="text-muted-foreground/40" aria-hidden="true">
+                                    ·
+                                  </span>
+                                )}
+                                {item.name}
+                                {index === 0 && selectedCategoryOptions.length > 1 ? (
+                                  <span className="rounded-md bg-brand-soft px-1.5 py-px text-[10px] font-semibold text-brand">
+                                    Main
+                                  </span>
+                                ) : null}
+                              </span>
+                            ))}
+                          </span>
+                        ) : (
+                          "No collection selected"
+                        )}
                       </ReviewRow>
                       <ReviewRow label="Description">{description.trim()}</ReviewRow>
                       <ReviewRow label="Made by">{maker.trim()}</ReviewRow>
@@ -1263,8 +1344,11 @@ export function SubmitContent() {
                         aria-hidden="true"
                       />
                       Your card appears at the top of Discover, in{" "}
-                      {selectedCategory?.name ?? "its collection"}, and on Rank. It is saved to the
-                      shared directory, so every visitor can see it and vote on it.
+                      {selectedCategoryOptions.length > 0
+                        ? selectedCategoryOptions.map((item) => item.name).join(", ")
+                        : "its collection"}
+                      , and on Rank. It is saved to the shared directory, so every visitor can see it
+                      and vote on it.
                     </p>
 
                     <div className="mt-7 flex flex-col-reverse items-stretch gap-3 border-t border-border/70 pt-6 min-[420px]:flex-row min-[420px]:items-center min-[420px]:justify-between">
@@ -1291,8 +1375,8 @@ export function SubmitContent() {
                             : `Vote for ${remainingVotes} more ${
                                 remainingVotes === 1 ? "site" : "sites"
                               }`}
-                        <Sparkles
-                          className="size-4 motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:scale-110"
+                        <ArrowRight
+                          className="size-4 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5"
                           strokeWidth={2}
                           aria-hidden="true"
                         />

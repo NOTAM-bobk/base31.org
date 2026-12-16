@@ -37,6 +37,7 @@ function submission(overrides: Partial<UserSubmission> = {}): UserSubmission {
     url: "https://example.com/",
     description: validDescription,
     category: "design",
+    categories: ["design"],
     maker: "Maya Chen",
     pricing: "free",
     tags: ["design", "tools"],
@@ -204,6 +205,7 @@ describe("directory store", () => {
       url: "https://example.com/",
       description: validDescription,
       category: "design",
+      categories: ["design"],
       maker: "Maya Chen",
       email: "maya@example.com",
       pricing: "free",
@@ -265,6 +267,8 @@ describe("directory store", () => {
       { tags: ["only-one"] },
       { tags: ["ok", "x"] },
       { category: "not-a-category" as NewSubmissionInput["category"] },
+      { categories: [] },
+      { categories: ["design", "games", "quizzes", "media"] },
     ];
 
     for (const override of invalidInputs) {

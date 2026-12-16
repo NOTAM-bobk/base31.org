@@ -4,7 +4,10 @@ import type { SitePricing } from "@/lib/submission-fields";
 
 /** A built-in site, or a site someone added from the submit flow. */
 export type DirectorySite = Site & {
+  /** Primary category, shown on the card and used for ties. */
   category?: CategorySlug;
+  /** Every category the site belongs to, primary first. */
+  categories?: CategorySlug[];
   submittedAt?: number;
   isUserSubmitted?: boolean;
   /** Shared backend id for submitted sites. */

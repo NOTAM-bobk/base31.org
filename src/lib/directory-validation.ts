@@ -9,6 +9,8 @@ import {
   validateSiteName,
 } from "@/lib/site-url";
 import {
+  CATEGORIES_MAX,
+  CATEGORIES_MIN,
   isSitePricing,
   parseTags,
   TAGS_MAX,
@@ -54,6 +56,7 @@ export type ValidSubmission = {
   url: string;
   description: string;
   category: CategorySlug;
+  categories: CategorySlug[];
   maker: string;
   email: string;
   pricing: SitePricing;
@@ -63,11 +66,48 @@ export type ValidSubmission = {
 export type SubmissionValidationResult =
   { ok: true; value: ValidSubmission } | { ok: false; error: string };
 
+/**
+ * Normalize one or more requested categories into an ordered, unique list.
+ * Accepts the newer `categories` list or the legacy single `category` field.
+ */
+export function parseSubmissionCategories(input: {
+  category?: string | undefined;
+  categories?: string | readonly unknown[] | undefined;
+}): { ok: true; value: CategorySlug[] } | { ok: false; error: string } {
+  let raw: readonly unknown[];
+  if (Array.isArray(input.categories)) {
+    raw = input.categories;
+  } else if (typeof input.categories === "string") {
+    raw = input.categories.split(",");
+  } else if (input.category) {
+    raw = [input.category];
+  } else {
+    raw = [];
+  }
+
+  const chosen: CategorySlug[] = [];
+  for (const item of raw) {
+    if (typeof item !== "string" || !item.trim()) return { ok: false, error: "invalid" };
+    const category = getCategory(item.trim());
+    if (!category) return { ok: false, error: "invalid" };
+    if (!chosen.includes(category.slug)) chosen.push(category.slug);
+  }
+
+  if (chosen.length < CATEGORIES_MIN) {
+    return { ok: false, error: "Pick at least one collection for your site." };
+  }
+  if (chosen.length > CATEGORIES_MAX) {
+    return { ok: false, error: `Pick up to ${CATEGORIES_MAX} collections.` };
+  }
+  return { ok: true, value: chosen };
+}
+
 export function validateSubmissionInput(input: {
   name: string;
   url: string;
   description: string;
-  category: string;
+  category?: string | undefined;
+  categories?: string | readonly unknown[] | undefined;
   maker: string;
   email: string;
   pricing: string;
@@ -82,8 +122,19 @@ export function validateSubmissionInput(input: {
   const descriptionError = validateSiteDescription(input.description);
   if (descriptionError) return { ok: false, error: descriptionError };
 
-  const category = getCategory(input.category);
-  if (!category) return { ok: false, error: "Choose a category for your site." };
+  const parsedCategories = parseSubmissionCategories({
+    category: input.category,
+    categories: input.categories,
+  });
+  if (!parsedCategories.ok) {
+    return {
+      ok: false,
+      error:
+        parsedCategories.error === "invalid"
+          ? "Choose a category for your site."
+          : parsedCategories.error,
+    };
+  }
 
   const makerError = validateSubmitterName(input.maker);
   if (makerError) return { ok: false, error: makerError };
@@ -97,13 +148,15 @@ export function validateSubmissionInput(input: {
   const tagsError = validateTags(input.tags);
   if (tagsError) return { ok: false, error: tagsError };
 
+  const chosenCategories = parsedCategories.value;
   return {
     ok: true,
     value: {
       name: input.name.trim(),
       url: normalized.url,
       description: input.description.trim(),
-      category: category.slug,
+      category: chosenCategories[0]!,
+      categories: chosenCategories,
       maker: input.maker.trim(),
       email: input.email.trim(),
       pricing: input.pricing as SitePricing,
@@ -129,8 +182,20 @@ export function parseUserSubmission(value: unknown): UserSubmission | null {
   const descriptionError = validateSiteDescription(description);
   if (descriptionError || description.length > SITE_DESCRIPTION_MAX) return null;
 
-  const category = getCategory(typeof record["category"] === "string" ? record["category"] : "");
-  if (!category) return null;
+  const rawCategories = Array.isArray(record["categories"])
+    ? record["categories"]
+    : typeof record["categories"] === "string"
+      ? [record["categories"]]
+      : typeof record["category"] === "string"
+        ? [record["category"]]
+        : [];
+  const categorySlugs: CategorySlug[] = [];
+  for (const raw of rawCategories) {
+    const category = getCategory(typeof raw === "string" ? raw.trim() : "");
+    if (category && !categorySlugs.includes(category.slug)) categorySlugs.push(category.slug);
+    if (categorySlugs.length >= CATEGORIES_MAX) break;
+  }
+  if (categorySlugs.length === 0) return null;
 
   const rawCreatedAt = record["createdAt"];
   const createdAt =
@@ -143,7 +208,8 @@ export function parseUserSubmission(value: unknown): UserSubmission | null {
     name,
     url: normalized.url,
     description,
-    category: category.slug,
+    category: categorySlugs[0]!,
+    categories: categorySlugs,
     createdAt: Number.isFinite(createdAt) ? createdAt : Date.now(),
   };
 
