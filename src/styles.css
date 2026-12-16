@@ -211,20 +211,6 @@
   }
 }
 
-@keyframes footer-marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.footer-marquee-track {
-  display: flex;
-  width: max-content;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
@@ -241,14 +227,6 @@
   .vote-count-pop {
     animation: vote-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
-
-  .footer-marquee-track {
-    animation: footer-marquee 46s linear infinite;
-  }
-
-  .footer-marquee:hover .footer-marquee-track {
-    animation-play-state: paused;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -259,21 +237,5 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-
-  .footer-marquee-track {
-    display: block;
-    width: auto;
-    animation: none !important;
-  }
-
-  .footer-marquee-group {
-    flex-wrap: wrap;
-    gap: 0.65rem 1.5rem;
-    padding-right: 0;
-  }
-
-  .footer-marquee-duplicate {
-    display: none;
   }
 }

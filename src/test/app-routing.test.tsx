@@ -52,4 +52,12 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).toBe("/api/screenshot");
   });
+
+  it("matches the community chat API route", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    const matches = router.matchRoutes("/api/chat");
+
+    expect(matches.at(-1)?.routeId).toBe("/api/chat");
+  });
 });

@@ -1,5 +1,5 @@
 import { ChevronDown, LayoutGrid, Search, SearchX, X } from "lucide-react";
-import { useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { categoryVisuals } from "@/components/category-visuals";
 import { SiteCard } from "@/components/site-card";
 import { categories, getCategoryForSite, type CategorySlug } from "@/data/categories";
@@ -13,9 +13,14 @@ const CHIP_ACTIVE = "border-foreground bg-foreground text-background shadow-sm";
 const CHIP_INACTIVE =
   "border-border bg-background text-foreground/85 hover:border-foreground/20 hover:bg-muted/60";
 
+/** The directory shows a short first page, then adds this many sites per click. */
+const INITIAL_VISIBLE = 7;
+const LOAD_MORE_STEP = 10;
+
 export function SiteDirectory({ sites }: { sites: readonly DirectorySite[] }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<DirectoryCategoryFilter>("all");
+  const [visibleLimit, setVisibleLimit] = useState(INITIAL_VISIBLE);
   const searchRef = useRef<HTMLInputElement>(null);
 
   // Search runs first so category counts show where matching sites live.
@@ -30,13 +35,20 @@ export function SiteDirectory({ sites }: { sites: readonly DirectorySite[] }) {
     return counts;
   }, [queryMatches]);
 
-  const visibleSites = useMemo(
+  const matchingSites = useMemo(
     () =>
       category === "all"
         ? queryMatches
         : queryMatches.filter((site) => getCategoryForSite(site)?.slug === category),
     [category, queryMatches],
   );
+  const visibleSites = matchingSites.slice(0, visibleLimit);
+  const remainingSites = Math.max(0, matchingSites.length - visibleSites.length);
+
+  // A new search or category starts again from the first short page.
+  useEffect(() => {
+    setVisibleLimit(INITIAL_VISIBLE);
+  }, [query, category]);
 
   const trimmedQuery = query.trim();
   const activeCategory =
@@ -222,7 +234,7 @@ export function SiteDirectory({ sites }: { sites: readonly DirectorySite[] }) {
           aria-atomic="true"
           className="text-sm text-muted-foreground"
         >
-          {hasFilters ? (
+          {hasFilters || remainingSites > 0 ? (
             <>
               Showing <span className="font-semibold text-foreground">{visibleSites.length}</span>{" "}
               of {sites.length} {siteCountLabel}
@@ -247,11 +259,28 @@ export function SiteDirectory({ sites }: { sites: readonly DirectorySite[] }) {
       </div>
 
       {visibleSites.length > 0 ? (
-        <div id="site-directory-results" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {visibleSites.map((site) => (
-            <SiteCard key={site.url} site={site} />
-          ))}
-        </div>
+        <>
+          <div id="site-directory-results" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {visibleSites.map((site) => (
+              <SiteCard key={site.url} site={site} />
+            ))}
+          </div>
+          {remainingSites > 0 ? (
+            <div className="mt-8 flex flex-col items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setVisibleLimit((current) => current + LOAD_MORE_STEP)}
+                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full border border-border bg-card px-6 text-sm font-semibold text-foreground transition-colors hover:border-foreground/20 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              >
+                Load more
+                <ChevronDown className="size-4" strokeWidth={2} aria-hidden="true" />
+              </button>
+              <p className="text-xs text-muted-foreground">
+                {remainingSites} more {remainingSites === 1 ? "site" : "sites"} to explore
+              </p>
+            </div>
+          ) : null}
+        </>
       ) : (
         <div
           id="site-directory-results"

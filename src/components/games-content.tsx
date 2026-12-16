@@ -1,34 +1,44 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { Brain, Dices, Flame, Scale, Sparkles, type LucideIcon } from "lucide-react";
+import { useCallback, useRef, useState } from "react";
+import { CommunityChat } from "@/components/community-chat";
+import { useAllSites } from "@/lib/directory-store";
 import { cn } from "@/lib/utils";
 
 type Game = {
+  id: string;
   title: string;
   description: string;
   icon: LucideIcon;
   accent: string;
+  available?: boolean;
 };
 
 const games: Game[] = [
   {
+    id: "bored-button",
     title: "Bored button",
     description: "One click, one random site. Press it when you have nothing better to do.",
     icon: Dices,
     accent: "from-amber-500/15 to-amber-500/0 text-amber-600",
+    available: true,
   },
   {
+    id: "site-tinder",
     title: "Site Tinder",
     description: "Swipe through sites. Keep the ones you like, skip the rest.",
     icon: Flame,
     accent: "from-rose-500/15 to-rose-500/0 text-rose-500",
   },
   {
+    id: "this-or-that",
     title: "This or that",
     description: "Two sites, one choice. Pick your favourite and watch the ranking shift.",
     icon: Scale,
     accent: "from-sky-500/15 to-sky-500/0 text-sky-500",
   },
   {
+    id: "website-personality-quiz",
     title: "Website personality quiz",
     description: "A few quick questions to reveal which kind of web browsing soul you are.",
     icon: Brain,
@@ -36,9 +46,18 @@ const games: Game[] = [
   },
 ];
 
-function GameCard({ game, index }: { game: Game; index: number }) {
+function GameCard({
+  game,
+  index,
+  onPlay,
+}: {
+  game: Game;
+  index: number;
+  onPlay?: (() => void) | undefined;
+}) {
   const reducedMotion = useReducedMotion();
   const Icon = game.icon;
+  const available = Boolean(game.available && onPlay);
 
   return (
     <motion.li
@@ -56,10 +75,17 @@ function GameCard({ game, index }: { game: Game; index: number }) {
         <Icon
           className="size-9 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-110"
           strokeWidth={1.4}
-          aria-hidden
+          aria-hidden="true"
         />
-        <span className="absolute right-3 top-3 rounded-full border border-border bg-background/90 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground backdrop-blur-sm">
-          Soon
+        <span
+          className={cn(
+            "absolute right-3 top-3 rounded-full border px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide backdrop-blur-sm",
+            available
+              ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+              : "border-border bg-background/90 text-muted-foreground",
+          )}
+        >
+          {available ? "Live" : "Soon"}
         </span>
       </div>
       <div className="flex flex-1 flex-col gap-2 p-5">
@@ -67,21 +93,47 @@ function GameCard({ game, index }: { game: Game; index: number }) {
           {game.title}
         </h2>
         <p className="text-sm leading-relaxed text-muted-foreground">{game.description}</p>
-        <button
-          type="button"
-          disabled
-          aria-disabled="true"
-          className="mt-3 inline-flex h-9 w-full cursor-not-allowed items-center justify-center gap-1.5 rounded-full border border-border bg-muted/40 text-xs font-medium text-muted-foreground"
-        >
-          <Sparkles className="size-3.5" aria-hidden />
-          Play soon
-        </button>
+        {available ? (
+          <button
+            type="button"
+            onClick={onPlay}
+            className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-full bg-foreground text-xs font-semibold text-background transition-[opacity,transform,scale] duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:active:scale-[0.98]"
+          >
+            <Dices className="size-3.5" aria-hidden="true" />
+            Open a random site
+          </button>
+        ) : (
+          <button
+            type="button"
+            disabled
+            aria-disabled="true"
+            className="mt-3 inline-flex h-9 w-full cursor-not-allowed items-center justify-center gap-1.5 rounded-full border border-border bg-muted/40 text-xs font-medium text-muted-foreground"
+          >
+            <Sparkles className="size-3.5" aria-hidden="true" />
+            Play soon
+          </button>
+        )}
       </div>
     </motion.li>
   );
 }
 
 export function GamesContent() {
+  const allSites = useAllSites();
+  const [lastPick, setLastPick] = useState<{ name: string; url: string } | null>(null);
+  const lastUrlRef = useRef<string | null>(null);
+
+  const openRandomSite = useCallback(() => {
+    if (allSites.length === 0) return;
+    const pool =
+      allSites.length > 1 ? allSites.filter((site) => site.url !== lastUrlRef.current) : allSites;
+    const pick = pool[Math.floor(Math.random() * pool.length)] ?? allSites[0];
+    if (!pick) return;
+    lastUrlRef.current = pick.url;
+    setLastPick({ name: pick.name, url: pick.url });
+    window.open(pick.url, "_blank", "noopener,noreferrer");
+  }, [allSites]);
+
   return (
     <main className="mx-auto max-w-6xl px-6 pb-16 sm:px-10">
       <header className="flex flex-col gap-3 pb-10 pt-28 sm:pt-32">
@@ -89,14 +141,36 @@ export function GamesContent() {
           Games
         </h1>
         <p className="max-w-md text-sm leading-relaxed text-muted-foreground sm:max-w-xl sm:text-base">
-          Playful ways to find a new site. Pick a game — they open up soon.
+          Playful ways to find a new site. Spin the Bored button for a random pick — more games open
+          soon.
         </p>
       </header>
       <ul className="grid gap-5 sm:grid-cols-2">
         {games.map((game, index) => (
-          <GameCard key={game.title} game={game} index={index} />
+          <GameCard
+            key={game.id}
+            game={game}
+            index={index}
+            onPlay={game.available ? openRandomSite : undefined}
+          />
         ))}
       </ul>
+      <p aria-live="polite" className="mt-4 min-h-5 text-sm text-muted-foreground">
+        {lastPick ? (
+          <>
+            Random pick:{" "}
+            <a
+              href={lastPick.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-foreground underline decoration-border underline-offset-2 transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            >
+              {lastPick.name}
+            </a>
+          </>
+        ) : null}
+      </p>
+      <CommunityChat />
     </main>
   );
 }
