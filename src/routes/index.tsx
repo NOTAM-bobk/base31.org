@@ -1,12 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { TopNavBar } from "@/components/ui/top-nav-bar";
-import { CategoriesContent } from "@/components/categories-content";
 import { DiscoverContent } from "@/components/discover-content";
-import { RankContent } from "@/components/rank-content";
-import { GamesContent } from "@/components/games-content";
-import { ProfileContent } from "@/components/profile-content";
 import { categories } from "@/data/categories";
 import {
   SITE_OG_IMAGE,
@@ -17,6 +12,21 @@ import {
   websiteRef,
   type JsonLd,
 } from "@/lib/seo";
+
+const RankContent = lazy(() =>
+  import("@/components/rank-content").then((module) => ({ default: module.RankContent })),
+);
+const CategoriesContent = lazy(() =>
+  import("@/components/categories-content").then((module) => ({
+    default: module.CategoriesContent,
+  })),
+);
+const GamesContent = lazy(() =>
+  import("@/components/games-content").then((module) => ({ default: module.GamesContent })),
+);
+const ProfileContent = lazy(() =>
+  import("@/components/profile-content").then((module) => ({ default: module.ProfileContent })),
+);
 
 type HomeSearch = { tab?: number };
 
@@ -69,12 +79,21 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+function TabFallback() {
+  return (
+    <div aria-busy="true" className="mx-auto max-w-7xl px-5 pb-16 pt-24 sm:px-8 sm:pt-28">
+      <div className="h-9 w-44 rounded-md bg-muted/70" />
+      <div className="mt-3 h-4 w-72 max-w-full rounded bg-muted/50" />
+      <p className="sr-only">Loading</p>
+    </div>
+  );
+}
+
 function Index() {
   const { tab } = Route.useSearch();
   const navigate = useNavigate();
   const [activeIndex, setActiveIndex] = useState(tab ?? 0);
   const [searchRequest, setSearchRequest] = useState(0);
-  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
     setActiveIndex(tab ?? 0);
@@ -100,23 +119,15 @@ function Index() {
   return (
     <div className="min-h-screen overflow-x-clip bg-background">
       <TopNavBar activeIndex={activeIndex} onSelect={selectTab} onSearch={openSearch} />
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={activeIndex}
-          initial={reducedMotion ? false : { opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          {...(reducedMotion ? {} : { exit: { opacity: 0, y: -6 } })}
-          transition={{ duration: 0.22, ease: "easeOut" }}
-        >
-          {activeIndex === 0 && (
-            <DiscoverContent onOpenCategories={() => selectTab(2)} searchRequest={searchRequest} />
-          )}
-          {activeIndex === 1 && <RankContent />}
-          {activeIndex === 2 && <CategoriesContent />}
-          {activeIndex === 3 && <GamesContent />}
-          {activeIndex === 4 && <ProfileContent />}
-        </motion.div>
-      </AnimatePresence>
+      <Suspense fallback={<TabFallback />}>
+        {activeIndex === 0 && (
+          <DiscoverContent onOpenCategories={() => selectTab(2)} searchRequest={searchRequest} />
+        )}
+        {activeIndex === 1 && <RankContent />}
+        {activeIndex === 2 && <CategoriesContent />}
+        {activeIndex === 3 && <GamesContent />}
+        {activeIndex === 4 && <ProfileContent />}
+      </Suspense>
     </div>
   );
 }

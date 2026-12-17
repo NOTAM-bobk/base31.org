@@ -5,7 +5,7 @@ import { createScreenshotProxyHandler, isTargetReachable } from "@/lib/screensho
 const JPEG_BYTES = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46]);
 const TARGET = "https://typingtest.si/";
 const PROVIDER_URL =
-  "https://image.thum.io/get/width/960/crop/675/allowJPG/noanimate/https://typingtest.si/";
+  "https://image.thum.io/get/width/640/crop/675/allowJPG/noanimate/https://typingtest.si/";
 
 function jpegResponse(headers: Record<string, string> = {}) {
   return new Response(JPEG_BYTES, {
@@ -89,7 +89,7 @@ describe("screenshot proxy", () => {
 
     expect(response.status).toBe(200);
     expect(fetchMock.mock.calls[0]?.[0]).toBe(
-      `https://image.thum.io/get/width/960/crop/675/allowJPG/noanimate/${target}`,
+      `https://image.thum.io/get/width/640/crop/675/allowJPG/noanimate/${target}`,
     );
   });
 

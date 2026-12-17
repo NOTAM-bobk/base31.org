@@ -2,8 +2,8 @@ import { normalizeSubmissionUrl } from "@/lib/site-url";
 
 const PROVIDER_BASE = "https://image.thum.io/get";
 // Thum.io captures at 1200px wide and crops from the top. A 675px crop resizes
-// to an exact 16:9 image at 960px wide, which matches the site card cover.
-const PROVIDER_OPTIONS = "width/960/crop/675/allowJPG/noanimate";
+// to an exact 16:9 image at 640px wide, enough for the 2x site card cover.
+const PROVIDER_OPTIONS = "width/640/crop/675/allowJPG/noanimate";
 const DOH_ENDPOINT = "https://cloudflare-dns.com/dns-query";
 
 const MAX_TARGET_URL_LENGTH = 2048;

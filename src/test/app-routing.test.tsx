@@ -1,4 +1,3 @@
-import { QueryClient } from "@tanstack/react-query";
 import { createRouter, rootRouteId } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
 
@@ -8,7 +7,7 @@ import { routeTree } from "@/routeTree.gen";
 // network the test run lacks, and jsdom never loads the stylesheets React waits on.
 describe("App routing", () => {
   it("matches a page for / instead of falling back to not found", () => {
-    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const router = createRouter({ routeTree });
 
     const matches = router.matchRoutes("/");
 
@@ -16,7 +15,7 @@ describe("App routing", () => {
   });
 
   it("matches the submit flow at /submit", () => {
-    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const router = createRouter({ routeTree });
 
     const matches = router.matchRoutes("/submit");
 
@@ -24,7 +23,7 @@ describe("App routing", () => {
   });
 
   it("matches the shared directory API route", () => {
-    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const router = createRouter({ routeTree });
 
     const matches = router.matchRoutes("/api/directory");
 
@@ -32,7 +31,7 @@ describe("App routing", () => {
   });
 
   it("matches the blog, about, legal pages and category pages", () => {
-    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const router = createRouter({ routeTree });
 
     expect(router.matchRoutes("/blog").at(-1)?.routeId).toBe("/blog/");
     expect(router.matchRoutes("/about").at(-1)?.routeId).toBe("/about");
@@ -51,13 +50,13 @@ describe("App routing", () => {
   });
 
   it("serves the sitemap route at /sitemap.xml", () => {
-    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const router = createRouter({ routeTree });
 
     expect(router.matchRoutes("/sitemap.xml").at(-1)?.routeId).toBe("/sitemap.xml");
   });
 
   it("matches the screenshot proxy API route", () => {
-    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const router = createRouter({ routeTree });
 
     const matches = router.matchRoutes("/api/screenshot");
 
@@ -65,7 +64,7 @@ describe("App routing", () => {
   });
 
   it("matches the community chat API route", () => {
-    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const router = createRouter({ routeTree });
 
     const matches = router.matchRoutes("/api/chat");
 
@@ -73,7 +72,7 @@ describe("App routing", () => {
   });
 
   it("matches the newsletter API route", () => {
-    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const router = createRouter({ routeTree });
 
     const matches = router.matchRoutes("/api/newsletter");
 
@@ -81,7 +80,7 @@ describe("App routing", () => {
   });
 
   it("matches the prefill API route", () => {
-    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const router = createRouter({ routeTree });
 
     const matches = router.matchRoutes("/api/prefill");
 
@@ -89,7 +88,7 @@ describe("App routing", () => {
   });
 
   it("matches the badge page and iframe embed route", () => {
-    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const router = createRouter({ routeTree });
 
     expect(router.matchRoutes("/badge").at(-1)?.routeId).toBe("/badge/");
     expect(router.matchRoutes("/badge/embed").at(-1)?.routeId).toBe("/badge/embed");

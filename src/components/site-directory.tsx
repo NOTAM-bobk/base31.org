@@ -7,7 +7,7 @@ import { filterDirectorySites, type DirectoryCategoryFilter } from "@/lib/direct
 import { cn } from "@/lib/utils";
 
 const CHIP_BASE =
-  "inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition-[border-color,background-color,color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+  "inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 const CHIP_ACTIVE = "border-foreground bg-foreground text-background";
 const CHIP_INACTIVE =
   "border-border bg-background text-foreground/85 hover:border-foreground/25 hover:bg-muted/60";
@@ -108,16 +108,16 @@ export function SiteDirectory({
     <section
       id="all-sites"
       aria-labelledby="all-sites-heading"
-      className="scroll-mt-24 border-t border-border py-8 sm:py-10"
+      className="scroll-mt-24 border-t border-border py-7 sm:py-8"
     >
-      <div className="mb-6">
+      <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h2
           id="all-sites-heading"
-          className="font-display text-[1.85rem] font-semibold leading-none tracking-[-0.04em] text-foreground sm:text-[2.35rem]"
+          className="font-display text-[1.5rem] font-semibold leading-none tracking-[-0.04em] text-foreground sm:text-[1.85rem]"
         >
           All sites
         </h2>
-        <p className="mt-2 max-w-lg text-sm text-muted-foreground">
+        <p className="text-xs text-muted-foreground sm:text-sm">
           Search the full directory or narrow it by category.
         </p>
       </div>
@@ -125,14 +125,14 @@ export function SiteDirectory({
       <div
         role="search"
         aria-label="Search all sites"
-        className="rounded-2xl border border-border bg-card p-3 sm:p-4"
+        className="rounded-xl border border-border bg-muted/25 p-3"
       >
         <div className="relative">
           <label htmlFor="site-directory-search" className="sr-only">
             Search sites
           </label>
           <Search
-            className="pointer-events-none absolute left-4 top-1/2 size-[18px] -translate-y-1/2 text-muted-foreground"
+            className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
             strokeWidth={1.9}
             aria-hidden="true"
           />
@@ -149,21 +149,21 @@ export function SiteDirectory({
             spellCheck={false}
             enterKeyHint="search"
             aria-controls="site-directory-results"
-            className="h-12 w-full rounded-xl border border-input bg-background pl-11 pr-11 text-base font-medium text-foreground outline-none transition-[border-color,box-shadow] duration-200 placeholder:font-normal placeholder:text-muted-foreground/75 focus:border-brand focus:ring-4 focus:ring-brand/10 sm:text-[15px] [&::-webkit-search-cancel-button]:hidden"
+            className="h-11 w-full rounded-lg border border-input bg-background pl-10 pr-10 text-base font-medium text-foreground outline-none transition-[border-color,box-shadow] duration-200 placeholder:font-normal placeholder:text-muted-foreground/75 focus:border-brand focus:ring-4 focus:ring-brand/10 sm:text-sm [&::-webkit-search-cancel-button]:hidden"
           />
           {query ? (
             <button
               type="button"
               aria-label="Clear search"
               onClick={clearSearch}
-              className="absolute right-1.5 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              className="absolute right-1 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
               <X className="size-4" strokeWidth={2} aria-hidden="true" />
             </button>
           ) : null}
         </div>
 
-        <div className="mt-3">
+        <div className="mt-2.5">
           <div
             role="group"
             aria-label="Filter by category"
@@ -224,7 +224,7 @@ export function SiteDirectory({
         </div>
       </div>
 
-      <div className="mb-4 mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <div className="mb-3 mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <p
           role="status"
           aria-live="polite"
@@ -247,7 +247,7 @@ export function SiteDirectory({
           <button
             type="button"
             onClick={clearFilters}
-            className="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            className="inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             <X className="size-3.5" strokeWidth={2.2} aria-hidden="true" />
             Clear filters
@@ -259,18 +259,18 @@ export function SiteDirectory({
         <>
           <div
             id="site-directory-results"
-            className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3"
+            className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
           >
             {visibleSites.map((site) => (
               <SiteCard key={site.url} site={site} />
             ))}
           </div>
           {remainingSites > 0 ? (
-            <div className="mt-8 flex flex-col items-center gap-2">
+            <div className="mt-6 flex flex-col items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => setVisibleLimit((current) => current + LOAD_MORE_STEP)}
-                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full border border-border bg-card px-6 text-sm font-semibold text-foreground transition-colors hover:border-foreground/20 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-5 text-sm font-semibold text-foreground transition-colors hover:border-foreground/20 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 Load more
                 <ChevronDown className="size-4" strokeWidth={2} aria-hidden="true" />
@@ -284,7 +284,7 @@ export function SiteDirectory({
       ) : (
         <div
           id="site-directory-results"
-          className="rounded-2xl border border-dashed border-border bg-muted/20 px-5 py-12 text-center sm:py-16"
+          className="rounded-xl border border-dashed border-border bg-muted/20 px-5 py-10 text-center sm:py-12"
         >
           <span className="mx-auto flex size-11 items-center justify-center rounded-xl bg-brand-soft text-brand">
             <SearchX className="size-5" strokeWidth={1.9} aria-hidden="true" />

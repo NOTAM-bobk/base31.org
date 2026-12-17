@@ -97,7 +97,7 @@ function CategoryPage() {
   const Icon = visual.icon;
 
   return (
-    <main className="mx-auto max-w-6xl px-5 pb-20 pt-24 sm:px-10 sm:pt-28">
+    <main className="mx-auto max-w-7xl px-5 pb-20 pt-24 sm:px-8 sm:pt-28">
       <PageBreadcrumbs
         items={[
           { label: "Home", to: "/" },
@@ -126,7 +126,7 @@ function CategoryPage() {
       </header>
 
       {categorySites.length ? (
-        <div className="rise-in mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+        <div className="rise-in mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {categorySites.map((site) => (
             <SiteCard key={site.url} site={site} />
           ))}

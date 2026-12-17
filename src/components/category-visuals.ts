@@ -25,8 +25,6 @@ export type CategoryVisual = {
   tileClass: string;
   chipClass: string;
   dotClass: string;
-  /** Soft neutral cover used behind each site card's browser preview fallback. */
-  coverClass: string;
   /** Accent fill used inside the card preview fallback. */
   solidClass: string;
 };
@@ -59,8 +57,6 @@ const sharedVisual = {
   tileClass: "border-border bg-muted/60",
   chipClass: "bg-muted text-muted-foreground",
   dotClass: "bg-brand",
-  coverClass:
-    "from-stone-100 via-white to-red-50 dark:from-stone-900 dark:via-stone-900 dark:to-red-950/30",
   solidClass: "bg-brand",
 } as const;
 

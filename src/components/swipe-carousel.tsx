@@ -288,6 +288,7 @@ export function SwipeCarousel<T>({
     transform: `translate3d(${transformOffset}px, 0, 0)`,
     transition:
       isDragging || step === 0 ? "none" : "transform 380ms cubic-bezier(0.22, 1, 0.36, 1)",
+    willChange: isDragging ? "transform" : undefined,
   };
 
   const canScroll = metrics.maxIndex > 0;
@@ -319,11 +320,7 @@ export function SwipeCarousel<T>({
       >
         <ul
           ref={trackRef}
-          className={cn(
-            "flex gap-4 will-change-transform",
-            isDragging && "cursor-grabbing",
-            trackClassName,
-          )}
+          className={cn("flex gap-3", isDragging && "cursor-grabbing", trackClassName)}
           style={trackStyle}
         >
           {items.map((item, itemIndex) => (
@@ -340,39 +337,31 @@ export function SwipeCarousel<T>({
       </div>
 
       {canScroll ? (
-        <div className="mt-4 flex items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <p
-              className="text-xs font-medium tabular-nums text-muted-foreground"
-              aria-live="polite"
-            >
-              {firstShown}–{lastShown} of {total}
-            </p>
-            <span
-              className="hidden text-[11px] text-muted-foreground/70 sm:inline"
-              aria-hidden="true"
-            >
-              Drag to swipe
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
+        <div className="mt-2.5 flex items-center justify-between gap-4">
+          <p
+            className="text-[11px] font-medium tabular-nums text-muted-foreground"
+            aria-live="polite"
+          >
+            {firstShown}–{lastShown} of {total}
+          </p>
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               aria-label={`Previous ${label}`}
               disabled={safeIndex <= 0}
               onClick={() => goTo(safeIndex - 1)}
-              className="inline-flex size-10 items-center justify-center rounded-full border border-border bg-card text-foreground transition-[background-color,border-color,color,transform] duration-150 hover:border-brand-border hover:bg-brand-soft hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-border disabled:hover:bg-card disabled:hover:text-foreground motion-safe:active:scale-95"
+              className="inline-flex size-8 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors duration-150 hover:border-foreground/25 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-border disabled:hover:bg-card"
             >
-              <ChevronLeft className="size-4" strokeWidth={2.2} aria-hidden="true" />
+              <ChevronLeft className="size-3.5" strokeWidth={2} aria-hidden="true" />
             </button>
             <button
               type="button"
               aria-label={`Next ${label}`}
               disabled={safeIndex >= metrics.maxIndex}
               onClick={() => goTo(safeIndex + 1)}
-              className="inline-flex size-10 items-center justify-center rounded-full border border-border bg-card text-foreground transition-[background-color,border-color,color,transform] duration-150 hover:border-brand-border hover:bg-brand-soft hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-border disabled:hover:bg-card disabled:hover:text-foreground motion-safe:active:scale-95"
+              className="inline-flex size-8 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors duration-150 hover:border-foreground/25 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-border disabled:hover:bg-card"
             >
-              <ChevronRight className="size-4" strokeWidth={2.2} aria-hidden="true" />
+              <ChevronRight className="size-3.5" strokeWidth={2} aria-hidden="true" />
             </button>
           </div>
         </div>

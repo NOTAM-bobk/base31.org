@@ -1,6 +1,5 @@
 import { useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowUpRight,
   BookOpen,
@@ -37,8 +36,6 @@ const navItems = [
   { label: "Games", icon: Gamepad2 },
   { label: "Profile", icon: User },
 ];
-
-const LABEL_WIDTH = 68;
 
 const MENU_ITEM_CLASS =
   "group flex w-full cursor-pointer items-center gap-3.5 rounded-2xl px-3 py-3 text-left transition-colors duration-150 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background";
@@ -105,7 +102,6 @@ export function TopNavBar({
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
   const shouldRestoreFocus = useRef(true);
   const activeIndex = controlledIndex ?? localIndex;
-  const reducedMotion = useReducedMotion();
 
   const handleOpenMenu = () => {
     shouldRestoreFocus.current = true;
@@ -124,13 +120,10 @@ export function TopNavBar({
 
   return (
     <>
-      <motion.nav
-        initial={reducedMotion ? false : { scale: 0.9, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ type: "spring", stiffness: 300, damping: 26 }}
+      <nav
         aria-label="Top Navigation"
         className={cn(
-          "fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-30 mx-auto flex h-14 w-fit max-w-[calc(100vw-1.5rem)] items-center space-x-0.5 rounded-full border border-border bg-card p-1.5 shadow-lg sm:top-4 sm:h-[52px] sm:space-x-1 sm:p-2",
+          "fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-30 mx-auto flex h-14 w-fit max-w-[calc(100vw-1.5rem)] items-center space-x-0.5 rounded-full border border-border bg-card p-1.5 shadow-md sm:top-4 sm:h-[52px] sm:space-x-1 sm:p-2",
           className,
         )}
       >
@@ -163,30 +156,11 @@ export function TopNavBar({
                   isActive && "scale-110",
                 )}
               />
-              <motion.div
-                initial={false}
-                animate={{
-                  width: isActive ? LABEL_WIDTH : 0,
-                  opacity: isActive ? 1 : 0,
-                  marginLeft: isActive ? 8 : 0,
-                }}
-                transition={
-                  reducedMotion
-                    ? { duration: 0 }
-                    : {
-                        width: { type: "spring", stiffness: 350, damping: 32 },
-                        opacity: { duration: 0.19 },
-                      }
-                }
-                className="hidden max-w-[68px] items-center overflow-hidden sm:flex"
-              >
-                <span
-                  className="select-none overflow-ellipsis whitespace-nowrap text-xs font-medium"
-                  title={item.label}
-                >
+              {isActive ? (
+                <span className="ml-2 hidden select-none whitespace-nowrap text-xs font-medium sm:inline">
                   {item.label}
                 </span>
-              </motion.div>
+              ) : null}
             </Button>
           );
         })}
@@ -218,7 +192,7 @@ export function TopNavBar({
             className="motion-safe:transition-transform motion-safe:duration-200"
           />
         </Button>
-      </motion.nav>
+      </nav>
 
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
         <SheetContent
