@@ -25,10 +25,10 @@ export function VoteButton({
   className?: string;
   onVoteChange?: (change: VoteChange) => void;
 }) {
-  const { votedUrls, votes: voteCounts, status } = useDirectory();
+  const { weekVotedUrls, votes: voteCounts, status } = useDirectory();
   const [pending, setPending] = useState(false);
 
-  const voted = !preview && votedUrls.includes(site.url);
+  const voted = !preview && weekVotedUrls.includes(site.url);
   const votes = preview ? 0 : (voteCount ?? voteCounts[site.url] ?? 0);
   const waiting = pending || status === "loading";
 

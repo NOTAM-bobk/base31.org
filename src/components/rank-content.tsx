@@ -10,7 +10,7 @@ import {
   RotateCw,
   Trophy,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { categoryVisuals } from "@/components/category-visuals";
 import { SiteFavicon } from "@/components/site-favicon";
 import { VoteButton, type VoteChange } from "@/components/vote-button";
@@ -22,7 +22,12 @@ import {
   useAllSites,
   useDirectory,
 } from "@/lib/directory-store";
-import { formatRankWeekRange, rankWeekIndexAt, selectWeekVotes } from "@/lib/rank-weeks";
+import {
+  formatRankWeekRange,
+  rankWeekIndexAt,
+  selectWeekVotes,
+  useCurrentRankWeek,
+} from "@/lib/rank-weeks";
 import { siteHost } from "@/lib/site-url";
 import { cn } from "@/lib/utils";
 
@@ -189,12 +194,22 @@ function RankRow({
 export function RankContent() {
   const reducedMotion = useReducedMotion();
   const allSites = useAllSites();
-  const { votedUrls, votes, weeklyVotes, status, error } = useDirectory();
+  const { weekVotedUrls, votes, weeklyVotes, status, error } = useDirectory();
   const [selectedWeek, setSelectedWeek] = useState(() => rankWeekIndexAt(Date.now()));
   const [showAll, setShowAll] = useState(false);
   const [announcement, setAnnouncement] = useState("");
 
-  const currentWeek = rankWeekIndexAt(Date.now());
+  const currentWeek = useCurrentRankWeek();
+  const lastCurrentWeek = useRef(currentWeek);
+  useEffect(() => {
+    if (lastCurrentWeek.current === currentWeek) return;
+    const previous = lastCurrentWeek.current;
+    lastCurrentWeek.current = currentWeek;
+    // If the visitor was watching the live week, follow it into the new week.
+    setSelectedWeek((selected) =>
+      selected === previous ? currentWeek : Math.min(selected, currentWeek),
+    );
+  }, [currentWeek]);
   const week = Math.min(Math.max(0, selectedWeek), currentWeek);
   const isCurrentWeek = week === currentWeek;
   const totalWeeks = currentWeek + 1;
@@ -210,7 +225,7 @@ export function RankContent() {
   );
 
   const ranked = useMemo(() => {
-    const current = rankSites(allSites, weekVotes, votedUrls);
+    const current = rankSites(allSites, weekVotes, weekVotedUrls);
     if (week === 0) return current;
     const previous = rankSites(allSites, previousVotes);
     const previousPositions = new Map(previous.map((entry) => [entry.site.url, entry.rank]));
@@ -218,7 +233,7 @@ export function RankContent() {
       const previousRank = previousPositions.get(entry.site.url) ?? entry.rank;
       return { ...entry, baseRank: previousRank, movement: previousRank - entry.rank };
     });
-  }, [allSites, weekVotes, votedUrls, week, previousVotes]);
+  }, [allSites, weekVotes, weekVotedUrls, week, previousVotes]);
 
   const weekVoteTotal = useMemo(
     () => Object.values(weekVotes).reduce((sum, count) => sum + count, 0),
@@ -239,7 +254,7 @@ export function RankContent() {
       currentWeek,
       currentWeek,
     );
-    const next = rankSites(allSites, currentVotes, current.votedUrls).find(
+    const next = rankSites(allSites, currentVotes, current.weekVotedUrls).find(
       (item) => item.site.url === entry.site.url,
     );
     if (!next) return;
@@ -332,7 +347,7 @@ export function RankContent() {
           </div>
           <p
             className="mt-1.5 truncate text-xs tabular-nums text-muted-foreground"
-            title="Every week is a 7-day window counted from launch."
+            title="Every week is a 7-day window counted from launch. Dates are shown in UTC."
           >
             <span>{formatRankWeekRange(week)}</span>
             <span className="mx-1.5 text-muted-foreground/40" aria-hidden="true">

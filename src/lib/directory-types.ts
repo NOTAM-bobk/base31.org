@@ -36,8 +36,10 @@ export type DirectoryData = {
   votes: Record<string, number>;
   /** Vote totals inside each launch-based 7-day window, keyed by week index. */
   weeklyVotes: WeeklyVoteMap;
-  /** URLs this browser's visitor has voted for. */
+  /** URLs this browser's visitor has an active vote for, across all weeks. */
   votedUrls: string[];
+  /** URLs this browser's visitor has voted for in the open week. */
+  weekVotedUrls: string[];
   /** Sites added by every visitor, newest first. */
   submissions: UserSubmission[];
   /** Submission ids added by this browser's visitor. */

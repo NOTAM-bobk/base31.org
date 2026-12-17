@@ -147,6 +147,7 @@ describe("directory API route", () => {
         workerJson({
           votes: { [NO_SLASH_URL]: 3 },
           votedUrls: [],
+          weekVotedUrls: [`${NO_SLASH_URL}/`],
           submissions: [],
           mySubmissionIds: [],
           weeklyVotes: {
@@ -161,6 +162,7 @@ describe("directory API route", () => {
           voted: true,
           votes: 3,
           votedUrls: [`${NO_SLASH_URL}/`],
+          weekVotedUrls: [`${NO_SLASH_URL}/`],
           week: 12,
           weekVotes: 2,
         }),
@@ -175,11 +177,13 @@ describe("directory API route", () => {
     expect(stateResponse.status).toBe(200);
     const state = (await stateResponse.json()) as {
       weeklyVotes: Record<string, Record<string, number>>;
+      weekVotedUrls: string[];
     };
     expect(state.weeklyVotes).toEqual({
       "0": { [NO_SLASH_URL]: 2 },
       "2": { [SITE_URL]: 1 },
     });
+    expect(state.weekVotedUrls).toEqual([NO_SLASH_URL]);
 
     const voteResponse = await handleDirectoryRequest(
       postRequest({ action: "toggle-vote", url: NO_SLASH_URL }),
@@ -191,6 +195,7 @@ describe("directory API route", () => {
       votes: 3,
       week: 12,
       weekVotes: 2,
+      weekVotedUrls: [`${NO_SLASH_URL}/`],
     });
   });
 

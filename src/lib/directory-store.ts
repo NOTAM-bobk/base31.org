@@ -38,6 +38,7 @@ const EMPTY_DATA: DirectoryData = {
   votes: {},
   weeklyVotes: {},
   votedUrls: [],
+  weekVotedUrls: [],
   submissions: [],
   mySubmissionIds: [],
 };
@@ -125,10 +126,18 @@ function parseDirectoryData(value: unknown): DirectoryData {
     submissionIds.has(id),
   );
 
+  const votedUrls = uniqueStrings(record["votedUrls"], MAX_VOTES_PER_VOTER);
+  const rawWeekVoted = record["weekVotedUrls"];
+  const weekVotedUrls = uniqueStrings(
+    Array.isArray(rawWeekVoted) ? rawWeekVoted : votedUrls,
+    MAX_VOTES_PER_VOTER,
+  );
+
   return {
     votes,
     weeklyVotes,
-    votedUrls: uniqueStrings(record["votedUrls"], MAX_VOTES_PER_VOTER),
+    votedUrls,
+    weekVotedUrls,
     submissions,
     mySubmissionIds,
   };
@@ -229,17 +238,22 @@ export async function retryDirectory(): Promise<void> {
   await loadDirectory({ force: true });
 }
 
-/** Toggle this visitor's vote and return the saved shared total. */
+/** Toggle this visitor's vote for the open week and return the saved shared total. */
 export async function toggleVote(siteUrl: string): Promise<ToggleVoteResult> {
   const before = currentState;
   if (before.status === "loading") {
     return { ok: false, error: "Voting is still loading. Try again in a moment." };
   }
 
-  const wasVoted = before.votedUrls.includes(siteUrl);
+  const wasVotedThisWeek = before.weekVotedUrls.includes(siteUrl);
+  const wasVotedEver = before.votedUrls.includes(siteUrl);
   const previousCount = before.votes[siteUrl] ?? 0;
-  const nextVoted = !wasVoted;
-  const optimisticCount = Math.max(0, previousCount + (nextVoted ? 1 : -1));
+  const nextVoted = !wasVotedThisWeek;
+  // Voting again for a site supported in a closed week keeps the active total
+  // the same. Only the open-week count rises.
+  const optimisticCount = nextVoted
+    ? previousCount + (wasVotedEver ? 0 : 1)
+    : Math.max(0, previousCount - 1);
   const currentWeek = rankWeekIndexAt(Date.now());
   const beforeWeekVotes = selectWeekVotes(
     before.weeklyVotes,
@@ -249,14 +263,22 @@ export async function toggleVote(siteUrl: string): Promise<ToggleVoteResult> {
   );
   const optimisticWeekCount = Math.max(0, (beforeWeekVotes[siteUrl] ?? 0) + (nextVoted ? 1 : -1));
 
-  const withSite = (base: DirectoryState, voted: boolean, count: number): DirectoryState => {
-    const votedUrls = voted
+  const withSite = (
+    base: DirectoryState,
+    voted: boolean,
+    votedEver: boolean,
+    count: number,
+  ): DirectoryState => {
+    const votedUrls = votedEver
       ? Array.from(new Set([...base.votedUrls, siteUrl]))
       : base.votedUrls.filter((url) => url !== siteUrl);
+    const weekVotedUrls = voted
+      ? Array.from(new Set([...base.weekVotedUrls, siteUrl]))
+      : base.weekVotedUrls.filter((url) => url !== siteUrl);
     const votes = { ...base.votes };
     if (count > 0) votes[siteUrl] = count;
     else delete votes[siteUrl];
-    return { ...base, votedUrls, votes };
+    return { ...base, votedUrls, weekVotedUrls, votes };
   };
 
   const replaceWeekCount = (
@@ -275,7 +297,7 @@ export async function toggleVote(siteUrl: string): Promise<ToggleVoteResult> {
   };
 
   setState({
-    ...withSite(before, nextVoted, optimisticCount),
+    ...withSite(before, nextVoted, nextVoted, optimisticCount),
     weeklyVotes: replaceWeekCount(
       before.weeklyVotes,
       currentWeek,
@@ -303,7 +325,7 @@ export async function toggleVote(siteUrl: string): Promise<ToggleVoteResult> {
         : optimisticCount;
 
     // Keep this visitor's voted URLs in app URL form; the backend may normalize URLs.
-    let nextState = withSite(currentState, voted, votes);
+    let nextState = withSite(currentState, voted, voted, votes);
     const rawWeek = body["week"];
     const rawWeekVotes = body["weekVotes"];
     if (
@@ -336,7 +358,7 @@ export async function toggleVote(siteUrl: string): Promise<ToggleVoteResult> {
 
     return { ok: true, voted, votes };
   } catch (error) {
-    const rolledBack = withSite(currentState, wasVoted, previousCount);
+    const rolledBack = withSite(currentState, wasVotedThisWeek, wasVotedEver, previousCount);
     const weeklyVotes = { ...currentState.weeklyVotes };
     const beforeWeek = before.weeklyVotes[currentWeek];
     if (beforeWeek) weeklyVotes[currentWeek] = beforeWeek;
@@ -409,7 +431,12 @@ export function resetDirectoryStoreForTests(
   autoLoad = options.autoLoad ?? false;
   inFlight = null;
   loaded = !autoLoad;
-  const data: DirectoryData = { ...EMPTY_DATA, ...(options.data ?? {}) };
+  const provided = options.data ?? {};
+  const data: DirectoryData = {
+    ...EMPTY_DATA,
+    ...provided,
+    weekVotedUrls: provided.weekVotedUrls ?? provided.votedUrls ?? [],
+  };
   currentState = autoLoad
     ? { ...LOADING_STATE, ...data, status: "loading", error: null }
     : { status: "ready", ...data, error: null };
@@ -420,6 +447,10 @@ export function resetDirectoryStoreForTests(
 export function setDirectoryForTests(data: Partial<DirectoryData>) {
   autoLoad = false;
   loaded = true;
-  currentState = { ...currentState, ...data, status: "ready", error: null };
+  const next: Partial<DirectoryData> = { ...data };
+  if (next.weekVotedUrls === undefined && next.votedUrls !== undefined) {
+    next.weekVotedUrls = next.votedUrls;
+  }
+  currentState = { ...currentState, ...next, status: "ready", error: null };
   notify();
 }

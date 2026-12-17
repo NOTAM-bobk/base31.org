@@ -1,9 +1,8 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { LAUNCHED_AT_MS } from "@/lib/launch-time";
+import { RANK_WEEK_MS } from "@/lib/rank-weeks";
 import { DirectoryStore } from "../../worker/directory-api.js";
-
-const LAUNCHED_AT_MS = Date.parse("2026-09-20T21:30:38.000Z");
-const RANK_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const VOTER_A = "11111111-1111-4111-8111-111111111111";
 const VOTER_B = "22222222-2222-4222-8222-222222222222";
 const DESCRIPTION = "A small game about a dusty robot and its many hats.";
@@ -118,6 +117,88 @@ describe("DirectoryStore worker", () => {
       weeklyVotes: Record<string, Record<string, number>>;
     };
     expect(state.weeklyVotes).toEqual({ "3": { "https://aidimedimebaby.video/": 1 } });
+  });
+
+  it("uses the same launch-based week boundaries as the app", async () => {
+    vi.useFakeTimers();
+    const { store, ready } = createStore();
+    await ready();
+
+    vi.setSystemTime(LAUNCHED_AT_MS + 5 * RANK_WEEK_MS - 1);
+    const beforeBoundary = await postJson(store, "/vote", {
+      voterId: VOTER_A,
+      siteUrl: "https://aidimedimebaby.video",
+    });
+    await expect(beforeBoundary.json()).resolves.toMatchObject({ ok: true, week: 4 });
+
+    vi.setSystemTime(LAUNCHED_AT_MS + 5 * RANK_WEEK_MS);
+    const atBoundary = await postJson(store, "/vote", {
+      voterId: VOTER_A,
+      siteUrl: "https://krillion.me",
+    });
+    await expect(atBoundary.json()).resolves.toMatchObject({ ok: true, week: 5 });
+  });
+
+  it("keeps closed-week totals final when a visitor votes again in a later week", async () => {
+    vi.useFakeTimers();
+    const siteUrl = "https://aidimedimebaby.video/";
+    vi.setSystemTime(LAUNCHED_AT_MS + 1_000);
+    const { store, ready } = createStore();
+    await ready();
+
+    const firstVote = await postJson(store, "/vote", { voterId: VOTER_A, siteUrl });
+    await expect(firstVote.json()).resolves.toMatchObject({
+      ok: true,
+      voted: true,
+      votes: 1,
+      week: 0,
+      weekVotes: 1,
+      weekVotedUrls: [siteUrl],
+    });
+
+    // Jump to week 2 with no request in between. The mutation itself must freeze week 0 first.
+    vi.setSystemTime(LAUNCHED_AT_MS + 2 * RANK_WEEK_MS + 5_000);
+    const secondVote = await postJson(store, "/vote", { voterId: VOTER_A, siteUrl });
+    await expect(secondVote.json()).resolves.toMatchObject({
+      ok: true,
+      voted: true,
+      votes: 1,
+      week: 2,
+      weekVotes: 1,
+      weekVotedUrls: [siteUrl],
+    });
+
+    type VoteState = {
+      votes: Record<string, number>;
+      weeklyVotes: Record<string, Record<string, number>>;
+      votedUrls: string[];
+      weekVotedUrls: string[];
+    };
+    let state = (await (await getState(store, VOTER_A)).json()) as VoteState;
+    expect(state.votes).toEqual({ [siteUrl]: 1 });
+    expect(state.weeklyVotes).toEqual({
+      "0": { [siteUrl]: 1 },
+      "2": { [siteUrl]: 1 },
+    });
+    expect(state.weekVotedUrls).toEqual([siteUrl]);
+    expect(state.votedUrls).toEqual([siteUrl]);
+
+    // Removing the open-week vote must leave the closed week alone.
+    const unvote = await postJson(store, "/vote", { voterId: VOTER_A, siteUrl });
+    await expect(unvote.json()).resolves.toMatchObject({
+      ok: true,
+      voted: false,
+      votes: 0,
+      week: 2,
+      weekVotes: 0,
+      weekVotedUrls: [],
+    });
+
+    state = (await (await getState(store, VOTER_A)).json()) as VoteState;
+    expect(state.votes).toEqual({});
+    expect(state.weeklyVotes).toEqual({ "0": { [siteUrl]: 1 } });
+    expect(state.weekVotedUrls).toEqual([]);
+    expect(state.votedUrls).toEqual([]);
   });
 
   it("keeps existing boolean votes and places them in the current week", async () => {

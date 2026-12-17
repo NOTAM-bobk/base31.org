@@ -163,11 +163,16 @@ function parseStatePayload(body: unknown): DirectoryData {
   const votedUrls = uniqueStrings(record["votedUrls"], MAX_VOTES_PER_VOTER).map((url) =>
     resolveListedUrl(url, lookup),
   );
+  const rawWeekVoted = record["weekVotedUrls"];
+  const weekVotedUrls = (
+    Array.isArray(rawWeekVoted) ? uniqueStrings(rawWeekVoted, MAX_VOTES_PER_VOTER) : votedUrls
+  ).map((url) => resolveListedUrl(url, lookup));
 
   return {
     votes,
     weeklyVotes,
     votedUrls: uniqueStrings(votedUrls, MAX_VOTES_PER_VOTER),
+    weekVotedUrls: uniqueStrings(weekVotedUrls, MAX_VOTES_PER_VOTER),
     submissions,
     mySubmissionIds,
   };
@@ -262,6 +267,11 @@ export async function handleDirectoryRequest(request: Request): Promise<Response
           ...(week !== null ? { week } : {}),
           ...(weekVotes !== null ? { weekVotes } : {}),
           votedUrls: uniqueStrings(workerBody["votedUrls"], MAX_VOTES_PER_VOTER),
+          ...(Array.isArray(workerBody["weekVotedUrls"])
+            ? {
+                weekVotedUrls: uniqueStrings(workerBody["weekVotedUrls"], MAX_VOTES_PER_VOTER),
+              }
+            : {}),
         },
         200,
         setCookie,

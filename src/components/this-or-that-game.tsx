@@ -16,7 +16,12 @@ import { SiteFavicon } from "@/components/site-favicon";
 import { getCategoriesForSite } from "@/data/categories";
 import { rankSites, type DirectorySite } from "@/data/rank";
 import { getDirectoryState, toggleVote, useAllSites, useDirectory } from "@/lib/directory-store";
-import { formatRankWeekRange, rankWeekIndexAt, selectWeekVotes } from "@/lib/rank-weeks";
+import {
+  formatRankWeekRange,
+  rankWeekIndexAt,
+  selectWeekVotes,
+  useCurrentRankWeek,
+} from "@/lib/rank-weeks";
 import { siteHost } from "@/lib/site-url";
 import { duelPairKey, pickDuelPair, type DuelPair } from "@/lib/this-or-that";
 import { cn } from "@/lib/utils";
@@ -179,7 +184,7 @@ function ChoiceCard({
 
 export function ThisOrThatGame({ onClose }: { onClose: () => void }) {
   const allSites = useAllSites();
-  const { votedUrls, votes, weeklyVotes, status } = useDirectory();
+  const { weekVotedUrls, votes, weeklyVotes, status } = useDirectory();
   const reducedMotion = useReducedMotion();
   const [pair, setPair] = useState<DuelPair | null>(null);
   const [round, setRound] = useState(1);
@@ -214,14 +219,14 @@ export function ThisOrThatGame({ onClose }: { onClose: () => void }) {
       ?.focus({ preventScroll: true });
   }, [pair, round]);
 
-  const currentWeek = rankWeekIndexAt(Date.now());
+  const currentWeek = useCurrentRankWeek();
   const weekVotes = useMemo(
     () => selectWeekVotes(weeklyVotes, votes, currentWeek, currentWeek),
     [weeklyVotes, votes, currentWeek],
   );
   const leaders = useMemo(
-    () => rankSites(allSites, weekVotes, votedUrls).slice(0, 5),
-    [allSites, weekVotes, votedUrls],
+    () => rankSites(allSites, weekVotes, weekVotedUrls).slice(0, 5),
+    [allSites, weekVotes, weekVotedUrls],
   );
 
   const handlePick = useCallback(
@@ -235,11 +240,11 @@ export function ThisOrThatGame({ onClose }: { onClose: () => void }) {
       setErrorMessage(null);
       const week = rankWeekIndexAt(Date.now());
       const votesBefore = selectWeekVotes(before.weeklyVotes, before.votes, week, week);
-      const beforeEntry = rankSites(allSites, votesBefore, before.votedUrls).find(
+      const beforeEntry = rankSites(allSites, votesBefore, before.weekVotedUrls).find(
         (entry) => entry.site.url === site.url,
       );
 
-      if (before.votedUrls.includes(site.url)) {
+      if (before.weekVotedUrls.includes(site.url)) {
         setOutcome({
           side,
           site,
@@ -265,7 +270,7 @@ export function ThisOrThatGame({ onClose }: { onClose: () => void }) {
 
       const after = getDirectoryState();
       const votesAfter = selectWeekVotes(after.weeklyVotes, after.votes, week, week);
-      const afterEntry = rankSites(allSites, votesAfter, after.votedUrls).find(
+      const afterEntry = rankSites(allSites, votesAfter, after.weekVotedUrls).find(
         (entry) => entry.site.url === site.url,
       );
       setOutcome({
@@ -377,7 +382,7 @@ export function ThisOrThatGame({ onClose }: { onClose: () => void }) {
                     locked={locked}
                     outcomeSide={outcomeSide}
                     pendingSide={pendingSide}
-                    voted={votedUrls.includes(pair[0].url)}
+                    voted={weekVotedUrls.includes(pair[0].url)}
                     onPick={(side) => void handlePick(side)}
                   />
 
@@ -398,7 +403,7 @@ export function ThisOrThatGame({ onClose }: { onClose: () => void }) {
                     locked={locked}
                     outcomeSide={outcomeSide}
                     pendingSide={pendingSide}
-                    voted={votedUrls.includes(pair[1].url)}
+                    voted={weekVotedUrls.includes(pair[1].url)}
                     onPick={(side) => void handlePick(side)}
                   />
 

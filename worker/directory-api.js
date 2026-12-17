@@ -183,6 +183,14 @@ export class DirectoryStore {
         state.submissions = [];
         changed = true;
       }
+      if (
+        !state.closedWeeks ||
+        typeof state.closedWeeks !== "object" ||
+        Array.isArray(state.closedWeeks)
+      ) {
+        state.closedWeeks = {};
+        changed = true;
+      }
 
       // Older votes were stored as `true`. Keep every vote and place it in the
       // week this migration first runs, so totals stay the same and week 1 of
@@ -208,6 +216,7 @@ export class DirectoryStore {
       }
 
       this.state = state;
+      if (this.freezeClosedWeeks(Date.now())) changed = true;
       if (changed && stored !== undefined) await ctx.storage.put("state", state);
     });
   }
@@ -216,34 +225,72 @@ export class DirectoryStore {
     await this.ctx.storage.put("state", this.state);
   }
 
-  getWeeklyVotes() {
-    const weeklyVotes = {};
+  /**
+   * Snapshot each finished week once, so a new-week vote or unvote can never
+   * rewrite a closed week's standings.
+   */
+  freezeClosedWeeks(now = Date.now()) {
+    const currentWeek = rankWeekIndex(now);
+    const pending = {};
     for (const [siteUrl, voters] of Object.entries(this.state.votes)) {
       for (const timestamp of Object.values(voters)) {
+        if (typeof timestamp !== "number") continue;
         const week = rankWeekIndex(timestamp);
-        weeklyVotes[week] ||= {};
-        weeklyVotes[week][siteUrl] = (weeklyVotes[week][siteUrl] || 0) + 1;
+        if (week >= currentWeek || this.state.closedWeeks[week]) continue;
+        pending[week] ||= {};
+        pending[week][siteUrl] = (pending[week][siteUrl] || 0) + 1;
+      }
+    }
+    let changed = false;
+    for (const [weekKey, totals] of Object.entries(pending)) {
+      const week = Number(weekKey);
+      const frozen = { ...(this.state.closedWeeks[week] || {}) };
+      for (const [siteUrl, count] of Object.entries(totals)) {
+        if (!frozen[siteUrl]) frozen[siteUrl] = count;
+      }
+      this.state.closedWeeks[week] = frozen;
+      changed = true;
+    }
+    return changed;
+  }
+
+  getWeeklyVotes(now = Date.now()) {
+    this.freezeClosedWeeks(now);
+    const weeklyVotes = {};
+    for (const [rawWeek, totals] of Object.entries(this.state.closedWeeks)) {
+      const week = Number(rawWeek);
+      if (!Number.isInteger(week) || week < 0) continue;
+      weeklyVotes[week] = { ...totals };
+    }
+    const currentWeek = rankWeekIndex(now);
+    for (const [siteUrl, voters] of Object.entries(this.state.votes)) {
+      let count = 0;
+      for (const timestamp of Object.values(voters)) {
+        if (typeof timestamp === "number" && rankWeekIndex(timestamp) === currentWeek) count += 1;
+      }
+      if (count > 0) {
+        weeklyVotes[currentWeek] ||= {};
+        weeklyVotes[currentWeek][siteUrl] = (weeklyVotes[currentWeek][siteUrl] || 0) + count;
       }
     }
     return weeklyVotes;
   }
 
-  getWeekVotesForSite(siteUrl, week) {
-    const voters = this.state.votes[siteUrl] || {};
-    let count = 0;
-    for (const timestamp of Object.values(voters)) {
-      if (rankWeekIndex(timestamp) === week) count += 1;
-    }
-    return count;
+  getWeekVotedUrls(voterId, week) {
+    return Object.keys(this.state.votes).filter((siteUrl) => {
+      const timestamp = this.state.votes[siteUrl]?.[voterId];
+      return typeof timestamp === "number" && rankWeekIndex(timestamp) === week;
+    });
   }
 
-  getState(voterId) {
+  getState(voterId, now = Date.now()) {
     const votes = {};
     for (const [siteUrl, voters] of Object.entries(this.state.votes)) {
       const count = Object.keys(voters).length;
       if (count > 0) votes[siteUrl] = count;
     }
-    const weeklyVotes = this.getWeeklyVotes();
+    const weeklyVotes = this.getWeeklyVotes(now);
+    const currentWeek = rankWeekIndex(now);
     const submissions = [...this.state.submissions]
       .sort((a, b) => b.createdAt - a.createdAt)
       .slice(0, MAX_SUBMISSIONS)
@@ -271,23 +318,40 @@ export class DirectoryStore {
     const mySubmissionIds = this.state.submissions
       .filter((submission) => submission.voterId === voterId)
       .map((submission) => submission.id);
-    return { votes, weeklyVotes, submissions, votedUrls, mySubmissionIds };
+    return {
+      votes,
+      weeklyVotes,
+      submissions,
+      votedUrls,
+      weekVotedUrls: this.getWeekVotedUrls(voterId, currentWeek),
+      mySubmissionIds,
+    };
   }
 
   async toggleVote(voterId, siteUrl) {
-    const existingVoters = this.state.votes[siteUrl] || {};
     const now = Date.now();
+    const currentWeek = rankWeekIndex(now);
+    // Archive any week that ended before this mutation.
+    this.freezeClosedWeeks(now);
+    const existingVoters = this.state.votes[siteUrl] || {};
+    const existingTimestamp = existingVoters[voterId];
+    const existingWeek =
+      typeof existingTimestamp === "number" ? rankWeekIndex(existingTimestamp) : null;
     let voted;
 
-    if (existingVoters[voterId]) {
+    if (existingWeek === currentWeek) {
       delete existingVoters[voterId];
       voted = false;
       if (Object.keys(existingVoters).length === 0) delete this.state.votes[siteUrl];
     } else {
-      const myVotes = Object.values(this.state.votes).filter((voters) => voters[voterId]).length;
-      if (myVotes >= MAX_VOTES_PER_VOTER) {
-        return errorResponse("vote_limit", 429);
+      if (!existingTimestamp) {
+        const myVotes = Object.values(this.state.votes).filter((voters) => voters[voterId]).length;
+        if (myVotes >= MAX_VOTES_PER_VOTER) {
+          return errorResponse("vote_limit", 429);
+        }
       }
+      // A vote from an earlier week stays in that week's archived tally. This
+      // visitor can now cast a fresh vote for the open week.
       this.state.votes[siteUrl] = { ...existingVoters, [voterId]: now };
       voted = true;
     }
@@ -296,9 +360,17 @@ export class DirectoryStore {
 
     const voters = this.state.votes[siteUrl] || {};
     const votedUrls = Object.keys(this.state.votes).filter((url) => this.state.votes[url][voterId]);
-    const week = rankWeekIndex(now);
-    const weekVotes = this.getWeekVotesForSite(siteUrl, week);
-    return json({ ok: true, voted, votes: Object.keys(voters).length, votedUrls, week, weekVotes });
+    const weeklyVotes = this.getWeeklyVotes(now);
+    const weekVotes = weeklyVotes[currentWeek]?.[siteUrl] || 0;
+    return json({
+      ok: true,
+      voted,
+      votes: Object.keys(voters).length,
+      votedUrls,
+      weekVotedUrls: this.getWeekVotedUrls(voterId, currentWeek),
+      week: currentWeek,
+      weekVotes,
+    });
   }
 
   async addSubmission(body, voterId) {
@@ -414,7 +486,9 @@ export class DirectoryStore {
     if (request.method === "GET" && url.pathname === "/state") {
       const voterId = readVoterId(url.searchParams.get("voter"));
       if (!voterId) return errorResponse("invalid_voter", 400);
-      return json(this.getState(voterId));
+      const now = Date.now();
+      if (this.freezeClosedWeeks(now)) await this.save();
+      return json(this.getState(voterId, now));
     }
 
     if (request.method === "POST" && url.pathname === "/vote") {

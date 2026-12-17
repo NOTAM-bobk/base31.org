@@ -1,9 +1,9 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RankContent } from "@/components/rank-content";
 import { resetDirectoryStoreForTests } from "@/lib/directory-store";
 import { LAUNCHED_AT_MS } from "@/lib/launch-time";
-import { formatRankWeekRange, RANK_WEEK_MS } from "@/lib/rank-weeks";
+import { formatRankWeekRange, RANK_WEEK_MS, rankWeekIndexAt } from "@/lib/rank-weeks";
 
 const COAT_CHECK_URL = "https://milly.one/the-coat-check";
 const DUST_URL = "https://crokocat.com/game/dustbot/";
@@ -140,6 +140,49 @@ describe("Rank voting", () => {
       "Bulin 47 AI Video Generator",
     ]);
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("shows an earlier week's vote as not yet voted in the open week", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(LAUNCHED_AT_MS + 4 * RANK_WEEK_MS + 60_000);
+    const currentWeek = rankWeekIndexAt(Date.now());
+    resetDirectoryStoreForTests({
+      data: {
+        votes: { [COAT_CHECK_URL]: 1 },
+        votedUrls: [COAT_CHECK_URL],
+        weekVotedUrls: [],
+        weeklyVotes: { [currentWeek - 1]: { [COAT_CHECK_URL]: 1 } },
+      },
+    });
+
+    render(<RankContent />);
+
+    expect(
+      screen.getByRole("button", { name: "Vote for The Coat Check, 0 votes" }),
+    ).toHaveAttribute("aria-pressed", "false");
+    expect(screen.queryByRole("button", { name: /Remove your vote/ })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Previous week" }));
+
+    expect(screen.getByText("Top in week 4")).toBeInTheDocument();
+    expect(
+      screen.getByText("1 vote for The Coat Check. Voting is closed for this week."),
+    ).toBeInTheDocument();
+  });
+
+  it("rolls the live week over at the boundary while the page stays open", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(LAUNCHED_AT_MS + 3 * RANK_WEEK_MS - 1_000);
+
+    render(<RankContent />);
+    expect(screen.getByText("Week 3")).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(2_000);
+    });
+
+    expect(screen.getByText("Week 4")).toBeInTheDocument();
+    expect(screen.getByText("This week")).toBeInTheDocument();
   });
 
   it("restores shared totals and this visitor's votes from the backend", async () => {

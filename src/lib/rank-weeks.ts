@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import type { VoteMap, WeeklyVoteMap } from "@/data/rank";
 import { LAUNCHED_AT_MS } from "@/lib/launch-time";
 
@@ -24,6 +25,41 @@ const YEAR_FORMATTER = new Intl.DateTimeFormat("en-US", {
 export function rankWeekIndexAt(timeMs: number, launchedAtMs: number = LAUNCHED_AT_MS): number {
   if (!Number.isFinite(timeMs) || timeMs <= launchedAtMs) return 0;
   return Math.floor((timeMs - launchedAtMs) / RANK_WEEK_MS);
+}
+
+/**
+ * Current zero-based week for components. It refreshes at the next week
+ * boundary and when the tab becomes visible again, so an open tab does not keep
+ * showing yesterday's "this week" after the window closes.
+ */
+export function useCurrentRankWeek(): number {
+  const [week, setWeek] = useState(() => rankWeekIndexAt(Date.now()));
+
+  useEffect(() => {
+    let timer: number | undefined;
+    const sync = () => {
+      if (timer !== undefined) window.clearTimeout(timer);
+      const now = Date.now();
+      const index = rankWeekIndexAt(now);
+      setWeek(index);
+      const nextStart = LAUNCHED_AT_MS + (index + 1) * RANK_WEEK_MS;
+      timer = window.setTimeout(sync, Math.max(1000, nextStart - now + 250));
+    };
+    const onVisible = () => {
+      if (document.visibilityState === "visible") sync();
+    };
+
+    sync();
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", sync);
+    return () => {
+      if (timer !== undefined) window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", sync);
+    };
+  }, []);
+
+  return week;
 }
 
 export function rankWeekWindow(
