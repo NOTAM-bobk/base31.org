@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "framer-motion";
 import {
@@ -101,11 +101,22 @@ export function TopNavBar({
 }) {
   const [localIndex, setLocalIndex] = useState(defaultIndex);
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuTriggerRef = useRef<HTMLButtonElement>(null);
+  const shouldRestoreFocus = useRef(true);
   const activeIndex = controlledIndex ?? localIndex;
   const reducedMotion = useReducedMotion();
 
-  const closeMenu = () => setMenuOpen(false);
+  const handleOpenMenu = () => {
+    shouldRestoreFocus.current = true;
+    setMenuOpen(true);
+  };
+  // Link clicks leave the page, so do not pull focus back to the trigger.
+  const closeMenu = () => {
+    shouldRestoreFocus.current = false;
+    setMenuOpen(false);
+  };
   const handleSearch = () => {
+    shouldRestoreFocus.current = false;
     setMenuOpen(false);
     onSearch?.();
   };
@@ -180,13 +191,14 @@ export function TopNavBar({
         })}
 
         <Button
+          ref={menuTriggerRef}
           variant="ghost"
           type="button"
           aria-label="Open menu"
           aria-haspopup="dialog"
           aria-expanded={menuOpen}
           title="More"
-          onClick={() => setMenuOpen(true)}
+          onClick={handleOpenMenu}
           className={cn(
             "relative flex h-11 min-w-[44px] items-center justify-center rounded-full px-2.5 py-2 transition-[color,background-color,transform,scale] duration-200 motion-safe:active:scale-95 sm:h-10 sm:px-3 [&_svg]:size-[21px] sm:[&_svg]:size-[22px]",
             menuOpen ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted",
@@ -207,6 +219,10 @@ export function TopNavBar({
           side="right"
           showCloseButton={false}
           overlayClassName="bg-black/45 backdrop-blur-[2px]"
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            if (shouldRestoreFocus.current) menuTriggerRef.current?.focus();
+          }}
           className="flex w-[88vw] max-w-[23rem] flex-col gap-0 border-l border-border bg-background p-0 shadow-2xl sm:max-w-[24rem]"
         >
           <SheetHeader className="flex flex-row items-center justify-between gap-3 space-y-0 border-b border-border px-5 py-4 text-left sm:px-6">

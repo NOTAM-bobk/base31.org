@@ -65,10 +65,12 @@ describe("three-dot side menu", () => {
   it("closes the side menu from its close button", async () => {
     render(<TopNavBar />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
+    const trigger = screen.getByRole("button", { name: "Open menu" });
+    fireEvent.click(trigger);
     expect(screen.getByRole("dialog", { name: "Newbase" })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Close menu" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(trigger).toHaveFocus();
   });
 });
