@@ -3,23 +3,23 @@ import { ChevronRight } from "lucide-react";
 import { useMemo } from "react";
 import { categoryVisuals } from "@/components/category-visuals";
 import { PageBreadcrumbs } from "@/components/page-breadcrumbs";
-import { categories, categoryGroups, getCategoryForSite } from "@/data/categories";
+import { categories, categoryGroups, getCategoriesForSite } from "@/data/categories";
 import { useAllSites } from "@/lib/directory-store";
-import { cn } from "@/lib/utils";
 
 export function CategoriesContent({ showBackLink = false }: { showBackLink?: boolean }) {
   const allSites = useAllSites();
   const counts = useMemo(() => {
     const next: Record<string, number> = {};
     for (const site of allSites) {
-      const slug = getCategoryForSite(site)?.slug;
-      if (slug) next[slug] = (next[slug] ?? 0) + 1;
+      for (const category of getCategoriesForSite(site)) {
+        next[category.slug] = (next[category.slug] ?? 0) + 1;
+      }
     }
     return next;
   }, [allSites]);
 
   return (
-    <main className="mx-auto max-w-6xl px-6 pb-20 pt-24 sm:px-10 sm:pt-28">
+    <main className="mx-auto max-w-6xl px-5 pb-20 pt-24 sm:px-10 sm:pt-28">
       {showBackLink ? (
         <PageBreadcrumbs items={[{ label: "Home", to: "/" }, { label: "Categories" }]} />
       ) : null}
@@ -44,68 +44,71 @@ export function CategoriesContent({ showBackLink = false }: { showBackLink?: boo
       </header>
 
       <div className="rise-in mt-10 space-y-12">
-        {categoryGroups.map((group) => (
-          <section key={group} aria-labelledby={`group-${group}`}>
-            <h2
-              id={`group-${group}`}
-              className="text-sm font-semibold tracking-[-0.01em] text-muted-foreground"
-            >
-              {group}
-            </h2>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {categories
-                .filter((category) => category.group === group)
-                .map((category) => {
+        {categoryGroups.map((group) => {
+          const groupCategories = categories.filter((category) => category.group === group);
+          const groupCount = groupCategories.reduce(
+            (sum, category) => sum + (counts[category.slug] ?? 0),
+            0,
+          );
+          return (
+            <section key={group} aria-labelledby={`group-${group}`}>
+              <div className="flex items-baseline justify-between border-b border-border pb-3">
+                <h2
+                  id={`group-${group}`}
+                  className="text-sm font-semibold tracking-[-0.01em] text-foreground"
+                >
+                  {group}
+                </h2>
+                <span className="text-xs tabular-nums text-muted-foreground">
+                  {groupCount} listings
+                </span>
+              </div>
+              <ul className="grid sm:grid-cols-2 sm:gap-x-10">
+                {groupCategories.map((category) => {
                   const visual = categoryVisuals[category.slug];
                   const Icon = visual.icon;
                   const count = counts[category.slug] ?? 0;
 
                   return (
-                    <Link
-                      key={category.slug}
-                      to="/categories/$slug"
-                      params={{ slug: category.slug }}
-                      className="group flex h-full flex-col rounded-2xl border border-border bg-card p-5 transition-[transform,translate,border-color,box-shadow] duration-300 ease-out hover:border-brand-border/70 hover:shadow-[0_18px_40px_-28px_rgba(91,46,255,0.4)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:hover:-translate-y-1 motion-safe:active:scale-[0.995]"
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <span
-                          className={cn(
-                            "flex size-10 items-center justify-center rounded-xl border motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105",
-                            visual.tileClass,
-                          )}
-                        >
+                    <li key={category.slug} className="border-b border-border/70">
+                      <Link
+                        to="/categories/$slug"
+                        params={{ slug: category.slug }}
+                        className="group flex items-center gap-3.5 rounded-sm py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                      >
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/50">
                           <Icon
-                            className={cn("size-5", visual.iconClass)}
+                            className="size-[18px] text-foreground/70"
                             strokeWidth={1.7}
                             aria-hidden="true"
                           />
                         </span>
-                        <span className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-medium tabular-nums text-muted-foreground">
-                          {count} {count === 1 ? "site" : "sites"}
+                        <span className="min-w-0 flex-1">
+                          <span className="flex items-baseline justify-between gap-3">
+                            <span className="text-[15px] font-semibold text-foreground transition-colors group-hover:text-brand">
+                              {category.name}
+                            </span>
+                            <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                              {count} {count === 1 ? "site" : "sites"}
+                            </span>
+                          </span>
+                          <span className="mt-1 block text-[13px] leading-relaxed text-muted-foreground">
+                            {category.description}
+                          </span>
                         </span>
-                      </div>
-
-                      <h3 className="mt-4 text-[15px] font-semibold tracking-[-0.015em] text-foreground">
-                        {category.name}
-                      </h3>
-                      <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
-                        {category.description}
-                      </p>
-
-                      <span className="mt-auto inline-flex items-center gap-0.5 pt-4 text-xs font-semibold text-muted-foreground transition-colors group-hover:text-brand">
-                        Browse
                         <ChevronRight
-                          className="size-3.5 transition-transform motion-safe:group-hover:translate-x-0.5"
+                          className="size-4 shrink-0 text-muted-foreground/40 transition-transform group-hover:translate-x-0.5 group-hover:text-brand"
                           strokeWidth={2}
                           aria-hidden="true"
                         />
-                      </span>
-                    </Link>
+                      </Link>
+                    </li>
                   );
                 })}
-            </div>
-          </section>
-        ))}
+              </ul>
+            </section>
+          );
+        })}
       </div>
     </main>
   );

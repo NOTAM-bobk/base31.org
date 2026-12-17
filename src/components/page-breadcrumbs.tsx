@@ -12,6 +12,7 @@ type CrumbTarget =
   | "/"
   | "/categories"
   | "/blog"
+  | "/about"
   | "/privacy"
   | "/terms"
   | "/cookies"
@@ -52,6 +53,12 @@ function CrumbLink({ item }: { item: LinkedCrumb }) {
     case "/blog":
       return (
         <Link to="/blog" activeOptions={CRUMB_ACTIVE_OPTIONS} className={LINK_CLASS}>
+          {item.label}
+        </Link>
+      );
+    case "/about":
+      return (
+        <Link to="/about" activeOptions={CRUMB_ACTIVE_OPTIONS} className={LINK_CLASS}>
           {item.label}
         </Link>
       );

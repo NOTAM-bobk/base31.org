@@ -400,17 +400,52 @@ export function getCategory(slug: string) {
   return categoriesBySlug.get(slug as CategorySlug);
 }
 
-export function getCategoryForSite(site: Site & { category?: string }) {
-  const slug = site.category ?? categoryAssignments[site.url];
-  return slug ? categoriesBySlug.get(slug as CategorySlug) : undefined;
+type SiteCategoryInfo = { category?: string; categories?: readonly string[] };
+
+type SiteWithCategories = Site & SiteCategoryInfo;
+
+/** Maximum number of collections a single listing can belong to. */
+export const MAX_CATEGORIES_PER_SITE = 3;
+
+/** Valid, unique category slugs for a site. The first one is the primary category. */
+export function getCategorySlugsForSite(site: SiteCategoryInfo & { url?: string }): CategorySlug[] {
+  const raw: readonly string[] =
+    Array.isArray(site.categories) && site.categories.length > 0
+      ? site.categories
+      : site.category
+        ? [site.category]
+        : site.url && categoryAssignments[site.url]
+          ? [categoryAssignments[site.url]!]
+          : [];
+  const slugs: CategorySlug[] = [];
+  for (const value of raw) {
+    if (categoriesBySlug.has(value as CategorySlug) && !slugs.includes(value as CategorySlug)) {
+      slugs.push(value as CategorySlug);
+    }
+  }
+  return slugs;
+}
+
+/** Every category a site belongs to, in display order (primary first). */
+export function getCategoriesForSite(site: SiteWithCategories) {
+  return getCategorySlugsForSite(site)
+    .map((slug) => categoriesBySlug.get(slug))
+    .filter((category): category is Category => Boolean(category));
+}
+
+export function getCategoryForSite(site: SiteWithCategories) {
+  return getCategoriesForSite(site)[0];
 }
 
 export function getSitesForCategory(slug: CategorySlug) {
-  return sites.filter((site) => categoryAssignments[site.url] === slug);
+  return sites.filter((site) => getCategorySlugsForSite(site).includes(slug));
 }
 
-export function getSitesForCategoryFrom(allSites: Site[], slug: CategorySlug) {
-  return allSites.filter((site) => getCategoryForSite(site)?.slug === slug);
+export function getSitesForCategoryFrom<T extends SiteCategoryInfo & { url?: string }>(
+  allSites: readonly T[],
+  slug: CategorySlug,
+): T[] {
+  return allSites.filter((site) => getCategorySlugsForSite(site).includes(slug));
 }
 
 export function getCategoryCount(slug: CategorySlug) {

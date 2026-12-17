@@ -288,7 +288,7 @@ const link = (gl: WebGL2RenderingContext): Program | null => {
 };
 
 const Aurora = ({
-  colorStops = ["#5227FF", "#7cff67", "#5227FF"],
+  colorStops = ["#DC2626", "#FDBA74", "#DC2626"],
   amplitude = 1,
   blend = 0.5,
   speed = 1,
@@ -321,7 +321,7 @@ const Aurora = ({
         ? stops
         : stops.length === 1
           ? [stops[0] ?? "", stops[0] ?? ""]
-          : ["#5227FF", "#7cff67"],
+          : ["#DC2626", "#FDBA74"],
     amplitude: Math.max(0, amplitude),
     blend: clamp(blend, 0, 1),
     speed,

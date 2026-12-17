@@ -39,6 +39,12 @@ export function getSitemapEntries(): SitemapEntry[] {
       priority: "1.0",
     },
     {
+      path: "/about",
+      lastmod: latestContentDate,
+      changefreq: "monthly",
+      priority: "0.6",
+    },
+    {
       path: "/submit",
       lastmod: latestContentDate,
       changefreq: "monthly",

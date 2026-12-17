@@ -31,10 +31,11 @@ describe("App routing", () => {
     expect(matches.at(-1)?.routeId).toBe("/api/directory");
   });
 
-  it("matches the blog, legal pages and category pages", () => {
+  it("matches the blog, about, legal pages and category pages", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
 
     expect(router.matchRoutes("/blog").at(-1)?.routeId).toBe("/blog/");
+    expect(router.matchRoutes("/about").at(-1)?.routeId).toBe("/about");
     expect(router.matchRoutes("/blog/why-you-vote-before-you-submit").at(-1)?.routeId).toBe(
       "/blog/$slug",
     );

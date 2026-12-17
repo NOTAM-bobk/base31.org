@@ -94,6 +94,7 @@ describe("sitemap", () => {
     const paths = getSitemapEntries().map((entry) => entry.path);
 
     expect(paths).toContain("/");
+    expect(paths).toContain("/about");
     expect(paths).toContain("/submit");
     expect(paths).toContain("/categories");
     expect(paths).toContain("/blog");

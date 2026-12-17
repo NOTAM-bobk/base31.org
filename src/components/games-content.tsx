@@ -1,7 +1,8 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { Brain, Dices, Flame, Scale, Sparkles, type LucideIcon } from "lucide-react";
-import { useCallback, useRef, useState } from "react";
+import { Brain, Dices, Flame, Scale, Sparkles, Swords, type LucideIcon } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CommunityChat } from "@/components/community-chat";
+import { ThisOrThatGame } from "@/components/this-or-that-game";
 import { useAllSites } from "@/lib/directory-store";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +13,7 @@ type Game = {
   icon: LucideIcon;
   accent: string;
   available?: boolean;
+  cta?: { label: string; icon: LucideIcon };
 };
 
 const games: Game[] = [
@@ -22,6 +24,7 @@ const games: Game[] = [
     icon: Dices,
     accent: "from-amber-500/15 to-amber-500/0 text-amber-600",
     available: true,
+    cta: { label: "Open a random site", icon: Dices },
   },
   {
     id: "site-tinder",
@@ -32,17 +35,19 @@ const games: Game[] = [
   },
   {
     id: "this-or-that",
-    title: "This or that",
-    description: "Two sites, one choice. Pick your favourite and watch the ranking shift.",
+    title: "This or That",
+    description: "Two sites, one choice. Pick your favorite and watch this week's ranking shift.",
     icon: Scale,
     accent: "from-sky-500/15 to-sky-500/0 text-sky-500",
+    available: true,
+    cta: { label: "Play This or That", icon: Swords },
   },
   {
     id: "website-personality-quiz",
     title: "Website personality quiz",
     description: "A few quick questions to reveal which kind of web browsing soul you are.",
     icon: Brain,
-    accent: "from-violet-500/15 to-violet-500/0 text-violet-500",
+    accent: "from-red-500/15 to-red-500/0 text-red-600 dark:text-red-400",
   },
 ];
 
@@ -57,6 +62,7 @@ function GameCard({
 }) {
   const reducedMotion = useReducedMotion();
   const Icon = game.icon;
+  const CtaIcon = game.cta?.icon ?? Dices;
   const available = Boolean(game.available && onPlay);
 
   return (
@@ -99,8 +105,8 @@ function GameCard({
             onClick={onPlay}
             className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-full bg-foreground text-xs font-semibold text-background transition-[opacity,transform,scale] duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:active:scale-[0.98]"
           >
-            <Dices className="size-3.5" aria-hidden="true" />
-            Open a random site
+            <CtaIcon className="size-3.5" aria-hidden="true" />
+            {game.cta?.label ?? "Play now"}
           </button>
         ) : (
           <button
@@ -120,8 +126,19 @@ function GameCard({
 
 export function GamesContent() {
   const allSites = useAllSites();
+  const reducedMotion = useReducedMotion();
   const [lastPick, setLastPick] = useState<{ name: string; url: string } | null>(null);
+  const [activeGame, setActiveGame] = useState<"this-or-that" | null>(null);
   const lastUrlRef = useRef<string | null>(null);
+  const arenaRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (activeGame !== "this-or-that") return;
+    const node = arenaRef.current;
+    if (node && typeof node.scrollIntoView === "function") {
+      node.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+    }
+  }, [activeGame, reducedMotion]);
 
   const openRandomSite = useCallback(() => {
     if (allSites.length === 0) return;
@@ -134,6 +151,18 @@ export function GamesContent() {
     window.open(pick.url, "_blank", "noopener,noreferrer");
   }, [allSites]);
 
+  const openThisOrThat = useCallback(() => setActiveGame("this-or-that"), []);
+
+  const closeGame = useCallback(() => {
+    setActiveGame(null);
+    window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+  }, [reducedMotion]);
+
+  const gameActions: Record<string, (() => void) | undefined> = {
+    "bored-button": openRandomSite,
+    "this-or-that": openThisOrThat,
+  };
+
   return (
     <main className="mx-auto max-w-6xl px-6 pb-16 sm:px-10">
       <header className="flex flex-col gap-3 pb-10 pt-28 sm:pt-32">
@@ -141,20 +170,28 @@ export function GamesContent() {
           Games
         </h1>
         <p className="max-w-md text-sm leading-relaxed text-muted-foreground sm:max-w-xl sm:text-base">
-          Playful ways to find a new site. Spin the Bored button for a random pick — more games open
-          soon.
+          Playful ways to find a new site. Spin the Bored button for a random pick, or settle a
+          matchup in This or That.
         </p>
       </header>
-      <ul className="grid gap-5 sm:grid-cols-2">
-        {games.map((game, index) => (
-          <GameCard
-            key={game.id}
-            game={game}
-            index={index}
-            onPlay={game.available ? openRandomSite : undefined}
-          />
-        ))}
-      </ul>
+
+      {activeGame === "this-or-that" ? (
+        <div ref={arenaRef} className="scroll-mt-24">
+          <ThisOrThatGame onClose={closeGame} />
+        </div>
+      ) : (
+        <ul className="grid gap-5 sm:grid-cols-2">
+          {games.map((game, index) => (
+            <GameCard
+              key={game.id}
+              game={game}
+              index={index}
+              onPlay={game.available ? gameActions[game.id] : undefined}
+            />
+          ))}
+        </ul>
+      )}
+
       <p aria-live="polite" className="mt-4 min-h-5 text-sm text-muted-foreground">
         {lastPick ? (
           <>

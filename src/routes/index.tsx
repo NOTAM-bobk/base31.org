@@ -73,6 +73,7 @@ function Index() {
   const { tab } = Route.useSearch();
   const navigate = useNavigate();
   const [activeIndex, setActiveIndex] = useState(tab ?? 0);
+  const [searchRequest, setSearchRequest] = useState(0);
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
@@ -90,9 +91,15 @@ function Index() {
     window.scrollTo({ top: 0, behavior: "instant" });
   };
 
+  // The side menu's Search action opens Discover and focuses the directory search.
+  const openSearch = () => {
+    if (activeIndex !== 0) selectTab(0);
+    setSearchRequest((count) => count + 1);
+  };
+
   return (
     <div className="min-h-screen overflow-x-clip bg-background">
-      <TopNavBar activeIndex={activeIndex} onSelect={selectTab} />
+      <TopNavBar activeIndex={activeIndex} onSelect={selectTab} onSearch={openSearch} />
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={activeIndex}
@@ -101,7 +108,9 @@ function Index() {
           {...(reducedMotion ? {} : { exit: { opacity: 0, y: -6 } })}
           transition={{ duration: 0.22, ease: "easeOut" }}
         >
-          {activeIndex === 0 && <DiscoverContent onOpenCategories={() => selectTab(2)} />}
+          {activeIndex === 0 && (
+            <DiscoverContent onOpenCategories={() => selectTab(2)} searchRequest={searchRequest} />
+          )}
           {activeIndex === 1 && <RankContent />}
           {activeIndex === 2 && <CategoriesContent />}
           {activeIndex === 3 && <GamesContent />}

@@ -77,82 +77,82 @@
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(0.995 0.002 286);
-  --foreground: oklch(0.18 0.024 286);
+  --background: oklch(0.99 0.002 75);
+  --foreground: oklch(0.21 0.006 60);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.18 0.024 286);
+  --card-foreground: oklch(0.21 0.006 60);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.18 0.024 286);
-  --primary: oklch(0.2 0.026 286);
-  --primary-foreground: oklch(0.985 0.003 286);
-  --secondary: oklch(0.968 0.007 286);
-  --secondary-foreground: oklch(0.2 0.026 286);
-  --muted: oklch(0.968 0.007 286);
-  --muted-foreground: oklch(0.52 0.03 286);
-  --accent: oklch(0.968 0.007 286);
-  --accent-foreground: oklch(0.2 0.026 286);
+  --popover-foreground: oklch(0.21 0.006 60);
+  --primary: oklch(0.24 0.006 60);
+  --primary-foreground: oklch(0.985 0.002 75);
+  --secondary: oklch(0.965 0.003 75);
+  --secondary-foreground: oklch(0.24 0.006 60);
+  --muted: oklch(0.962 0.003 75);
+  --muted-foreground: oklch(0.46 0.008 60);
+  --accent: oklch(0.962 0.003 75);
+  --accent-foreground: oklch(0.24 0.006 60);
   --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.925 0.012 286);
-  --input: oklch(0.9 0.015 286);
-  --ring: oklch(0.62 0.16 286);
-  --brand: oklch(0.51 0.25 286);
-  --brand-foreground: oklch(0.99 0.005 286);
-  --brand-soft: oklch(0.958 0.028 286);
-  --brand-border: oklch(0.86 0.07 286);
-  --chart-1: oklch(0.646 0.222 41.116);
+  --destructive-foreground: oklch(0.984 0.003 75);
+  --border: oklch(0.905 0.004 75);
+  --input: oklch(0.875 0.005 75);
+  --ring: oklch(0.58 0.22 27.325);
+  --brand: oklch(0.56 0.225 27.325);
+  --brand-foreground: oklch(0.99 0.004 75);
+  --brand-soft: oklch(0.958 0.022 27.325);
+  --brand-border: oklch(0.86 0.07 27.325);
+  --chart-1: oklch(0.56 0.225 27.325);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.984 0.003 247.858);
-  --sidebar-foreground: oklch(0.129 0.042 264.695);
-  --sidebar-primary: oklch(0.208 0.042 265.755);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.968 0.007 247.896);
-  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.704 0.04 256.788);
+  --sidebar: oklch(0.985 0.002 75);
+  --sidebar-foreground: oklch(0.21 0.006 60);
+  --sidebar-primary: oklch(0.56 0.225 27.325);
+  --sidebar-primary-foreground: oklch(0.99 0.004 75);
+  --sidebar-accent: oklch(0.962 0.003 75);
+  --sidebar-accent-foreground: oklch(0.24 0.006 60);
+  --sidebar-border: oklch(0.905 0.004 75);
+  --sidebar-ring: oklch(0.58 0.22 27.325);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: oklch(0.145 0.02 286);
-    --foreground: oklch(0.975 0.005 286);
-    --card: oklch(0.19 0.024 286);
-    --card-foreground: oklch(0.975 0.005 286);
-    --popover: oklch(0.19 0.024 286);
-    --popover-foreground: oklch(0.975 0.005 286);
-    --primary: oklch(0.93 0.008 286);
-    --primary-foreground: oklch(0.2 0.026 286);
-    --secondary: oklch(0.26 0.026 286);
-    --secondary-foreground: oklch(0.975 0.005 286);
-    --muted: oklch(0.25 0.026 286);
-    --muted-foreground: oklch(0.73 0.03 286);
-    --accent: oklch(0.26 0.026 286);
-    --accent-foreground: oklch(0.975 0.005 286);
+    --background: oklch(0.16 0.004 60);
+    --foreground: oklch(0.97 0.003 75);
+    --card: oklch(0.2 0.005 60);
+    --card-foreground: oklch(0.97 0.003 75);
+    --popover: oklch(0.2 0.005 60);
+    --popover-foreground: oklch(0.97 0.003 75);
+    --primary: oklch(0.93 0.004 75);
+    --primary-foreground: oklch(0.22 0.006 60);
+    --secondary: oklch(0.26 0.005 60);
+    --secondary-foreground: oklch(0.97 0.003 75);
+    --muted: oklch(0.25 0.005 60);
+    --muted-foreground: oklch(0.74 0.006 70);
+    --accent: oklch(0.26 0.005 60);
+    --accent-foreground: oklch(0.97 0.003 75);
     --destructive: oklch(0.704 0.191 22.216);
-    --destructive-foreground: oklch(0.984 0.003 247.858);
+    --destructive-foreground: oklch(0.984 0.003 75);
     --border: oklch(1 0 0 / 11%);
     --input: oklch(1 0 0 / 16%);
-    --ring: oklch(0.68 0.15 286);
-    --brand: oklch(0.72 0.16 286);
-    --brand-foreground: oklch(0.16 0.035 286);
-    --brand-soft: oklch(0.25 0.07 286);
-    --brand-border: oklch(0.4 0.12 286);
-    --chart-1: oklch(0.488 0.243 264.376);
+    --ring: oklch(0.68 0.19 27.325);
+    --brand: oklch(0.68 0.2 27.325);
+    --brand-foreground: oklch(0.17 0.02 27.325);
+    --brand-soft: oklch(0.25 0.06 27.325);
+    --brand-border: oklch(0.42 0.12 27.325);
+    --chart-1: oklch(0.68 0.2 27.325);
     --chart-2: oklch(0.696 0.17 162.48);
     --chart-3: oklch(0.769 0.188 70.08);
     --chart-4: oklch(0.627 0.265 303.9);
     --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.208 0.042 265.755);
-    --sidebar-foreground: oklch(0.984 0.003 247.858);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-    --sidebar-accent: oklch(0.279 0.041 260.031);
-    --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
+    --sidebar: oklch(0.2 0.005 60);
+    --sidebar-foreground: oklch(0.97 0.003 75);
+    --sidebar-primary: oklch(0.68 0.2 27.325);
+    --sidebar-primary-foreground: oklch(0.17 0.02 27.325);
+    --sidebar-accent: oklch(0.26 0.005 60);
+    --sidebar-accent-foreground: oklch(0.97 0.003 75);
     --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.551 0.027 264.364);
+    --sidebar-ring: oklch(0.68 0.19 27.325);
   }
 }
 
@@ -163,6 +163,7 @@
 
   html {
     color-scheme: light dark;
+    overscroll-behavior-x: none;
   }
 
   body {
@@ -172,6 +173,7 @@
     font-optical-sizing: auto;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    overscroll-behavior-x: none;
   }
 
   ::selection {
@@ -211,6 +213,67 @@
   }
 }
 
+@keyframes launch-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Footer launch-badge ticker. Groups are identical and sit flush at the seam. */
+.launch-marquee {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 1.75rem,
+    #000 calc(100% - 1.75rem),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 1.75rem,
+    #000 calc(100% - 1.75rem),
+    transparent 100%
+  );
+}
+
+.launch-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: launch-marquee 100s linear infinite;
+  will-change: transform;
+}
+
+.launch-marquee-group {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2.75rem;
+  padding: 1rem 0 1rem 2.75rem;
+}
+
+.launch-marquee-set {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2rem;
+}
+
+/* Pause on hover or focus, or keep it stopped after the pause button is toggled. */
+.launch-marquee:hover .launch-marquee-track,
+.launch-marquee:focus-within .launch-marquee-track,
+.launch-marquee[data-paused="true"] .launch-marquee-track {
+  animation-play-state: paused;
+}
+
+/* On keyboard focus, snap to the start so the first accessible badges are visible. */
+.launch-marquee:has(:focus-visible) .launch-marquee-track {
+  animation: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
@@ -237,5 +300,42 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .launch-marquee {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .launch-marquee-toggle {
+    display: none;
+  }
+
+  .launch-marquee-track {
+    width: 100%;
+    animation: none;
+    transform: none;
+  }
+
+  .launch-marquee-group {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem 1.5rem;
+    width: 100%;
+    padding: 0.75rem 1rem;
+  }
+
+  .launch-marquee-group[data-clone="true"],
+  .launch-marquee-set:not([data-first="true"]) {
+    display: none;
+  }
+
+  .launch-marquee-set {
+    flex-shrink: 1;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem 1.5rem;
+    width: 100%;
+    min-width: 0;
   }
 }

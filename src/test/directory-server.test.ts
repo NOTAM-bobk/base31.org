@@ -41,6 +41,7 @@ function submitBody(overrides: Record<string, unknown> = {}) {
     url: SITE_URL,
     description: DESCRIPTION,
     category: "design",
+    categories: ["design"],
     ...SUBMIT_FIELDS,
     ...overrides,
   };
@@ -137,6 +138,65 @@ describe("directory API route", () => {
       `https://newbase-api.mathclass.uk/state?voter=${VOTER_B}`,
       expect.any(Object),
     );
+  });
+
+  it("maps weekly vote totals onto listed URLs and passes week details from vote responses", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        workerJson({
+          votes: { [NO_SLASH_URL]: 3 },
+          votedUrls: [],
+          weekVotedUrls: [`${NO_SLASH_URL}/`],
+          submissions: [],
+          mySubmissionIds: [],
+          weeklyVotes: {
+            "0": { [`${NO_SLASH_URL}/`]: 2 },
+            "2": { [SITE_URL]: 1 },
+          },
+        }),
+      )
+      .mockResolvedValueOnce(
+        workerJson({
+          ok: true,
+          voted: true,
+          votes: 3,
+          votedUrls: [`${NO_SLASH_URL}/`],
+          weekVotedUrls: [`${NO_SLASH_URL}/`],
+          week: 12,
+          weekVotes: 2,
+        }),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const stateResponse = await handleDirectoryRequest(
+      new Request("https://newbase.test/api/directory", {
+        headers: { cookie: `nb_voter=${VOTER_A}` },
+      }),
+    );
+    expect(stateResponse.status).toBe(200);
+    const state = (await stateResponse.json()) as {
+      weeklyVotes: Record<string, Record<string, number>>;
+      weekVotedUrls: string[];
+    };
+    expect(state.weeklyVotes).toEqual({
+      "0": { [NO_SLASH_URL]: 2 },
+      "2": { [SITE_URL]: 1 },
+    });
+    expect(state.weekVotedUrls).toEqual([NO_SLASH_URL]);
+
+    const voteResponse = await handleDirectoryRequest(
+      postRequest({ action: "toggle-vote", url: NO_SLASH_URL }),
+    );
+    expect(voteResponse.status).toBe(200);
+    await expect(voteResponse.json()).resolves.toMatchObject({
+      ok: true,
+      voted: true,
+      votes: 3,
+      week: 12,
+      weekVotes: 2,
+      weekVotedUrls: [`${NO_SLASH_URL}/`],
+    });
   });
 
   it("returns a friendly error when the shared backend is unavailable", async () => {
@@ -243,6 +303,7 @@ describe("directory API route", () => {
       url: SITE_URL,
       description: DESCRIPTION,
       category: "design",
+      categories: ["design"],
       maker: "Maya Chen",
       pricing: "free",
       tags: ["design", "community"],
@@ -281,6 +342,7 @@ describe("directory API route", () => {
       url: SITE_URL,
       description: DESCRIPTION,
       category: "design",
+      categories: ["design"],
       maker: "Maya Chen",
       email: "maya@example.com",
       pricing: "free",

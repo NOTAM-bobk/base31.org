@@ -14,7 +14,7 @@ import { categoryVisuals } from "@/components/category-visuals";
 import { SiteCard } from "@/components/site-card";
 import { SiteFavicon } from "@/components/site-favicon";
 import { VoteButton } from "@/components/vote-button";
-import { getCategoryForSite } from "@/data/categories";
+import { getCategoriesForSite } from "@/data/categories";
 import { rankSites, type DirectorySite } from "@/data/rank";
 import { retryDirectory, useAllSites, useDirectory } from "@/lib/directory-store";
 import { siteHost } from "@/lib/site-url";
@@ -201,7 +201,8 @@ export function ProfileContent() {
           <ul className="mt-5 space-y-3">
             {votedSites.map((site) => {
               const entry = rankByUrl.get(site.url);
-              const category = getCategoryForSite(site);
+              const siteCategories = getCategoriesForSite(site);
+              const category = siteCategories[0];
               const visual = category ? categoryVisuals[category.slug] : undefined;
               const host = siteHost(site.url);
               return (
@@ -250,6 +251,7 @@ export function ProfileContent() {
                             /
                           </span>
                           {category.name}
+                          {siteCategories.length > 1 ? ` +${siteCategories.length - 1}` : ""}
                         </>
                       ) : null}
                     </p>

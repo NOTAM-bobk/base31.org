@@ -19,7 +19,7 @@ export type BlogPost = {
   topic: string;
   /** Search terms used in article keywords and structured data. */
   tags?: string[];
-  accent: "violet" | "emerald" | "amber" | "sky" | "rose";
+  accent: "red" | "emerald" | "amber" | "sky" | "rose";
   blocks: BlogBlock[];
 };
 
@@ -100,7 +100,7 @@ export const blogPosts: BlogPost[] = [
     author: "Newbase editors",
     authorRole: "Curation desk",
     topic: "Community",
-    accent: "violet",
+    accent: "red",
     blocks: [
       {
         type: "paragraph",
@@ -150,7 +150,7 @@ export const blogPosts: BlogPost[] = [
     authorRole: "Curation desk",
     topic: "SEO",
     tags: ["web directory", "website directory", "seo", "backlinks", "indie web"],
-    accent: "violet",
+    accent: "red",
     blocks: [
       {
         type: "paragraph",
