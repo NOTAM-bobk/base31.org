@@ -1,6 +1,16 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowDown, ArrowUp, ExternalLink, Info, Minus, RotateCw, Trophy } from "lucide-react";
-import { useMemo, useState } from "react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  Info,
+  Minus,
+  RotateCw,
+  Trophy,
+} from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { categoryVisuals } from "@/components/category-visuals";
 import { SiteFavicon } from "@/components/site-favicon";
 import { VoteButton, type VoteChange } from "@/components/vote-button";
@@ -12,24 +22,37 @@ import {
   useAllSites,
   useDirectory,
 } from "@/lib/directory-store";
+import {
+  formatRankWeekRange,
+  rankWeekIndexAt,
+  selectWeekVotes,
+  useCurrentRankWeek,
+} from "@/lib/rank-weeks";
 import { siteHost } from "@/lib/site-url";
 import { cn } from "@/lib/utils";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const COLLAPSED_COUNT = 30;
 
-function MovementBadge({ movement }: { movement: number }) {
+function MovementBadge({ movement, periodLabel }: { movement: number; periodLabel: string }) {
   if (movement === 0) {
     return (
-      <span className="inline-flex h-4 items-center justify-center text-muted-foreground/60">
+      <span
+        className="inline-flex h-4 items-center justify-center text-muted-foreground/60"
+        title={`No change from ${periodLabel}`}
+      >
         <Minus className="size-3" strokeWidth={2.4} aria-hidden="true" />
-        <span className="sr-only">No change</span>
+        <span className="sr-only">No change from {periodLabel}</span>
       </span>
     );
   }
 
   const isUp = movement > 0;
   const Icon = isUp ? ArrowUp : ArrowDown;
+  const places = `${Math.abs(movement)} ${Math.abs(movement) === 1 ? "place" : "places"}`;
+  const description = isUp
+    ? `${places} up from ${periodLabel}`
+    : `${places} down from ${periodLabel}`;
 
   return (
     <span
@@ -37,13 +60,25 @@ function MovementBadge({ movement }: { movement: number }) {
         "inline-flex items-center gap-0.5 text-[11px] font-semibold tabular-nums",
         isUp ? "text-emerald-600 dark:text-emerald-400" : "text-rose-500 dark:text-rose-400",
       )}
+      title={description.charAt(0).toUpperCase() + description.slice(1)}
     >
       <Icon className="size-3" strokeWidth={2.6} aria-hidden="true" />
       {Math.abs(movement)}
+      <span className="sr-only">{description}</span>
+    </span>
+  );
+}
+
+function ClosedWeekVotes({ votes, name }: { votes: number; name: string }) {
+  return (
+    <span
+      className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-border bg-background px-2.5 text-xs font-semibold tabular-nums text-muted-foreground"
+      title="Final total for this week"
+    >
+      <ArrowUp className="size-3.5" strokeWidth={2.4} aria-hidden="true" />
+      <span aria-hidden="true">{votes}</span>
       <span className="sr-only">
-        {isUp
-          ? `${Math.abs(movement)} ${Math.abs(movement) === 1 ? "place" : "places"} up`
-          : `${Math.abs(movement)} ${Math.abs(movement) === 1 ? "place" : "places"} down`}
+        {votes} {votes === 1 ? "vote" : "votes"} for {name}. Voting is closed for this week.
       </span>
     </span>
   );
@@ -52,10 +87,14 @@ function MovementBadge({ movement }: { movement: number }) {
 function RankRow({
   entry,
   animateLayout,
+  canVote,
+  periodLabel,
   onVoteChange,
 }: {
   entry: RankedSite;
   animateLayout: boolean;
+  canVote: boolean;
+  periodLabel: string;
   onVoteChange: (entry: RankedSite, change: VoteChange) => void;
 }) {
   const { site, rank, voted, movement } = entry;
@@ -85,7 +124,7 @@ function RankRow({
         >
           {rank}
         </span>
-        <MovementBadge movement={movement} />
+        <MovementBadge movement={movement} periodLabel={periodLabel} />
       </div>
 
       <SiteFavicon
@@ -138,11 +177,16 @@ function RankRow({
         ) : null}
       </div>
 
-      <VoteButton
-        site={site}
-        className={cn(voted && "ring-2 ring-brand/15 ring-offset-1 ring-offset-card")}
-        onVoteChange={(change) => onVoteChange(entry, change)}
-      />
+      {canVote ? (
+        <VoteButton
+          site={site}
+          voteCount={entry.votes}
+          className={cn(voted && "ring-2 ring-brand/15 ring-offset-1 ring-offset-card")}
+          onVoteChange={(change) => onVoteChange(entry, change)}
+        />
+      ) : (
+        <ClosedWeekVotes votes={entry.votes} name={site.name} />
+      )}
     </motion.li>
   );
 }
@@ -150,17 +194,67 @@ function RankRow({
 export function RankContent() {
   const reducedMotion = useReducedMotion();
   const allSites = useAllSites();
-  const { votedUrls, votes, status, error } = useDirectory();
+  const { weekVotedUrls, votes, weeklyVotes, status, error } = useDirectory();
+  const [selectedWeek, setSelectedWeek] = useState(() => rankWeekIndexAt(Date.now()));
   const [showAll, setShowAll] = useState(false);
   const [announcement, setAnnouncement] = useState("");
 
-  const ranked = useMemo(() => rankSites(allSites, votes, votedUrls), [allSites, votedUrls, votes]);
+  const currentWeek = useCurrentRankWeek();
+  const lastCurrentWeek = useRef(currentWeek);
+  useEffect(() => {
+    if (lastCurrentWeek.current === currentWeek) return;
+    const previous = lastCurrentWeek.current;
+    lastCurrentWeek.current = currentWeek;
+    // If the visitor was watching the live week, follow it into the new week.
+    setSelectedWeek((selected) =>
+      selected === previous ? currentWeek : Math.min(selected, currentWeek),
+    );
+  }, [currentWeek]);
+  const week = Math.min(Math.max(0, selectedWeek), currentWeek);
+  const isCurrentWeek = week === currentWeek;
+  const totalWeeks = currentWeek + 1;
+  const periodLabel = week === 0 ? "the starting order" : "the previous week";
+
+  const weekVotes = useMemo(
+    () => selectWeekVotes(weeklyVotes, votes, week, currentWeek),
+    [weeklyVotes, votes, week, currentWeek],
+  );
+  const previousVotes = useMemo(
+    () => (week > 0 ? selectWeekVotes(weeklyVotes, votes, week - 1, currentWeek) : {}),
+    [weeklyVotes, votes, week, currentWeek],
+  );
+
+  const ranked = useMemo(() => {
+    const current = rankSites(allSites, weekVotes, weekVotedUrls);
+    if (week === 0) return current;
+    const previous = rankSites(allSites, previousVotes);
+    const previousPositions = new Map(previous.map((entry) => [entry.site.url, entry.rank]));
+    return current.map((entry) => {
+      const previousRank = previousPositions.get(entry.site.url) ?? entry.rank;
+      return { ...entry, baseRank: previousRank, movement: previousRank - entry.rank };
+    });
+  }, [allSites, weekVotes, weekVotedUrls, week, previousVotes]);
+
+  const weekVoteTotal = useMemo(
+    () => Object.values(weekVotes).reduce((sum, count) => sum + count, 0),
+    [weekVotes],
+  );
   const visible = showAll ? ranked : ranked.slice(0, COLLAPSED_COUNT);
   const topSite = ranked[0];
 
+  const changeWeek = (next: number) => {
+    setSelectedWeek(Math.max(0, Math.min(currentWeek, next)));
+  };
+
   const handleVoteChange = (entry: RankedSite, change: VoteChange) => {
     const current = getDirectoryState();
-    const next = rankSites(allSites, current.votes, current.votedUrls).find(
+    const currentVotes = selectWeekVotes(
+      current.weeklyVotes,
+      current.votes,
+      currentWeek,
+      currentWeek,
+    );
+    const next = rankSites(allSites, currentVotes, current.weekVotedUrls).find(
       (item) => item.site.url === entry.site.url,
     );
     if (!next) return;
@@ -181,8 +275,8 @@ export function RankContent() {
               Rank
             </h1>
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-              The sites people keep coming back to. Vote for your favorites — the leaderboard moves
-              the moment you do.
+              The sites people keep coming back to, ranked in 7-day windows since launch. Vote for
+              your favorites — this week&apos;s board moves the moment you do.
             </p>
           </div>
 
@@ -192,7 +286,9 @@ export function RankContent() {
                 <Trophy className="size-4" strokeWidth={2} aria-hidden="true" />
               </span>
               <div>
-                <p className="text-[11px] font-medium text-muted-foreground">Leading right now</p>
+                <p className="text-[11px] font-medium text-muted-foreground">
+                  {isCurrentWeek ? "Leading this week" : `Top in week ${week + 1}`}
+                </p>
                 <p className="max-w-40 truncate text-sm font-semibold text-foreground">
                   {topSite.site.name}
                 </p>
@@ -200,11 +296,6 @@ export function RankContent() {
             </div>
           ) : null}
         </div>
-
-        <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground">
-          <Info className="size-3.5 shrink-0" strokeWidth={1.9} aria-hidden="true" />
-          One vote per site. Totals update for every visitor.
-        </p>
       </header>
 
       {status === "error" ? (
@@ -227,12 +318,70 @@ export function RankContent() {
         </div>
       ) : null}
 
+      <section
+        aria-label="Week selector"
+        className="mb-5 flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-2.5 shadow-[0_14px_34px_-30px_rgba(21,19,30,0.55)] sm:p-3"
+      >
+        <button
+          type="button"
+          aria-label="Previous week"
+          disabled={week <= 0}
+          onClick={() => changeWeek(week - 1)}
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-background text-foreground transition-colors hover:border-brand-border hover:bg-brand-soft hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-border disabled:hover:bg-background disabled:hover:text-foreground"
+        >
+          <ChevronLeft className="size-5" strokeWidth={2.2} aria-hidden="true" />
+        </button>
+
+        <div className="min-w-0 text-center" aria-live="polite">
+          <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+            <p className="font-display text-xl font-semibold leading-none tracking-[-0.03em] text-foreground">
+              Week {week + 1}
+            </p>
+            {isCurrentWeek ? (
+              <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand">
+                This week
+              </span>
+            ) : (
+              <span className="text-[11px] font-medium text-muted-foreground">of {totalWeeks}</span>
+            )}
+          </div>
+          <p
+            className="mt-1.5 truncate text-xs tabular-nums text-muted-foreground"
+            title="Every week is a 7-day window counted from launch. Dates are shown in UTC."
+          >
+            <span>{formatRankWeekRange(week)}</span>
+            <span className="mx-1.5 text-muted-foreground/40" aria-hidden="true">
+              /
+            </span>
+            <span>7 days</span>
+          </p>
+        </div>
+
+        <button
+          type="button"
+          aria-label="Next week"
+          disabled={week >= currentWeek}
+          onClick={() => changeWeek(week + 1)}
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-background text-foreground transition-colors hover:border-brand-border hover:bg-brand-soft hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-border disabled:hover:bg-background disabled:hover:text-foreground"
+        >
+          <ChevronRight className="size-5" strokeWidth={2.2} aria-hidden="true" />
+        </button>
+      </section>
+
       <div className="mb-3 flex items-center justify-between gap-4 border-b border-border pb-3 text-xs font-medium text-muted-foreground">
-        <span>Live standings</span>
+        <span>{isCurrentWeek ? "This week's standings" : `Week ${week + 1} standings`}</span>
         <span>
           {ranked.length} {ranked.length === 1 ? "site" : "sites"}
         </span>
       </div>
+
+      {weekVoteTotal === 0 ? (
+        <p className="mb-4 rounded-xl border border-dashed border-border bg-muted/30 px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground">
+          {isCurrentWeek
+            ? "No votes yet this week. Be the first to move the board."
+            : "No votes were recorded in this 7-day window. The list follows the base31.org order."}
+        </p>
+      ) : null}
 
       <p className="sr-only" aria-live="polite">
         {announcement}
@@ -244,6 +393,8 @@ export function RankContent() {
             key={entry.site.url}
             entry={entry}
             animateLayout={!reducedMotion}
+            canVote={isCurrentWeek}
+            periodLabel={periodLabel}
             onVoteChange={handleVoteChange}
           />
         ))}

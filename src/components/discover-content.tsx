@@ -355,7 +355,13 @@ function PromisingDirectories({ sites: rowSites }: { sites: DirectorySite[] }) {
   );
 }
 
-export function DiscoverContent({ onOpenCategories }: { onOpenCategories: () => void }) {
+export function DiscoverContent({
+  onOpenCategories,
+  searchRequest = 0,
+}: {
+  onOpenCategories: () => void;
+  searchRequest?: number;
+}) {
   const reducedMotion = useReducedMotion();
   const allSites = useAllSites();
   const { votedUrls, votes } = useDirectory();
@@ -473,7 +479,7 @@ export function DiscoverContent({ onOpenCategories }: { onOpenCategories: () => 
           <Categories counts={categoryCounts} onOpenCategories={onOpenCategories} />
           <PromisingDirectories sites={promisingDirectorySites} />
           {/* No scroll-reveal here: this grid is taller than the viewport on mobile. */}
-          <SiteDirectory sites={allSites} />
+          <SiteDirectory sites={allSites} searchRequest={searchRequest} />
         </motion.div>
       </main>
     </>

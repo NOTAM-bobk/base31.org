@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { SiteDirectory } from "@/components/site-directory";
 import type { DirectorySite } from "@/data/rank";
@@ -130,6 +130,16 @@ describe("directory search and filters", () => {
     expect(screen.getAllByRole("article")).toHaveLength(1);
     expect(screen.getByRole("link", { name: "TypingTest.si" })).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Showing 1 of 5 sites");
+  });
+
+  it("focuses the search field when the nav menu asks for search", async () => {
+    const { rerender } = render(<SiteDirectory sites={SAMPLE_SITES} />);
+    const search = screen.getByRole("searchbox", { name: "Search sites" });
+    expect(search).not.toHaveFocus();
+
+    rerender(<SiteDirectory sites={SAMPLE_SITES} searchRequest={1} />);
+
+    await waitFor(() => expect(search).toHaveFocus());
   });
 
   it("shows 7 sites first and loads 10 more on each Load more click", () => {
