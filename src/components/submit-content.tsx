@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  Bot,
   Check,
   Info,
   Link2,
@@ -15,6 +16,7 @@ import {
 import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { categoryVisuals } from "@/components/category-visuals";
 import { PageBreadcrumbs } from "@/components/page-breadcrumbs";
+import { SiteBadgeEmbedCard } from "@/components/site-badge";
 import { SiteCard } from "@/components/site-card";
 import { VoteButton } from "@/components/vote-button";
 import { categories, getCategory, getCategoryForSite, type CategorySlug } from "@/data/categories";
@@ -30,8 +32,10 @@ import {
 } from "@/lib/directory-store";
 import {
   canonicalUrlKey,
+  evaluateDescriptionQuality,
   normalizeSubmissionUrl,
   SITE_DESCRIPTION_MAX,
+  SITE_DESCRIPTION_MIN_WORDS,
   SITE_NAME_MAX,
   siteHost,
   titleFromHost,
@@ -42,13 +46,23 @@ import {
   CATEGORIES_MAX,
   CONTACT_EMAIL_MAX,
   countSupportVotes,
+  DEFAULT_SITE_LANGUAGE,
   isSitePricing,
+  LAUNCH_YEAR_MAX,
+  LAUNCH_YEAR_MIN,
+  MAKER_URL_MAX,
+  normalizeLaunchYear,
+  normalizeMakerUrl,
   parseTags,
   PRICING_OPTIONS,
+  SITE_LANGUAGES,
   SUBMITTER_NAME_MAX,
   TAGS_MAX,
   TAGS_MIN,
   validateContactEmail,
+  validateLanguage,
+  validateLaunchYear,
+  validateMakerUrl,
   validatePricing,
   validateSubmitterName,
   validateTags,
@@ -75,6 +89,9 @@ type FieldErrors = {
   description?: string;
   categories?: string;
   maker?: string;
+  makerUrl?: string;
+  language?: string;
+  launchYear?: string;
   email?: string;
   pricing?: string;
   tags?: string;
@@ -290,6 +307,9 @@ function SuccessView({
     submittedAt: submission.createdAt,
     isUserSubmitted: true,
     ...(submission.maker ? { maker: submission.maker } : {}),
+    ...(submission.makerUrl ? { makerUrl: submission.makerUrl } : {}),
+    ...(submission.language ? { language: submission.language } : {}),
+    ...(submission.launchYear !== undefined ? { launchYear: submission.launchYear } : {}),
     ...(submission.pricing ? { pricing: submission.pricing } : {}),
     ...(submission.tags && submission.tags.length > 0 ? { tags: submission.tags } : {}),
   };
@@ -382,6 +402,10 @@ function SuccessView({
           <p className="mb-4 text-sm font-medium text-muted-foreground">Your new card</p>
           <SiteCard site={site} />
         </div>
+
+        <div className="mx-auto mt-8 max-w-xl text-left">
+          <SiteBadgeEmbedCard />
+        </div>
       </motion.section>
     </main>
   );
@@ -398,6 +422,9 @@ export function SubmitContent() {
   const [description, setDescription] = useState("");
   const [selectedCategories, setSelectedCategories] = useState<CategorySlug[]>([]);
   const [maker, setMaker] = useState("");
+  const [makerUrl, setMakerUrl] = useState("");
+  const [language, setLanguage] = useState<string>(DEFAULT_SITE_LANGUAGE);
+  const [launchYear, setLaunchYear] = useState("");
   const [email, setEmail] = useState("");
   const [pricing, setPricing] = useState<SitePricing | "">("");
   const [tagsInput, setTagsInput] = useState("");
@@ -415,6 +442,8 @@ export function SubmitContent() {
   const nameRef = useRef<HTMLInputElement>(null);
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
   const makerRef = useRef<HTMLInputElement>(null);
+  const makerUrlRef = useRef<HTMLInputElement>(null);
+  const launchYearRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const tagsRef = useRef<HTMLInputElement>(null);
 
@@ -423,6 +452,7 @@ export function SubmitContent() {
   const normalizedUrl = normalized.ok ? normalized.url : "";
   const duplicate = normalizedUrl ? findListedSite(normalizedUrl, submissions) : undefined;
   const parsedTags = useMemo(() => parseTags(tagsInput), [tagsInput]);
+  const descriptionQuality = useMemo(() => evaluateDescriptionQuality(description), [description]);
 
   const supportVotes = countSupportVotes(votedUrls, normalizedUrl);
   const remainingVotes = Math.max(0, VOTES_REQUIRED_BEFORE_SUBMIT - supportVotes);
@@ -430,6 +460,8 @@ export function SubmitContent() {
 
   const previewSite = useMemo<DirectorySite>(() => {
     const previewName = name.trim() || (host ? titleFromHost(host) : "Your site");
+    const previewMakerUrl = normalizeMakerUrl(makerUrl);
+    const previewLaunchYear = normalizeLaunchYear(launchYear);
     return {
       name: previewName,
       url: normalizedUrl && !duplicate ? normalizedUrl : "",
@@ -440,6 +472,11 @@ export function SubmitContent() {
         ? { category: selectedCategories[0]!, categories: selectedCategories }
         : {}),
       ...(maker.trim() ? { maker: maker.trim() } : {}),
+      ...(previewMakerUrl ? { makerUrl: previewMakerUrl } : {}),
+      ...(language.trim() ? { language: language.trim() } : {}),
+      ...(previewLaunchYear !== undefined && !validateLaunchYear(previewLaunchYear)
+        ? { launchYear: previewLaunchYear }
+        : {}),
       ...(pricing ? { pricing } : {}),
       ...(parsedTags.length > 0 ? { tags: parsedTags.slice(0, TAGS_MAX) } : {}),
       isUserSubmitted: true,
@@ -448,7 +485,10 @@ export function SubmitContent() {
     description,
     duplicate,
     host,
+    language,
+    launchYear,
     maker,
+    makerUrl,
     name,
     normalizedUrl,
     parsedTags,
@@ -521,8 +561,9 @@ export function SubmitContent() {
     goToStep(1);
   };
 
-  const handlePrefill = async () => {
+  const handlePrefill = async (options?: { metadataOnly?: boolean; openDetails?: boolean }) => {
     if (prefillStatus === "loading" || !normalizedUrl) return;
+    const metadataOnly = options?.metadataOnly === true;
     setPrefillStatus("loading");
     setPrefillMessage("");
     setPrefillError("");
@@ -530,7 +571,10 @@ export function SubmitContent() {
       const response = await fetch("/api/prefill", {
         method: "POST",
         headers: { "content-type": "application/json", accept: "application/json" },
-        body: JSON.stringify({ url: normalizedUrl }),
+        body: JSON.stringify({
+          url: normalizedUrl,
+          ...(metadataOnly ? { metadataOnly: true } : {}),
+        }),
       });
       const payload = (await response.json().catch(() => null)) as PrefillResponse | null;
       if (!payload || payload.ok !== true) {
@@ -547,13 +591,15 @@ export function SubmitContent() {
       setTagsInput(fields.tags.join(", "));
       if (fields.pricing) setPricing(fields.pricing);
       if (fields.maker) setMaker(fields.maker);
+      if (fields.language && !validateLanguage(fields.language)) setLanguage(fields.language);
       setErrors({});
       setPrefillStatus("done");
       setPrefillMessage(
-        `${source === "ai" ? "AI filled" : "Filled"} the form from ${
+        `${metadataOnly ? "Autopilot filled" : source === "ai" ? "AI filled" : "Filled"} the form from ${
           host || "the site"
         }'s metadata. Review it before you continue.`,
       );
+      if (options?.openDetails) goToStep(1);
     } catch (error) {
       setPrefillStatus("error");
       setPrefillError(
@@ -590,11 +636,17 @@ export function SubmitContent() {
   const handleInfoSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const makerError = validateSubmitterName(maker);
+    const makerUrlError = validateMakerUrl(makerUrl);
+    const languageError = validateLanguage(language);
+    const launchYearError = validateLaunchYear(launchYear);
     const emailError = validateContactEmail(email);
     const pricingError = validatePricing(pricing);
     const tagsError = validateTags(parsedTags);
     const nextErrors: FieldErrors = {};
     if (makerError) nextErrors.maker = makerError;
+    if (makerUrlError) nextErrors.makerUrl = makerUrlError;
+    if (languageError) nextErrors.language = languageError;
+    if (launchYearError) nextErrors.launchYear = launchYearError;
     if (emailError) nextErrors.email = emailError;
     if (pricingError) nextErrors.pricing = pricingError;
     if (tagsError) nextErrors.tags = tagsError;
@@ -602,6 +654,8 @@ export function SubmitContent() {
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
       if (makerError) makerRef.current?.focus();
+      else if (makerUrlError) makerUrlRef.current?.focus();
+      else if (launchYearError) launchYearRef.current?.focus();
       else if (emailError) emailRef.current?.focus();
       else if (tagsError) tagsRef.current?.focus();
       return;
@@ -629,6 +683,8 @@ export function SubmitContent() {
 
     setPublishing(true);
     setPublishError("");
+    const normalizedMakerUrl = normalizeMakerUrl(makerUrl);
+    const parsedLaunchYear = normalizeLaunchYear(launchYear);
     const result = await addSubmission({
       name,
       url: urlInput,
@@ -636,6 +692,9 @@ export function SubmitContent() {
       category: selectedCategories[0]!,
       categories: selectedCategories,
       maker,
+      ...(normalizedMakerUrl ? { makerUrl: normalizedMakerUrl } : {}),
+      ...(language.trim() ? { language: language.trim() } : {}),
+      ...(parsedLaunchYear !== undefined ? { launchYear: parsedLaunchYear } : {}),
       email,
       pricing,
       tags: parsedTags,
@@ -660,6 +719,9 @@ export function SubmitContent() {
     setDescription("");
     setSelectedCategories([]);
     setMaker("");
+    setMakerUrl("");
+    setLanguage(DEFAULT_SITE_LANGUAGE);
+    setLaunchYear("");
     setEmail("");
     setPricing("");
     setTagsInput("");
@@ -792,6 +854,53 @@ export function SubmitContent() {
                         </p>
                       ) : null}
                     </div>
+
+                    <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-border bg-muted/30 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                      <div className="flex min-w-0 items-start gap-3">
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-foreground">
+                          <Bot className="size-4" strokeWidth={2} aria-hidden="true" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-foreground">Autopilot</p>
+                          <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                            Fill name, description, collections, tags and language from{" "}
+                            {host || "your link"} metadata, then review the details yourself.
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void handlePrefill({ metadataOnly: true, openDetails: true })
+                        }
+                        disabled={!normalizedUrl || prefillStatus === "loading"}
+                        aria-busy={prefillStatus === "loading" || undefined}
+                        className="inline-flex h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-full border border-foreground bg-foreground px-4 text-sm font-semibold text-background transition-[opacity,transform,scale] duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:cursor-not-allowed disabled:opacity-60 motion-safe:active:scale-95 sm:w-auto"
+                      >
+                        {prefillStatus === "loading" ? (
+                          <Loader2
+                            className="size-4 animate-spin motion-reduce:animate-none"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <Bot className="size-4" strokeWidth={2} aria-hidden="true" />
+                        )}
+                        {prefillStatus === "loading" ? "Reading metadata…" : "Autopilot"}
+                      </button>
+                    </div>
+                    {prefillStatus === "error" && prefillError ? (
+                      <p
+                        role="alert"
+                        className="mt-2.5 flex items-start gap-1.5 text-xs font-medium text-rose-600 dark:text-rose-400"
+                      >
+                        <AlertCircle
+                          className="mt-px size-3.5 shrink-0"
+                          strokeWidth={2}
+                          aria-hidden="true"
+                        />
+                        {prefillError}
+                      </p>
+                    ) : null}
 
                     <StepActions nextLabel="Continue to details" />
                   </form>
@@ -945,13 +1054,51 @@ export function SubmitContent() {
                         />
                         {errors.description ? (
                           <FieldError id="site-description-error" message={errors.description} />
+                        ) : description.trim() ? (
+                          <div
+                            id="site-description-help"
+                            role="status"
+                            aria-live="polite"
+                            className={cn(
+                              "mt-2 text-xs leading-relaxed",
+                              descriptionQuality.ok
+                                ? "text-emerald-700 dark:text-emerald-300"
+                                : "text-amber-700 dark:text-amber-300",
+                            )}
+                          >
+                            <p className="flex items-start gap-1.5 font-medium">
+                              {descriptionQuality.ok ? (
+                                <Check
+                                  className="mt-px size-3.5 shrink-0"
+                                  strokeWidth={2.4}
+                                  aria-hidden="true"
+                                />
+                              ) : (
+                                <AlertCircle
+                                  className="mt-px size-3.5 shrink-0"
+                                  strokeWidth={2}
+                                  aria-hidden="true"
+                                />
+                              )}
+                              {descriptionQuality.ok
+                                ? descriptionQuality.hint
+                                : (descriptionQuality.message ?? descriptionQuality.hint)}
+                            </p>
+                            {!descriptionQuality.ok ? (
+                              <p className="mt-1 pl-5 text-muted-foreground">
+                                {descriptionQuality.qualityWordCount} specific words so far · need
+                                at least {SITE_DESCRIPTION_MIN_WORDS} words and 4 specific ones.
+                              </p>
+                            ) : null}
+                          </div>
                         ) : (
                           <p
                             id="site-description-help"
                             className="mt-2 text-xs leading-relaxed text-muted-foreground"
                           >
-                            One or two plain sentences work best. Tell people what they can do
-                            there.
+                            One or two plain sentences work best. Use at least{" "}
+                            {SITE_DESCRIPTION_MIN_WORDS} real words that say what the site does and
+                            who it is for.
                           </p>
                         )}
                       </div>
@@ -1082,6 +1229,124 @@ export function SubmitContent() {
                           className={fieldClass(Boolean(errors.maker))}
                         />
                         <FieldError id="site-maker-error" message={errors.maker} />
+                      </div>
+
+                      <div>
+                        <div className="flex items-center justify-between gap-3">
+                          <label
+                            htmlFor="site-maker-url"
+                            className="text-sm font-semibold text-foreground"
+                          >
+                            Maker link{" "}
+                            <span className="font-normal text-muted-foreground">(optional)</span>
+                          </label>
+                          <span className="text-xs tabular-nums text-muted-foreground">
+                            {makerUrl.length}/{MAKER_URL_MAX}
+                          </span>
+                        </div>
+                        <input
+                          ref={makerUrlRef}
+                          id="site-maker-url"
+                          name="makerUrl"
+                          type="url"
+                          inputMode="url"
+                          autoComplete="url"
+                          autoCapitalize="none"
+                          spellCheck={false}
+                          maxLength={MAKER_URL_MAX}
+                          placeholder="https://your-portfolio.com"
+                          value={makerUrl}
+                          onChange={(event) => {
+                            setMakerUrl(event.target.value);
+                            clearError("makerUrl");
+                          }}
+                          aria-invalid={Boolean(errors.makerUrl)}
+                          aria-describedby={
+                            errors.makerUrl ? "site-maker-url-error" : "site-maker-url-help"
+                          }
+                          className={fieldClass(Boolean(errors.makerUrl))}
+                        />
+                        {errors.makerUrl ? (
+                          <FieldError id="site-maker-url-error" message={errors.makerUrl} />
+                        ) : (
+                          <p
+                            id="site-maker-url-help"
+                            className="mt-2 text-xs leading-relaxed text-muted-foreground"
+                          >
+                            A portfolio, profile or social link. It is shown on your public card.
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="grid gap-5 sm:grid-cols-2">
+                        <div>
+                          <label
+                            htmlFor="site-language"
+                            className="text-sm font-semibold text-foreground"
+                          >
+                            Main language
+                          </label>
+                          <select
+                            id="site-language"
+                            name="language"
+                            value={language}
+                            onChange={(event) => {
+                              setLanguage(event.target.value);
+                              clearError("language");
+                            }}
+                            aria-invalid={Boolean(errors.language)}
+                            aria-describedby={errors.language ? "site-language-error" : undefined}
+                            className={fieldClass(Boolean(errors.language))}
+                          >
+                            {SITE_LANGUAGES.map((item) => (
+                              <option key={item} value={item}>
+                                {item}
+                              </option>
+                            ))}
+                          </select>
+                          <FieldError id="site-language-error" message={errors.language} />
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="site-launch-year"
+                            className="text-sm font-semibold text-foreground"
+                          >
+                            Launch year{" "}
+                            <span className="font-normal text-muted-foreground">(optional)</span>
+                          </label>
+                          <input
+                            ref={launchYearRef}
+                            id="site-launch-year"
+                            name="launchYear"
+                            type="text"
+                            inputMode="numeric"
+                            autoComplete="off"
+                            maxLength={4}
+                            placeholder={String(LAUNCH_YEAR_MAX - 1)}
+                            value={launchYear}
+                            onChange={(event) => {
+                              setLaunchYear(event.target.value.replace(/[^0-9]/g, ""));
+                              clearError("launchYear");
+                            }}
+                            aria-invalid={Boolean(errors.launchYear)}
+                            aria-describedby={
+                              errors.launchYear ? "site-launch-year-error" : "site-launch-year-help"
+                            }
+                            className={fieldClass(Boolean(errors.launchYear))}
+                          />
+                          {errors.launchYear ? (
+                            <FieldError id="site-launch-year-error" message={errors.launchYear} />
+                          ) : (
+                            <p
+                              id="site-launch-year-help"
+                              className="mt-2 text-xs leading-relaxed text-muted-foreground"
+                            >
+                              Between {LAUNCH_YEAR_MIN} and {LAUNCH_YEAR_MAX}. Leave blank if you
+                              are not sure.
+                            </p>
+                          )}
+                        </div>
                       </div>
 
                       <div>
@@ -1417,6 +1682,29 @@ export function SubmitContent() {
                       </ReviewRow>
                       <ReviewRow label="Description">{description.trim()}</ReviewRow>
                       <ReviewRow label="Made by">{maker.trim()}</ReviewRow>
+                      {makerUrl.trim() ? (
+                        <ReviewRow label="Maker link">
+                          <a
+                            href={normalizeMakerUrl(makerUrl) || makerUrl.trim()}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex max-w-full items-center gap-1.5 rounded-sm font-medium text-brand underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                          >
+                            <span className="truncate">
+                              {normalizeMakerUrl(makerUrl) || makerUrl.trim()}
+                            </span>
+                            <ArrowUpRight
+                              className="size-3.5 shrink-0"
+                              strokeWidth={2}
+                              aria-hidden="true"
+                            />
+                          </a>
+                        </ReviewRow>
+                      ) : null}
+                      <ReviewRow label="Language">{language.trim()}</ReviewRow>
+                      {launchYear.trim() ? (
+                        <ReviewRow label="Launch year">{launchYear.trim()}</ReviewRow>
+                      ) : null}
                       <ReviewRow label="Email">
                         <span className="inline-flex flex-wrap items-center gap-1.5">
                           <span className="break-all">{email.trim()}</span>
@@ -1535,7 +1823,7 @@ export function SubmitContent() {
                 : step === 1
                   ? "Try a few words. The preview updates after every keystroke."
                   : step === 2
-                    ? "Pricing and tags show up on your card."
+                    ? "Pricing, tags, language and more show up on your card."
                     : canPublish
                       ? "Ready when you are. Publish it to the directory."
                       : "Vote for other sites above to unlock publishing."}

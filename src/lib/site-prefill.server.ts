@@ -2,6 +2,7 @@ import { categories, getCategory, type CategorySlug } from "@/data/categories";
 import type { PrefillResponse, PrefillSuggestion } from "@/lib/prefill-types";
 import { isPublicHostname, resolveHostAddresses } from "@/lib/public-host.server";
 import {
+  languageFromLocale,
   normalizeTag,
   parseTags,
   TAGS_MAX,
@@ -18,6 +19,7 @@ import {
   SITE_NAME_MAX,
   SITE_NAME_MIN,
   titleFromHost,
+  validateSiteDescription,
 } from "@/lib/site-url";
 
 const PAGE_TIMEOUT_MS = 9000;
@@ -41,6 +43,7 @@ const PREFERRED_GROQ_MODELS = [
 export type PageMetadata = {
   url: string;
   host: string;
+  htmlLang: string;
   title: string;
   description: string;
   siteName: string;
@@ -282,6 +285,9 @@ export function parsePageMetadata(html: string, url: string): PageMetadata {
 
   const titleMatch = /<title\b[^>]*>([\s\S]*?)<\/title>/i.exec(html);
   const title = cleanText((titleMatch?.[1] ?? "").replace(/<[^>]*>/g, " "));
+  const htmlTag = /<html\b[^>]*>/i.exec(html)?.[0] ?? "";
+  const langMatch = /\blang\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(htmlTag);
+  const htmlLang = cleanText(langMatch?.[1] ?? langMatch?.[2] ?? langMatch?.[3] ?? "");
 
   const jsonLd = collectJsonLd(html);
   const withoutScripts = html
@@ -307,6 +313,7 @@ export function parsePageMetadata(html: string, url: string): PageMetadata {
   return {
     url,
     host,
+    htmlLang,
     title,
     description,
     siteName: siteName || jsonLd.name,
@@ -926,6 +933,20 @@ function chooseDescription(meta: PageMetadata, name: string): string {
   if (description.length > SITE_DESCRIPTION_MAX) {
     description = truncateText(description, SITE_DESCRIPTION_MAX);
   }
+  if (validateSiteDescription(description) !== null) {
+    const subject = name || titleFromHost(meta.host) || meta.host;
+    const fallbacks = [
+      `${subject} offers something new at ${meta.host}. Open the page to see its features and purpose.`,
+      `${subject} is a website at ${meta.host}. Open the site in your browser to discover its features and purpose.`,
+    ];
+    for (const fallback of fallbacks) {
+      const candidate = truncateText(fallback, SITE_DESCRIPTION_MAX);
+      if (validateSiteDescription(candidate) === null) {
+        description = candidate;
+        break;
+      }
+    }
+  }
   return description;
 }
 
@@ -1045,6 +1066,7 @@ export function buildHeuristicPrefill(meta: PageMetadata): PrefillSuggestion {
   const tags = buildTags(meta, primary);
   const pricing = detectPricing(meta);
   const maker = chooseMaker(meta);
+  const language = languageFromLocale(meta.htmlLang);
   return {
     name,
     description,
@@ -1052,6 +1074,7 @@ export function buildHeuristicPrefill(meta: PageMetadata): PrefillSuggestion {
     tags,
     ...(pricing ? { pricing } : {}),
     ...(maker ? { maker } : {}),
+    ...(language ? { language } : {}),
   };
 }
 
@@ -1133,7 +1156,9 @@ function mergeAiSuggestion(
   if (description.length > SITE_DESCRIPTION_MAX) {
     description = truncateText(description, SITE_DESCRIPTION_MAX);
   }
-  if (description.length < SITE_DESCRIPTION_MIN) description = fallback.description;
+  if (description.length < SITE_DESCRIPTION_MIN || validateSiteDescription(description) !== null) {
+    description = fallback.description;
+  }
 
   const rawCategories = Array.isArray(raw["categories"])
     ? raw["categories"]
@@ -1179,6 +1204,7 @@ function mergeAiSuggestion(
     tags: aiTags.length >= TAGS_MIN ? aiTags : fallback.tags,
     ...(pricing ? { pricing } : {}),
     ...(maker ? { maker } : {}),
+    ...(fallback.language ? { language: fallback.language } : {}),
   };
 }
 
@@ -1448,7 +1474,8 @@ export function createPrefillHandler(options: PrefillHandlerOptions = {}) {
       const metadata = parsePageMetadata(page.html, page.finalUrl);
       if (!metadata.host) metadata.host = normalized.host;
       const heuristic = buildHeuristicPrefill(metadata);
-      const ai = await generateWithGroq(metadata, heuristic, fetchImpl);
+      const metadataOnly = body["metadataOnly"] === true;
+      const ai = metadataOnly ? null : await generateWithGroq(metadata, heuristic, fetchImpl);
       return jsonResponse({ ok: true, source: ai ? "ai" : "metadata", fields: ai ?? heuristic });
     } catch {
       return jsonResponse(

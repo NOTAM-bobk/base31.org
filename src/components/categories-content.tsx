@@ -43,7 +43,10 @@ export function CategoriesContent({ showBackLink = false }: { showBackLink?: boo
         </p>
       </header>
 
-      <div className="rise-in mt-10 space-y-12">
+      <p className="mt-4 text-xs text-muted-foreground sm:hidden">
+        Swipe sideways to see all category groups
+      </p>
+      <div className="rise-in no-scrollbar -mx-5 mt-5 flex snap-x snap-mandatory items-start gap-4 overflow-x-auto px-5 pb-2 sm:mx-0 sm:mt-10 sm:block sm:space-y-12 sm:overflow-visible sm:px-0 sm:pb-0">
         {categoryGroups.map((group) => {
           const groupCategories = categories.filter((category) => category.group === group);
           const groupCount = groupCategories.reduce(
@@ -51,7 +54,11 @@ export function CategoriesContent({ showBackLink = false }: { showBackLink?: boo
             0,
           );
           return (
-            <section key={group} aria-labelledby={`group-${group}`}>
+            <section
+              key={group}
+              aria-labelledby={`group-${group}`}
+              className="w-[84vw] max-w-[21rem] shrink-0 snap-start rounded-2xl border border-border bg-card p-4 sm:w-auto sm:max-w-none sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0"
+            >
               <div className="flex items-baseline justify-between border-b border-border pb-3">
                 <h2
                   id={`group-${group}`}
@@ -63,7 +70,7 @@ export function CategoriesContent({ showBackLink = false }: { showBackLink?: boo
                   {groupCount} listings
                 </span>
               </div>
-              <ul className="grid sm:grid-cols-2 sm:gap-x-10">
+              <ul className="grid grid-cols-1 sm:grid-cols-2 sm:gap-x-10">
                 {groupCategories.map((category) => {
                   const visual = categoryVisuals[category.slug];
                   const Icon = visual.icon;

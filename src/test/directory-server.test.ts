@@ -357,6 +357,12 @@ describe("directory API route", () => {
     expect(badTags.status).toBe(400);
     expect(fetchMock).not.toHaveBeenCalled();
 
+    const lowQuality = await handleDirectoryRequest(
+      postRequest(submitBody({ description: "A cool free site for cool free things." })),
+    );
+    expect(lowQuality.status).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
+
     const response = await handleDirectoryRequest(
       postRequest(
         submitBody({
@@ -401,6 +407,68 @@ describe("directory API route", () => {
       note: DESCRIPTION,
       tags: ["design", "community"],
     });
+  });
+
+  it("forwards optional maker link, language and launch year and validates them", async () => {
+    const created = {
+      id: "sub-extra",
+      name: "Milk and Cookies",
+      url: SITE_URL,
+      description: DESCRIPTION,
+      category: "design",
+      categories: ["design"],
+      maker: "Maya Chen",
+      makerUrl: "https://maya.example/work",
+      language: "French",
+      launchYear: 2023,
+      pricing: "free",
+      tags: ["design", "community"],
+      createdAt: 1_700_000_000_000,
+    };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(workerJson({ ok: true, submission: created }, 201))
+      .mockResolvedValueOnce(workerJson({ success: true }, 201));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const response = await handleDirectoryRequest(
+      postRequest(
+        submitBody({
+          makerUrl: "maya.example/work",
+          language: "French",
+          launchYear: "2023",
+        }),
+      ),
+    );
+
+    expect(response.status).toBe(201);
+    await expect(response.json()).resolves.toMatchObject({
+      ok: true,
+      submission: {
+        makerUrl: "https://maya.example/work",
+        language: "French",
+        launchYear: 2023,
+      },
+    });
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("https://newbase-api.mathclass.uk/submit");
+    expect(JSON.parse(String(init.body))).toMatchObject({
+      makerUrl: "https://maya.example/work",
+      language: "French",
+      launchYear: 2023,
+    });
+
+    const invalidCases = [
+      submitBody({ makerUrl: "not a url" }),
+      submitBody({ language: "Klingon" }),
+      submitBody({ launchYear: 1980 }),
+    ];
+    for (const body of invalidCases) {
+      const invalid = await handleDirectoryRequest(postRequest(body));
+      expect(invalid.status).toBe(400);
+      await expect(invalid.json()).resolves.toMatchObject({ error: expect.any(String) });
+    }
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it("keeps a published listing when the base31.org publish fails", async () => {
@@ -647,7 +715,10 @@ describe("directory API route", () => {
       .mockResolvedValueOnce(workerJson({ error: "duplicate", name: "Milk and Cookies" }, 409))
       .mockResolvedValueOnce(workerJson({ error: "submit_limit" }, 429))
       .mockResolvedValueOnce(workerJson({ error: "full" }, 503))
-      .mockResolvedValueOnce(workerJson({ error: "invalid_email" }, 400));
+      .mockResolvedValueOnce(workerJson({ error: "invalid_email" }, 400))
+      .mockResolvedValueOnce(workerJson({ error: "invalid_maker_url" }, 400))
+      .mockResolvedValueOnce(workerJson({ error: "invalid_language" }, 400))
+      .mockResolvedValueOnce(workerJson({ error: "invalid_launch_year" }, 400));
     vi.stubGlobal("fetch", fetchMock);
 
     const gated = await handleDirectoryRequest(postRequest(submitBody()));
@@ -674,10 +745,12 @@ describe("directory API route", () => {
       error: "The directory is not accepting new sites right now.",
     });
 
-    const invalidField = await handleDirectoryRequest(postRequest(submitBody()));
-    expect(invalidField.status).toBe(400);
-    await expect(invalidField.json()).resolves.toEqual({
-      error: "Check your site details and try again.",
-    });
+    for (let index = 0; index < 3; index += 1) {
+      const invalidField = await handleDirectoryRequest(postRequest(submitBody()));
+      expect(invalidField.status).toBe(400);
+      await expect(invalidField.json()).resolves.toEqual({
+        error: "Check your site details and try again.",
+      });
+    }
   });
 });

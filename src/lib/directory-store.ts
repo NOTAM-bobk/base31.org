@@ -222,6 +222,9 @@ export function useAllSites(): DirectorySite[] {
         submissionId: submission.id,
         isMine: mine.has(submission.id),
         ...(submission.maker ? { maker: submission.maker } : {}),
+        ...(submission.makerUrl ? { makerUrl: submission.makerUrl } : {}),
+        ...(submission.language ? { language: submission.language } : {}),
+        ...(submission.launchYear !== undefined ? { launchYear: submission.launchYear } : {}),
         ...(submission.pricing ? { pricing: submission.pricing } : {}),
         ...(submission.tags && submission.tags.length > 0 ? { tags: submission.tags } : {}),
       });

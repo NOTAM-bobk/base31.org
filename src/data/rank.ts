@@ -16,6 +16,9 @@ export type DirectorySite = Site & {
   isMine?: boolean;
   /** Public maker or team name for submitted sites. */
   maker?: string;
+  makerUrl?: string;
+  language?: string;
+  launchYear?: number;
   pricing?: SitePricing;
   tags?: string[];
 };

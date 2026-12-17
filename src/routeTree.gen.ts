@@ -27,6 +27,8 @@ import { Route as ApiImageRouteImport } from './routes/api/image'
 import { Route as ApiNewsletterRouteImport } from './routes/api/newsletter'
 import { Route as ApiPrefillRouteImport } from './routes/api/prefill'
 import { Route as ApiScreenshotRouteImport } from './routes/api/screenshot'
+import { Route as BadgeIndexRouteImport } from './routes/badge/index'
+import { Route as BadgeEmbedRouteImport } from './routes/badge/embed'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
 import { Route as CategoriesIndexRouteImport } from './routes/categories/index'
@@ -122,6 +124,16 @@ const ApiScreenshotRoute = ApiScreenshotRouteImport.update({
   path: '/api/screenshot',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BadgeIndexRoute = BadgeIndexRouteImport.update({
+  id: '/badge/',
+  path: '/badge/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BadgeEmbedRoute = BadgeEmbedRouteImport.update({
+  id: '/badge/embed',
+  path: '/badge/embed',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
   id: '/blog/',
   path: '/blog/',
@@ -162,8 +174,10 @@ export interface FileRoutesByFullPath {
   '/api/newsletter': typeof ApiNewsletterRoute
   '/api/prefill': typeof ApiPrefillRoute
   '/api/screenshot': typeof ApiScreenshotRoute
+  '/badge/embed': typeof BadgeEmbedRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
+  '/badge/': typeof BadgeIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/categories/': typeof CategoriesIndexRoute
 }
@@ -186,8 +200,10 @@ export interface FileRoutesByTo {
   '/api/newsletter': typeof ApiNewsletterRoute
   '/api/prefill': typeof ApiPrefillRoute
   '/api/screenshot': typeof ApiScreenshotRoute
+  '/badge/embed': typeof BadgeEmbedRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
+  '/badge': typeof BadgeIndexRoute
   '/blog': typeof BlogIndexRoute
   '/categories': typeof CategoriesIndexRoute
 }
@@ -211,8 +227,10 @@ export interface FileRoutesById {
   '/api/newsletter': typeof ApiNewsletterRoute
   '/api/prefill': typeof ApiPrefillRoute
   '/api/screenshot': typeof ApiScreenshotRoute
+  '/badge/embed': typeof BadgeEmbedRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
+  '/badge/': typeof BadgeIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/categories/': typeof CategoriesIndexRoute
 }
@@ -237,8 +255,10 @@ export interface FileRouteTypes {
     | '/api/newsletter'
     | '/api/prefill'
     | '/api/screenshot'
+    | '/badge/embed'
     | '/blog/$slug'
     | '/categories/$slug'
+    | '/badge/'
     | '/blog/'
     | '/categories/'
   fileRoutesByTo: FileRoutesByTo
@@ -261,8 +281,10 @@ export interface FileRouteTypes {
     | '/api/newsletter'
     | '/api/prefill'
     | '/api/screenshot'
+    | '/badge/embed'
     | '/blog/$slug'
     | '/categories/$slug'
+    | '/badge'
     | '/blog'
     | '/categories'
   id:
@@ -285,8 +307,10 @@ export interface FileRouteTypes {
     | '/api/newsletter'
     | '/api/prefill'
     | '/api/screenshot'
+    | '/badge/embed'
     | '/blog/$slug'
     | '/categories/$slug'
+    | '/badge/'
     | '/blog/'
     | '/categories/'
   fileRoutesById: FileRoutesById
@@ -310,8 +334,10 @@ export interface RootRouteChildren {
   ApiNewsletterRoute: typeof ApiNewsletterRoute
   ApiPrefillRoute: typeof ApiPrefillRoute
   ApiScreenshotRoute: typeof ApiScreenshotRoute
+  BadgeEmbedRoute: typeof BadgeEmbedRoute
   BlogSlugRoute: typeof BlogSlugRoute
   CategoriesSlugRoute: typeof CategoriesSlugRoute
+  BadgeIndexRoute: typeof BadgeIndexRoute
   BlogIndexRoute: typeof BlogIndexRoute
   CategoriesIndexRoute: typeof CategoriesIndexRoute
 }
@@ -444,6 +470,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiScreenshotRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/badge/': {
+      id: '/badge/'
+      path: '/badge'
+      fullPath: '/badge/'
+      preLoaderRoute: typeof BadgeIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/badge/embed': {
+      id: '/badge/embed'
+      path: '/badge/embed'
+      fullPath: '/badge/embed'
+      preLoaderRoute: typeof BadgeEmbedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/': {
       id: '/blog/'
       path: '/blog'
@@ -494,8 +534,10 @@ const rootRouteChildren: RootRouteChildren = {
   ApiNewsletterRoute: ApiNewsletterRoute,
   ApiPrefillRoute: ApiPrefillRoute,
   ApiScreenshotRoute: ApiScreenshotRoute,
+  BadgeEmbedRoute: BadgeEmbedRoute,
   BlogSlugRoute: BlogSlugRoute,
   CategoriesSlugRoute: CategoriesSlugRoute,
+  BadgeIndexRoute: BadgeIndexRoute,
   BlogIndexRoute: BlogIndexRoute,
   CategoriesIndexRoute: CategoriesIndexRoute,
 }

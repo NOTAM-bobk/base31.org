@@ -56,6 +56,12 @@ export function getSitemapEntries(): SitemapEntry[] {
       changefreq: "weekly",
       priority: "0.8",
     },
+    {
+      path: "/badge",
+      lastmod: latestContentDate,
+      changefreq: "monthly",
+      priority: "0.5",
+    },
     ...categories.map((category) => ({
       path: `/categories/${category.slug}`,
       lastmod: latestContentDate,

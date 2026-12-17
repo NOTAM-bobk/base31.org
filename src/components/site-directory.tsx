@@ -164,40 +164,20 @@ export function SiteDirectory({
         </div>
 
         <div className="mt-3">
-          <div className="relative sm:hidden">
-            <label htmlFor="site-directory-category" className="sr-only">
-              Filter by category
-            </label>
-            <select
-              id="site-directory-category"
-              value={category}
-              onChange={(event) => setCategory(event.target.value as DirectoryCategoryFilter)}
-              className="h-12 w-full appearance-none rounded-xl border border-input bg-background pl-4 pr-10 text-base font-medium text-foreground outline-none transition-[border-color,box-shadow] duration-200 focus:border-brand focus:ring-4 focus:ring-brand/10"
-            >
-              <option value="all">All categories ({queryMatches.length})</option>
-              {categories.map((item) => (
-                <option key={item.slug} value={item.slug}>
-                  {item.name} ({categoryCounts[item.slug] ?? 0})
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-              strokeWidth={2}
-              aria-hidden="true"
-            />
-          </div>
-
           <div
             role="group"
             aria-label="Filter by category"
-            className="hidden flex-wrap gap-1.5 sm:flex"
+            className="no-scrollbar -mx-3 flex snap-x snap-mandatory gap-1.5 overflow-x-auto px-3 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
           >
             <button
               type="button"
               aria-pressed={category === "all"}
               onClick={() => setCategory("all")}
-              className={cn(CHIP_BASE, category === "all" ? CHIP_ACTIVE : CHIP_INACTIVE)}
+              className={cn(
+                CHIP_BASE,
+                "shrink-0 snap-start",
+                category === "all" ? CHIP_ACTIVE : CHIP_INACTIVE,
+              )}
             >
               All
               <span
@@ -219,7 +199,11 @@ export function SiteDirectory({
                   type="button"
                   aria-pressed={active}
                   onClick={() => setCategory(item.slug)}
-                  className={cn(CHIP_BASE, active ? CHIP_ACTIVE : CHIP_INACTIVE)}
+                  className={cn(
+                    CHIP_BASE,
+                    "shrink-0 snap-start",
+                    active ? CHIP_ACTIVE : CHIP_INACTIVE,
+                  )}
                 >
                   {item.name}
                   <span
@@ -234,6 +218,9 @@ export function SiteDirectory({
               );
             })}
           </div>
+          <p className="mt-1.5 px-0.5 text-[11px] text-muted-foreground sm:hidden">
+            Swipe sideways for more categories
+          </p>
         </div>
       </div>
 
@@ -272,7 +259,7 @@ export function SiteDirectory({
         <>
           <div
             id="site-directory-results"
-            className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3"
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3"
           >
             {visibleSites.map((site) => (
               <SiteCard key={site.url} site={site} />

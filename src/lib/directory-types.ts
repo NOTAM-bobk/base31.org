@@ -14,6 +14,9 @@ export type UserSubmission = {
   createdAt: number;
   /** Public display name of the maker or team that submitted the site. */
   maker?: string;
+  makerUrl?: string;
+  language?: string;
+  launchYear?: number;
   pricing?: SitePricing;
   tags?: string[];
 };
@@ -25,6 +28,10 @@ export type NewSubmissionInput = {
   category?: CategorySlug | undefined;
   categories?: CategorySlug[] | undefined;
   maker: string;
+  /** Public link to the maker's portfolio or profile. */
+  makerUrl?: string;
+  language?: string;
+  launchYear?: number;
   /** Kept private. Used only to reach the submitter about the listing. */
   email: string;
   pricing: SitePricing | "";

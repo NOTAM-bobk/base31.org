@@ -2,6 +2,280 @@ export const SITE_NAME_MIN = 2;
 export const SITE_NAME_MAX = 48;
 export const SITE_DESCRIPTION_MIN = 20;
 export const SITE_DESCRIPTION_MAX = 200;
+export const SITE_DESCRIPTION_MIN_WORDS = 5;
+export const SITE_DESCRIPTION_MIN_QUALITY_WORDS = 4;
+
+const DESCRIPTION_STOP_WORDS = new Set([
+  "a",
+  "about",
+  "above",
+  "after",
+  "again",
+  "against",
+  "all",
+  "also",
+  "am",
+  "an",
+  "and",
+  "any",
+  "are",
+  "as",
+  "at",
+  "be",
+  "because",
+  "been",
+  "before",
+  "being",
+  "below",
+  "between",
+  "both",
+  "but",
+  "by",
+  "can",
+  "could",
+  "did",
+  "do",
+  "does",
+  "doing",
+  "down",
+  "during",
+  "each",
+  "few",
+  "for",
+  "from",
+  "further",
+  "had",
+  "has",
+  "have",
+  "having",
+  "he",
+  "her",
+  "here",
+  "hers",
+  "herself",
+  "him",
+  "himself",
+  "his",
+  "how",
+  "if",
+  "in",
+  "into",
+  "is",
+  "it",
+  "its",
+  "itself",
+  "just",
+  "me",
+  "more",
+  "most",
+  "my",
+  "myself",
+  "no",
+  "nor",
+  "not",
+  "now",
+  "of",
+  "off",
+  "on",
+  "once",
+  "only",
+  "or",
+  "other",
+  "our",
+  "ours",
+  "ourselves",
+  "out",
+  "over",
+  "own",
+  "same",
+  "she",
+  "should",
+  "so",
+  "some",
+  "such",
+  "than",
+  "that",
+  "the",
+  "their",
+  "theirs",
+  "them",
+  "themselves",
+  "then",
+  "there",
+  "these",
+  "they",
+  "this",
+  "those",
+  "through",
+  "to",
+  "too",
+  "under",
+  "until",
+  "up",
+  "very",
+  "was",
+  "we",
+  "were",
+  "what",
+  "when",
+  "where",
+  "which",
+  "while",
+  "who",
+  "whom",
+  "why",
+  "will",
+  "with",
+  "would",
+  "you",
+  "your",
+  "yours",
+  "yourself",
+  "yourselves",
+]);
+
+const DESCRIPTION_FILLER_WORDS = new Set([
+  "amazing",
+  "anything",
+  "awesome",
+  "best",
+  "check",
+  "click",
+  "cool",
+  "demo",
+  "discover",
+  "easy",
+  "everything",
+  "example",
+  "explore",
+  "find",
+  "free",
+  "fun",
+  "get",
+  "good",
+  "great",
+  "here",
+  "home",
+  "hub",
+  "incredible",
+  "just",
+  "learn",
+  "look",
+  "made",
+  "make",
+  "makes",
+  "new",
+  "nice",
+  "online",
+  "page",
+  "pages",
+  "placeholder",
+  "platform",
+  "qwerty",
+  "really",
+  "sample",
+  "see",
+  "simple",
+  "site",
+  "sites",
+  "something",
+  "stuff",
+  "test",
+  "testing",
+  "things",
+  "tool",
+  "tools",
+  "try",
+  "ultimate",
+  "use",
+  "using",
+  "visit",
+  "web",
+  "webpage",
+  "webpages",
+  "website",
+  "websites",
+  "world",
+]);
+
+const DESCRIPTION_PLACEHOLDER_PATTERNS = [
+  /\blorem ipsum\b/i,
+  /\b(dolor sit amet|consectetur adipiscing)\b/i,
+  /\b(insert|add|write|enter) (a |your )?(description|text|words|summary) here\b/i,
+  /^(placeholder|coming soon|under construction|sample( text| description)?|demo( text)?|test( text)?|testing( text)?|hello( world)?|hi there|asdf+|qwerty)[\s.!?-]*$/i,
+  /^(this is |a |my |your )?(test|demo|sample|example)( (site|website|web ?site|web ?page|page|app))?$/i,
+];
+
+export type DescriptionQuality = {
+  ok: boolean;
+  wordCount: number;
+  uniqueWordCount: number;
+  qualityWordCount: number;
+  message: string | null;
+  hint: string;
+};
+
+function descriptionWords(value: string): string[] {
+  return value.toLowerCase().match(/[\p{L}\p{N}]+(?:['’][\p{L}]+)?/gu) ?? [];
+}
+
+/** Check that a description is real, specific copy rather than filler or repeated words. */
+export function evaluateDescriptionQuality(value: string): DescriptionQuality {
+  const description = value.trim().replace(/\s+/g, " ");
+  const words = descriptionWords(description);
+  const uniqueWords = new Set(words);
+  const qualityWords = new Set(
+    [...uniqueWords].filter(
+      (word) =>
+        word.length >= 2 &&
+        !/^\d+$/.test(word) &&
+        !DESCRIPTION_STOP_WORDS.has(word) &&
+        !DESCRIPTION_FILLER_WORDS.has(word),
+    ),
+  );
+  const letters = description.match(/\p{L}/gu) ?? [];
+  const uppercase = letters.filter((letter) => letter !== letter.toLowerCase()).length;
+  const hasPlaceholder = DESCRIPTION_PLACEHOLDER_PATTERNS.some((pattern) =>
+    pattern.test(description),
+  );
+  const hasRepeatedPunctuation = /[!?]{3,}|\.{4,}/.test(description);
+  const hasRepeatedWord =
+    words.length >= 4 &&
+    Math.max(...words.map((word) => words.filter((item) => item === word).length)) >
+      Math.ceil(words.length * 0.5);
+  const uniqueRatio = words.length > 0 ? uniqueWords.size / words.length : 0;
+
+  let message: string | null = null;
+  if (description.length < SITE_DESCRIPTION_MIN) {
+    message = `Add at least ${SITE_DESCRIPTION_MIN} characters so people know what to expect.`;
+  } else if (description.length > SITE_DESCRIPTION_MAX) {
+    message = `Keep the description under ${SITE_DESCRIPTION_MAX} characters.`;
+  } else if (hasPlaceholder || hasRepeatedWord || (words.length >= 5 && uniqueRatio < 0.55)) {
+    message =
+      "Write a real description of your site. Avoid filler, repeated words or placeholder text.";
+  } else if (words.length < SITE_DESCRIPTION_MIN_WORDS) {
+    message = `Use at least ${SITE_DESCRIPTION_MIN_WORDS} words that explain what the site is and what people can do there.`;
+  } else if (hasRepeatedPunctuation) {
+    message = "Use normal punctuation instead of repeated marks.";
+  } else if (letters.length >= 12 && uppercase / letters.length > 0.7) {
+    message = "Write the description in normal sentence case, not all capitals.";
+  } else if (qualityWords.size < SITE_DESCRIPTION_MIN_QUALITY_WORDS) {
+    message =
+      "Use more specific words about what the site does, who it is for or what makes it useful.";
+  }
+
+  return {
+    ok: message === null,
+    wordCount: words.length,
+    uniqueWordCount: uniqueWords.size,
+    qualityWordCount: qualityWords.size,
+    message,
+    hint:
+      message === null
+        ? "Good description. Clear words and enough detail."
+        : "Use 5 or more real words that explain what the site does and who it is for.",
+  };
+}
 
 export function siteHost(url: string): string {
   try {
@@ -121,12 +395,5 @@ export function validateSiteName(value: string): string | null {
 }
 
 export function validateSiteDescription(value: string): string | null {
-  const description = value.trim();
-  if (description.length < SITE_DESCRIPTION_MIN) {
-    return `Add at least ${SITE_DESCRIPTION_MIN} characters so people know what to expect.`;
-  }
-  if (description.length > SITE_DESCRIPTION_MAX) {
-    return `Keep the description under ${SITE_DESCRIPTION_MAX} characters.`;
-  }
-  return null;
+  return evaluateDescriptionQuality(value).message;
 }

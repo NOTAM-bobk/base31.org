@@ -137,7 +137,7 @@ export function SiteCard({
   return (
     <article
       className={cn(
-        "group/card relative flex h-full flex-col rounded-[20px] border border-border/90 bg-card p-2 shadow-[0_1px_2px_rgba(28,25,23,0.04),0_14px_30px_-26px_rgba(28,25,23,0.4)] transition-[border-color,box-shadow] duration-200 ease-out hover:border-brand-border/70 hover:shadow-[0_18px_36px_-28px_rgba(220,38,38,0.35)]",
+        "group/card relative flex h-full w-full min-w-0 flex-col rounded-[20px] border border-border/90 bg-card p-2 shadow-[0_1px_2px_rgba(28,25,23,0.04),0_14px_30px_-26px_rgba(28,25,23,0.4)] transition-[border-color,box-shadow] duration-200 ease-out hover:border-brand-border/70 hover:shadow-[0_18px_36px_-28px_rgba(220,38,38,0.35)]",
         className,
       )}
     >
@@ -191,6 +191,26 @@ export function SiteCard({
           <p className="mt-3 line-clamp-3 text-[13px] leading-relaxed text-muted-foreground">
             {site.description}
           </p>
+        ) : null}
+
+        {site.maker || site.makerUrl || site.language || site.launchYear ? (
+          <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-medium text-muted-foreground">
+            {site.maker ? (
+              <span className="min-w-0 max-w-full truncate">By {site.maker}</span>
+            ) : null}
+            {site.makerUrl ? (
+              <a
+                href={site.makerUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="relative z-10 rounded-sm underline decoration-border underline-offset-2 transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              >
+                Maker site
+              </a>
+            ) : null}
+            {site.language ? <span>{site.language}</span> : null}
+            {site.launchYear ? <span>Since {site.launchYear}</span> : null}
+          </div>
         ) : null}
 
         {site.tags && site.tags.length > 0 ? (

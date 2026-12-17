@@ -1,6 +1,42 @@
-import { canonicalUrlKey } from "@/lib/site-url";
+import { canonicalUrlKey, normalizeSubmissionUrl } from "@/lib/site-url";
 
 export type SitePricing = "free" | "freemium" | "paid";
+
+export const SITE_LANGUAGES = [
+  "English",
+  "Spanish",
+  "French",
+  "German",
+  "Portuguese",
+  "Italian",
+  "Japanese",
+  "Korean",
+  "Chinese",
+  "Other",
+] as const;
+
+export type SiteLanguage = (typeof SITE_LANGUAGES)[number];
+export const DEFAULT_SITE_LANGUAGE: SiteLanguage = "English";
+export const MAKER_URL_MAX = 300;
+export const LAUNCH_YEAR_MIN = 1990;
+export const LAUNCH_YEAR_MAX = new Date().getFullYear() + 1;
+
+export const LANGUAGE_BY_CODE: Record<string, SiteLanguage> = {
+  en: "English",
+  es: "Spanish",
+  fr: "French",
+  de: "German",
+  pt: "Portuguese",
+  it: "Italian",
+  ja: "Japanese",
+  ko: "Korean",
+  zh: "Chinese",
+};
+
+export function languageFromLocale(locale: string): SiteLanguage | undefined {
+  const primary = locale.trim().toLowerCase().split(/[-_]/)[0] ?? "";
+  return LANGUAGE_BY_CODE[primary];
+}
 
 /** Visitors must back this many other sites before their own site can go live. */
 export const VOTES_REQUIRED_BEFORE_SUBMIT = 3;
@@ -82,6 +118,51 @@ export function validateContactEmail(value: string): string | null {
 export function validatePricing(value: string): string | null {
   if (!value) return "Pick how people pay for your site.";
   if (!isSitePricing(value)) return "Pick Free, Freemium or Paid.";
+  return null;
+}
+
+export function validateLanguage(value: string): string | null {
+  const language = value.trim();
+  if (!language) return "Pick the main language your site is written in.";
+  if (!SITE_LANGUAGES.includes(language as SiteLanguage)) {
+    return `Pick a language from the list, or choose Other.`;
+  }
+  return null;
+}
+
+export function validateMakerUrl(value: string): string | null {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const normalized = normalizeSubmissionUrl(trimmed);
+  if (!normalized.ok) return "Enter a full link, like https://your-portfolio.com.";
+  if (normalized.url.length > MAKER_URL_MAX) {
+    return `Keep the maker link under ${MAKER_URL_MAX} characters.`;
+  }
+  return null;
+}
+
+export function normalizeMakerUrl(value: string): string {
+  const trimmed = value.trim();
+  if (!trimmed) return "";
+  const normalized = normalizeSubmissionUrl(trimmed);
+  return normalized.ok ? normalized.url : "";
+}
+
+export function normalizeLaunchYear(value: string | number | null | undefined): number | undefined {
+  const raw = typeof value === "string" ? value.trim() : value;
+  if (raw === "" || raw === null || raw === undefined) return undefined;
+  const year = Number(raw);
+  if (!Number.isInteger(year)) return undefined;
+  return year;
+}
+
+export function validateLaunchYear(value: string | number | null | undefined): string | null {
+  const raw = typeof value === "string" ? value.trim() : value;
+  if (raw === "" || raw === null || raw === undefined) return null;
+  const year = Number(raw);
+  if (!Number.isInteger(year) || year < LAUNCH_YEAR_MIN || year > LAUNCH_YEAR_MAX) {
+    return `Enter a year between ${LAUNCH_YEAR_MIN} and ${LAUNCH_YEAR_MAX}, or leave it blank.`;
+  }
   return null;
 }
 

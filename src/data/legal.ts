@@ -54,7 +54,7 @@ export const legalDocs: LegalDoc[] = [
         bullets: [
           "Visitor ID. When you first load the directory, our server sets a random ID in a first-party cookie called nb_voter. It stays in your browser for up to 12 months.",
           "Votes. The addresses of the sites you vote for, linked to your visitor ID so your picks stay on your Profile and count once per site.",
-          "Submissions. The site name, address, description, collection, maker name, pricing, tags and contact email you enter. The contact email is stored privately and is never shown in the public directory.",
+          "Submissions. The site name, address, description, collections, maker name, optional maker link, main language, optional launch year, pricing, tags and contact email you enter. The contact email is stored privately and is never shown in the public directory.",
           "Newsletter email. If you sign up in the footer, we store the email address you enter so we can send the newsletter. It is kept private and is not shown on the site.",
           "Community chat. If you post in the Games community chat, your display name, message and posting time are stored and shown publicly. Your browser may also save your display name in local storage so you do not need to type it again.",
           "Technical data. Our hosting and infrastructure providers process standard request information such as IP address, browser type, timestamps and security signals so the site loads and stays safe. We do not use this data to build advertising profiles.",
@@ -76,7 +76,7 @@ export const legalDocs: LegalDoc[] = [
       {
         heading: "What is public",
         paragraphs: [
-          "A published listing shows the site name, address, description, collection, maker name, pricing, tags and vote totals. Every visitor can see this information, and search engines may index it.",
+          "A published listing shows the site name, address, description, collections, maker name, maker link, main language, launch year, pricing, tags and vote totals. Every visitor can see this information, and search engines may index it.",
           "A published listing is also sent to base31.org, where its name, address, description and tags are kept in a public GitHub repository.",
           "Community chat display names and messages are public. Your newsletter email, contact email and visitor ID are not shown on the public directory, and your contact email is not sent to base31.org.",
         ],

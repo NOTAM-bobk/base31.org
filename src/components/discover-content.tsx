@@ -288,7 +288,10 @@ function Categories({
           />
         </button>
       </div>
-      <div className="grid gap-x-10 gap-y-8 md:grid-cols-3">
+      <p className="-mt-4 mb-4 text-xs text-muted-foreground md:hidden">
+        Swipe sideways to see all category groups
+      </p>
+      <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory items-start gap-4 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-3 md:gap-x-10 md:gap-y-8 md:overflow-visible md:px-0 md:pb-0">
         {categoryGroups.map((group: CategoryGroup) => {
           const groupCategories = categories.filter((category) => category.group === group);
           const groupCount = groupCategories.reduce(
@@ -296,7 +299,11 @@ function Categories({
             0,
           );
           return (
-            <section key={group} aria-label={group}>
+            <section
+              key={group}
+              aria-label={group}
+              className="w-[82vw] max-w-[21rem] shrink-0 snap-start rounded-2xl border border-border bg-card p-4 md:w-auto md:max-w-none md:rounded-none md:border-0 md:bg-transparent md:p-0"
+            >
               <div className="flex items-baseline justify-between border-b border-border pb-2.5">
                 <h3 className="text-sm font-semibold text-foreground">{group}</h3>
                 <span className="text-xs tabular-nums text-muted-foreground">

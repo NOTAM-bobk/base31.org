@@ -271,7 +271,15 @@ describe("directory store", () => {
     const invalidInputs: Partial<NewSubmissionInput>[] = [
       { name: "A" },
       { description: "Too short" },
+      { description: "A cool free site for cool free things." },
+      { description: "THIS IS AN AMAZING WEBSITE FOR EVERYONE." },
+      { description: "Example example example example example example." },
+      { description: "Insert your description here for this site." },
       { maker: "A" },
+      { makerUrl: "not a url" },
+      { makerUrl: "javascript:alert(1)" },
+      { language: "Klingon" },
+      { launchYear: 1980 },
       { email: "not-an-email" },
       { pricing: "" },
       { tags: ["only-one"] },
@@ -287,6 +295,46 @@ describe("directory store", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("sends optional maker link, language and launch year and keeps them on shared sites", async () => {
+    const created = submission({
+      makerUrl: "https://maya.example/work",
+      language: "Spanish",
+      launchYear: 2024,
+    });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse({ ok: true, submission: created, base31Published: true }, 201),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+    giveSupportVotes();
+
+    const result = await addSubmission(
+      newSubmission({
+        makerUrl: "maya.example/work",
+        language: "Spanish",
+        launchYear: 2024,
+      }),
+    );
+
+    expect(result).toEqual({ ok: true, submission: created, base31Published: true });
+    const request = fetchMock.mock.calls[0]?.[1] as RequestInit;
+    expect(JSON.parse(String(request.body))).toMatchObject({
+      makerUrl: "https://maya.example/work",
+      language: "Spanish",
+      launchYear: 2024,
+    });
+    const { result: sitesResult } = renderHook(() => useAllSites());
+    const added = sitesResult.current.find(
+      (site) => site.isUserSubmitted && site.url === "https://example.com/",
+    );
+    expect(added).toMatchObject({
+      makerUrl: "https://maya.example/work",
+      language: "Spanish",
+      launchYear: 2024,
+    });
+  });
+
   it("marks submissions as mine only for this visitor's ids and keeps listing details", () => {
     const mine = submission({ id: "mine", name: "Mine", url: "https://example.com/" });
     const theirs = submission({
@@ -296,6 +344,9 @@ describe("directory store", () => {
       category: "quizzes",
       pricing: "freemium",
       tags: ["quiz", "fun"],
+      makerUrl: "https://maya.example/studio",
+      language: "French",
+      launchYear: 2023,
       createdAt: 1_700_000_000_100,
     });
     resetDirectoryStoreForTests({
@@ -310,6 +361,9 @@ describe("directory store", () => {
     expect(submitted.map((site) => site.isMine)).toEqual([false, true]);
     expect(submitted[0]).toMatchObject({
       maker: "Maya Chen",
+      makerUrl: "https://maya.example/studio",
+      language: "French",
+      launchYear: 2023,
       pricing: "freemium",
       tags: ["quiz", "fun"],
     });

@@ -298,6 +298,11 @@ export async function handleDirectoryRequest(request: Request): Promise<Response
       category: typeof categoryValue === "string" ? categoryValue : "",
       ...(rawCategories !== undefined ? { categories: rawCategories } : {}),
       maker: typeof body["maker"] === "string" ? body["maker"] : "",
+      ...(typeof body["makerUrl"] === "string" ? { makerUrl: body["makerUrl"] } : {}),
+      ...(typeof body["language"] === "string" ? { language: body["language"] } : {}),
+      ...(typeof body["launchYear"] === "number" || typeof body["launchYear"] === "string"
+        ? { launchYear: body["launchYear"] }
+        : {}),
       email: typeof body["email"] === "string" ? body["email"] : "",
       pricing: typeof body["pricing"] === "string" ? body["pricing"] : "",
       tags: Array.isArray(rawTags)
@@ -344,6 +349,9 @@ export async function handleDirectoryRequest(request: Request): Promise<Response
           code === "invalid_category" ||
           code === "invalid_categories" ||
           code === "invalid_maker" ||
+          code === "invalid_maker_url" ||
+          code === "invalid_language" ||
+          code === "invalid_launch_year" ||
           code === "invalid_email" ||
           code === "invalid_pricing" ||
           code === "invalid_tags"

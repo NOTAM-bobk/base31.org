@@ -97,6 +97,7 @@ describe("sitemap", () => {
     expect(paths).toContain("/about");
     expect(paths).toContain("/submit");
     expect(paths).toContain("/categories");
+    expect(paths).toContain("/badge");
     expect(paths).toContain("/blog");
     for (const category of categories) {
       expect(paths).toContain(`/categories/${category.slug}`);

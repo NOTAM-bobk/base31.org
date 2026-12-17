@@ -222,6 +222,48 @@
   }
 }
 
+/* Warm base31.org shading behind the rainbow footer gradient. */
+.base31-footer-shade {
+  background:
+    radial-gradient(110% 75% at 12% 0%, oklch(0.975 0.03 65 / 0.92), transparent 62%),
+    linear-gradient(180deg, oklch(0.985 0.014 70), oklch(0.955 0.03 35));
+}
+
+.base31-footer-shade::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(55% 42% at 88% 18%, oklch(0.9 0.1 27 / 0.2), transparent 72%),
+    radial-gradient(45% 36% at 6% 68%, oklch(0.93 0.11 85 / 0.24), transparent 72%),
+    radial-gradient(40% 30% at 55% 100%, oklch(0.94 0.06 210 / 0.16), transparent 70%);
+}
+
+@media (prefers-color-scheme: dark) {
+  .base31-footer-shade {
+    background:
+      radial-gradient(110% 75% at 12% 0%, oklch(0.26 0.045 45 / 0.75), transparent 62%),
+      linear-gradient(180deg, oklch(0.18 0.015 50), oklch(0.16 0.02 30));
+  }
+
+  .base31-footer-shade::before {
+    background:
+      radial-gradient(55% 42% at 88% 18%, oklch(0.42 0.14 27 / 0.22), transparent 72%),
+      radial-gradient(45% 36% at 6% 68%, oklch(0.48 0.12 85 / 0.18), transparent 72%),
+      radial-gradient(40% 30% at 55% 100%, oklch(0.42 0.09 210 / 0.16), transparent 70%);
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Footer launch-badge ticker. Groups are identical and sit flush at the seam. */
 .launch-marquee {
   -webkit-mask-image: linear-gradient(

@@ -12,9 +12,14 @@ import {
   CATEGORIES_MAX,
   CATEGORIES_MIN,
   isSitePricing,
+  normalizeLaunchYear,
+  normalizeMakerUrl,
   parseTags,
   TAGS_MAX,
   validateContactEmail,
+  validateLanguage,
+  validateLaunchYear,
+  validateMakerUrl,
   validatePricing,
   validateSubmitterName,
   validateTags,
@@ -58,6 +63,9 @@ export type ValidSubmission = {
   category: CategorySlug;
   categories: CategorySlug[];
   maker: string;
+  makerUrl?: string;
+  language?: string;
+  launchYear?: number;
   email: string;
   pricing: SitePricing;
   tags: string[];
@@ -109,6 +117,9 @@ export function validateSubmissionInput(input: {
   category?: string | undefined;
   categories?: string | readonly unknown[] | undefined;
   maker: string;
+  makerUrl?: string | undefined;
+  language?: string | undefined;
+  launchYear?: string | number | undefined;
   email: string;
   pricing: string;
   tags: string | readonly unknown[];
@@ -148,6 +159,21 @@ export function validateSubmissionInput(input: {
   const tagsError = validateTags(input.tags);
   if (tagsError) return { ok: false, error: tagsError };
 
+  const languageValue = typeof input.language === "string" ? input.language.trim() : "";
+  if (languageValue) {
+    const languageError = validateLanguage(languageValue);
+    if (languageError) return { ok: false, error: languageError };
+  }
+
+  const makerUrlValue = typeof input.makerUrl === "string" ? input.makerUrl.trim() : "";
+  const makerUrlError = validateMakerUrl(makerUrlValue);
+  if (makerUrlError) return { ok: false, error: makerUrlError };
+  const makerUrl = makerUrlValue ? normalizeMakerUrl(makerUrlValue) : "";
+
+  const launchYearError = validateLaunchYear(input.launchYear);
+  if (launchYearError) return { ok: false, error: launchYearError };
+  const launchYear = normalizeLaunchYear(input.launchYear);
+
   const chosenCategories = parsedCategories.value;
   return {
     ok: true,
@@ -158,6 +184,9 @@ export function validateSubmissionInput(input: {
       category: chosenCategories[0]!,
       categories: chosenCategories,
       maker: input.maker.trim(),
+      ...(makerUrl ? { makerUrl } : {}),
+      ...(languageValue ? { language: languageValue } : {}),
+      ...(launchYear !== undefined ? { launchYear } : {}),
       email: input.email.trim(),
       pricing: input.pricing as SitePricing,
       tags: parseTags(input.tags),
@@ -221,6 +250,26 @@ export function parseUserSubmission(value: unknown): UserSubmission | null {
   if (Array.isArray(record["tags"])) {
     const tags = parseTags(record["tags"]).slice(0, TAGS_MAX);
     if (tags.length > 0 && !validateTags(tags)) submission.tags = tags;
+  }
+
+  const rawLanguage = typeof record["language"] === "string" ? record["language"].trim() : "";
+  if (rawLanguage && !validateLanguage(rawLanguage)) submission.language = rawLanguage;
+
+  const rawMakerUrl = typeof record["makerUrl"] === "string" ? record["makerUrl"].trim() : "";
+  if (rawMakerUrl && !validateMakerUrl(rawMakerUrl)) {
+    const makerUrl = normalizeMakerUrl(rawMakerUrl);
+    if (makerUrl) submission.makerUrl = makerUrl;
+  }
+
+  const launchYear = normalizeLaunchYear(
+    typeof record["launchYear"] === "number"
+      ? record["launchYear"]
+      : typeof record["launchYear"] === "string"
+        ? record["launchYear"]
+        : undefined,
+  );
+  if (launchYear !== undefined && !validateLaunchYear(launchYear)) {
+    submission.launchYear = launchYear;
   }
 
   return submission;

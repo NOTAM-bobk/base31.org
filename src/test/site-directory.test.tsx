@@ -120,13 +120,16 @@ describe("directory search and filters", () => {
     expect(screen.getByRole("status")).toHaveTextContent("5 sites in the directory");
   });
 
-  it("offers the same category filter through the compact select", () => {
+  it("offers a single swipeable category chip row instead of a mobile select", () => {
     render(<SiteDirectory sites={SAMPLE_SITES} />);
 
-    const select = screen.getByRole("combobox", { name: "Filter by category" });
-    fireEvent.change(select, { target: { value: "productivity" } });
+    const group = screen.getByRole("group", { name: "Filter by category" });
+    expect(group).toHaveClass("overflow-x-auto", "snap-x");
+    expect(screen.getByText("Swipe sideways for more categories")).toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "Filter by category" })).toBeNull();
 
-    expect(select).toHaveValue("productivity");
+    fireEvent.click(screen.getByRole("button", { name: /Productivity/ }));
+
     expect(screen.getAllByRole("article")).toHaveLength(1);
     expect(screen.getByRole("link", { name: "TypingTest.si" })).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Showing 1 of 5 sites");

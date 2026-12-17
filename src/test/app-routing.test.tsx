@@ -87,4 +87,11 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).toBe("/api/prefill");
   });
+
+  it("matches the badge page and iframe embed route", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    expect(router.matchRoutes("/badge").at(-1)?.routeId).toBe("/badge/");
+    expect(router.matchRoutes("/badge/embed").at(-1)?.routeId).toBe("/badge/embed");
+  });
 });

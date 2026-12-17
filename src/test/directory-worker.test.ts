@@ -349,6 +349,9 @@ describe("DirectoryStore worker", () => {
       url: "https://milk-and-cookies.example",
       description: DESCRIPTION,
       category: "design",
+      makerUrl: "https://maya.example/work",
+      language: "Spanish",
+      launchYear: 2024,
       ...SUBMIT_FIELDS,
     });
     expect(created.status).toBe(201);
@@ -370,6 +373,9 @@ describe("DirectoryStore worker", () => {
       url: "https://milk-and-cookies.example/",
       category: "design",
       maker: "Maya Chen",
+      makerUrl: "https://maya.example/work",
+      language: "Spanish",
+      launchYear: 2024,
       pricing: "free",
       tags: ["game", "daily"],
     });
@@ -379,7 +385,13 @@ describe("DirectoryStore worker", () => {
     expect(stateA.submissions.map((item: { name: string }) => item.name)).toEqual([
       "Milk and Cookies",
     ]);
-    expect(stateA.submissions[0]).toMatchObject({ maker: "Maya Chen", pricing: "free" });
+    expect(stateA.submissions[0]).toMatchObject({
+      maker: "Maya Chen",
+      makerUrl: "https://maya.example/work",
+      language: "Spanish",
+      launchYear: 2024,
+      pricing: "free",
+    });
     expect(JSON.stringify(stateA)).not.toContain("maya@example.com");
     expect(stateA.mySubmissionIds).toEqual([createdBody.submission.id]);
 
@@ -438,6 +450,24 @@ describe("DirectoryStore worker", () => {
     });
     expect(shortDescription.status).toBe(400);
     await expect(shortDescription.json()).resolves.toEqual({ error: "invalid_description" });
+
+    for (const description of [
+      "A cool free site for cool free things.",
+      "THIS IS AN AMAZING WEBSITE FOR EVERYONE.",
+      "Example example example example example example.",
+      "Insert your description here for this site.",
+    ]) {
+      const lowQuality = await postJson(store, "/submit", {
+        voterId: VOTER_B,
+        name: "Other Site",
+        url: "https://other.example",
+        description,
+        category: "design",
+        ...SUBMIT_FIELDS,
+      });
+      expect(lowQuality.status).toBe(400);
+      await expect(lowQuality.json()).resolves.toEqual({ error: "invalid_description" });
+    }
   });
 
   it("stores multiple categories for a submission and returns them in shared state", async () => {
@@ -498,6 +528,10 @@ describe("DirectoryStore worker", () => {
 
     const cases: { body: Record<string, unknown>; error: string }[] = [
       { body: { ...base, maker: "A" }, error: "invalid_maker" },
+      { body: { ...base, makerUrl: "javascript:alert(1)" }, error: "invalid_maker_url" },
+      { body: { ...base, language: "Klingon" }, error: "invalid_language" },
+      { body: { ...base, launchYear: 1980 }, error: "invalid_launch_year" },
+      { body: { ...base, launchYear: "soon" }, error: "invalid_launch_year" },
       { body: { ...base, email: "not-an-email" }, error: "invalid_email" },
       { body: { ...base, pricing: "gold" }, error: "invalid_pricing" },
       { body: { ...base, tags: ["only-one"] }, error: "invalid_tags" },

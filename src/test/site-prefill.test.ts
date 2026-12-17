@@ -13,7 +13,12 @@ import {
   TAG_MIN_LENGTH,
   validateTags,
 } from "@/lib/submission-fields";
-import { SITE_DESCRIPTION_MAX, SITE_DESCRIPTION_MIN, SITE_NAME_MAX } from "@/lib/site-url";
+import {
+  SITE_DESCRIPTION_MAX,
+  SITE_DESCRIPTION_MIN,
+  SITE_NAME_MAX,
+  validateSiteDescription,
+} from "@/lib/site-url";
 
 const PAGE_URL = "https://dustbot.example/";
 const GAME_HTML = `<!doctype html>
@@ -112,6 +117,7 @@ describe("page metadata parsing", () => {
     expect(meta.jsonLdPrice).toBe(0);
     expect(meta.headings).toEqual(["Dust Bot"]);
     expect(meta.host).toBe("dustbot.example");
+    expect(meta.htmlLang).toBe("en");
   });
 
   it("decodes HTML entities in titles and descriptions", () => {
@@ -144,6 +150,7 @@ describe("metadata prefill rules", () => {
     }
     expect(fields.pricing).toBe("free");
     expect(fields.maker).toBe("Maya Chen");
+    expect(fields.language).toBe("English");
   });
 
   it("keeps names and descriptions inside the form limits for terse pages", () => {
@@ -173,8 +180,22 @@ describe("metadata prefill rules", () => {
     expect(fields.name).toBe("My Neat Tool");
     expect(fields.description.length).toBeGreaterThanOrEqual(SITE_DESCRIPTION_MIN);
     expect(fields.description.length).toBeLessThanOrEqual(SITE_DESCRIPTION_MAX);
+    expect(validateSiteDescription(fields.description)).toBeNull();
     expect(fields.categories).toEqual(["reference"]);
     expect(validateTags(fields.tags)).toBeNull();
+  });
+
+  it("replaces filler metadata descriptions with quality fallback copy", () => {
+    const meta = parsePageMetadata(
+      `<html lang="fr"><head><title>Cool Site</title>
+       <meta name="description" content="A cool free site for cool free things."></head></html>`,
+      "https://cool-site.example/",
+    );
+    const fields = buildHeuristicPrefill(meta);
+
+    expect(fields.description).not.toBe("A cool free site for cool free things.");
+    expect(validateSiteDescription(fields.description)).toBeNull();
+    expect(fields.language).toBe("French");
   });
 
   it("uses the first body sentences when a page has no description meta tag", () => {
@@ -396,6 +417,7 @@ describe("prefill API handler", () => {
         tags: ["puzzle", "daily", "browser-game"],
         pricing: "free",
         maker: "Maya Chen",
+        language: "English",
       },
     });
     expect(fetchMock).toHaveBeenCalledTimes(2);
@@ -408,6 +430,37 @@ describe("prefill API handler", () => {
     };
     expect(body.model).toBe("test-model");
     expect(body.messages[1]?.content).toContain("Dust Bot");
+  });
+
+  it("returns metadata-only autopilot fields without calling Groq", async () => {
+    process.env["GROQ_API_KEY"] = "test-key";
+    process.env["GROQ_MODEL"] = "test-model";
+    const fetchMock = asFetch(async (input) => {
+      if (String(input).startsWith("https://api.groq.com/")) {
+        throw new Error("Groq must not be called for metadata-only autopilot");
+      }
+      return htmlResponse();
+    });
+    const handle = createPrefillHandler({
+      fetchImpl: fetchMock as unknown as typeof fetch,
+      resolveHost: publicResolver,
+    });
+
+    const response = await handle(prefillRequest({ url: PAGE_URL, metadataOnly: true }));
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({
+      ok: true,
+      source: "metadata",
+      fields: {
+        name: "Dust Bot",
+        categories: ["games"],
+        pricing: "free",
+        maker: "Maya Chen",
+        language: "English",
+      },
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it("falls back to metadata rules when the AI request fails", async () => {

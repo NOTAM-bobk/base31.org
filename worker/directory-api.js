@@ -41,6 +41,249 @@ const TAG_MIN = 2;
 const TAG_MAX = 20;
 const CATEGORIES_MIN = 1;
 const CATEGORIES_MAX = 3;
+const MAKER_URL_MAX = 300;
+const LAUNCH_YEAR_MIN = 1990;
+const LAUNCH_YEAR_MAX = new Date().getFullYear() + 1;
+const LANGUAGE_VALUES = new Set([
+  "English",
+  "Spanish",
+  "French",
+  "German",
+  "Portuguese",
+  "Italian",
+  "Japanese",
+  "Korean",
+  "Chinese",
+  "Other",
+]);
+const DESCRIPTION_MIN_WORDS = 5;
+const DESCRIPTION_MIN_QUALITY_WORDS = 4;
+const DESCRIPTION_STOP_WORDS = new Set([
+  "a",
+  "about",
+  "above",
+  "after",
+  "again",
+  "against",
+  "all",
+  "also",
+  "am",
+  "an",
+  "and",
+  "any",
+  "are",
+  "as",
+  "at",
+  "be",
+  "because",
+  "been",
+  "before",
+  "being",
+  "below",
+  "between",
+  "both",
+  "but",
+  "by",
+  "can",
+  "could",
+  "did",
+  "do",
+  "does",
+  "doing",
+  "down",
+  "during",
+  "each",
+  "few",
+  "for",
+  "from",
+  "further",
+  "had",
+  "has",
+  "have",
+  "having",
+  "he",
+  "her",
+  "here",
+  "hers",
+  "herself",
+  "him",
+  "himself",
+  "his",
+  "how",
+  "if",
+  "in",
+  "into",
+  "is",
+  "it",
+  "its",
+  "itself",
+  "just",
+  "me",
+  "more",
+  "most",
+  "my",
+  "myself",
+  "no",
+  "nor",
+  "not",
+  "now",
+  "of",
+  "off",
+  "on",
+  "once",
+  "only",
+  "or",
+  "other",
+  "our",
+  "ours",
+  "ourselves",
+  "out",
+  "over",
+  "own",
+  "same",
+  "she",
+  "should",
+  "so",
+  "some",
+  "such",
+  "than",
+  "that",
+  "the",
+  "their",
+  "theirs",
+  "them",
+  "themselves",
+  "then",
+  "there",
+  "these",
+  "they",
+  "this",
+  "those",
+  "through",
+  "to",
+  "too",
+  "under",
+  "until",
+  "up",
+  "very",
+  "was",
+  "we",
+  "were",
+  "what",
+  "when",
+  "where",
+  "which",
+  "while",
+  "who",
+  "whom",
+  "why",
+  "will",
+  "with",
+  "would",
+  "you",
+  "your",
+  "yours",
+  "yourself",
+  "yourselves",
+]);
+const DESCRIPTION_FILLER_WORDS = new Set([
+  "amazing",
+  "anything",
+  "awesome",
+  "best",
+  "check",
+  "click",
+  "cool",
+  "demo",
+  "discover",
+  "easy",
+  "everything",
+  "example",
+  "explore",
+  "find",
+  "free",
+  "fun",
+  "get",
+  "good",
+  "great",
+  "here",
+  "home",
+  "hub",
+  "incredible",
+  "just",
+  "learn",
+  "look",
+  "made",
+  "make",
+  "makes",
+  "new",
+  "nice",
+  "online",
+  "page",
+  "pages",
+  "placeholder",
+  "platform",
+  "qwerty",
+  "really",
+  "sample",
+  "see",
+  "simple",
+  "site",
+  "sites",
+  "something",
+  "stuff",
+  "test",
+  "testing",
+  "things",
+  "tool",
+  "tools",
+  "try",
+  "ultimate",
+  "use",
+  "using",
+  "visit",
+  "web",
+  "webpage",
+  "webpages",
+  "website",
+  "websites",
+  "world",
+]);
+const DESCRIPTION_PLACEHOLDER_PATTERNS = [
+  /\blorem ipsum\b/i,
+  /\b(dolor sit amet|consectetur adipiscing)\b/i,
+  /\b(insert|add|write|enter) (a |your )?(description|text|words|summary) here\b/i,
+  /^(placeholder|coming soon|under construction|sample( text| description)?|demo( text)?|test( text)?|testing( text)?|hello( world)?|hi there|asdf+|qwerty)[\s.!?-]*$/i,
+  /^(this is |a |my |your )?(test|demo|sample|example)( (site|website|web ?site|web ?page|page|app))?$/i,
+];
+
+function isQualityDescription(description) {
+  const words = description.toLowerCase().match(/[\p{L}\p{N}]+(?:['’][\p{L}]+)?/gu) ?? [];
+  const uniqueWords = new Set(words);
+  const qualityWords = new Set(
+    [...uniqueWords].filter(
+      (word) =>
+        word.length >= 2 &&
+        !/^\d+$/.test(word) &&
+        !DESCRIPTION_STOP_WORDS.has(word) &&
+        !DESCRIPTION_FILLER_WORDS.has(word),
+    ),
+  );
+  const letters = description.match(/\p{L}/gu) ?? [];
+  const uppercase = letters.filter((letter) => letter !== letter.toLowerCase()).length;
+  if (DESCRIPTION_PLACEHOLDER_PATTERNS.some((pattern) => pattern.test(description))) return false;
+  if (words.length < DESCRIPTION_MIN_WORDS) return false;
+  if (qualityWords.size < DESCRIPTION_MIN_QUALITY_WORDS) return false;
+  if (words.length >= 5 && uniqueWords.size / words.length < 0.55) return false;
+  if (words.length >= 4) {
+    const counts = new Map();
+    for (const word of words) counts.set(word, (counts.get(word) ?? 0) + 1);
+    if (Math.max(...counts.values()) > Math.ceil(words.length * 0.5)) return false;
+  }
+  if (/[!?]{3,}|\.{4,}/.test(description)) return false;
+  if (letters.length >= 12 && uppercase / letters.length > 0.7) return false;
+  return true;
+}
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -295,7 +538,21 @@ export class DirectoryStore {
       .sort((a, b) => b.createdAt - a.createdAt)
       .slice(0, MAX_SUBMISSIONS)
       .map(
-        ({ id, name, url, description, category, categories, maker, pricing, tags, createdAt }) => {
+        ({
+          id,
+          name,
+          url,
+          description,
+          category,
+          categories,
+          maker,
+          makerUrl,
+          language,
+          launchYear,
+          pricing,
+          tags,
+          createdAt,
+        }) => {
           const list = normalizeStoredCategories(category, categories);
           const primary = list[0] || category;
           return {
@@ -306,6 +563,9 @@ export class DirectoryStore {
             category: primary,
             ...(list.length > 0 ? { categories: list } : {}),
             ...(maker ? { maker } : {}),
+            ...(makerUrl ? { makerUrl } : {}),
+            ...(language ? { language } : {}),
+            ...(launchYear !== undefined ? { launchYear } : {}),
             ...(pricing ? { pricing } : {}),
             ...(Array.isArray(tags) && tags.length > 0 ? { tags } : {}),
             createdAt,
@@ -383,7 +643,11 @@ export class DirectoryStore {
     }
 
     const description = typeof body.description === "string" ? body.description.trim() : "";
-    if (description.length < DESCRIPTION_MIN || description.length > DESCRIPTION_MAX) {
+    if (
+      description.length < DESCRIPTION_MIN ||
+      description.length > DESCRIPTION_MAX ||
+      !isQualityDescription(description)
+    ) {
       return errorResponse("invalid_description", 400);
     }
 
@@ -396,6 +660,36 @@ export class DirectoryStore {
     const maker = typeof body.maker === "string" ? body.maker.trim() : "";
     if (maker.length < MAKER_MIN || maker.length > MAKER_MAX) {
       return errorResponse("invalid_maker", 400);
+    }
+
+    const makerUrlRaw = typeof body.makerUrl === "string" ? body.makerUrl.trim() : "";
+    let makerUrl = "";
+    if (makerUrlRaw) {
+      const normalizedMakerUrl = normalizeHttpUrl(makerUrlRaw);
+      if (!normalizedMakerUrl || normalizedMakerUrl.length > MAKER_URL_MAX) {
+        return errorResponse("invalid_maker_url", 400);
+      }
+      makerUrl = normalizedMakerUrl;
+    }
+
+    const language = typeof body.language === "string" ? body.language.trim() : "";
+    if (language && !LANGUAGE_VALUES.has(language)) {
+      return errorResponse("invalid_language", 400);
+    }
+
+    const rawLaunchYear = body.launchYear;
+    let launchYear;
+    if (rawLaunchYear !== undefined && rawLaunchYear !== null && rawLaunchYear !== "") {
+      const year =
+        typeof rawLaunchYear === "number"
+          ? rawLaunchYear
+          : typeof rawLaunchYear === "string"
+            ? Number(rawLaunchYear.trim())
+            : Number.NaN;
+      if (!Number.isInteger(year) || year < LAUNCH_YEAR_MIN || year > LAUNCH_YEAR_MAX) {
+        return errorResponse("invalid_launch_year", 400);
+      }
+      launchYear = year;
     }
 
     const email = typeof body.email === "string" ? body.email.trim() : "";
@@ -451,6 +745,9 @@ export class DirectoryStore {
       category,
       categories,
       maker,
+      ...(makerUrl ? { makerUrl } : {}),
+      ...(language ? { language } : {}),
+      ...(launchYear !== undefined ? { launchYear } : {}),
       email,
       pricing,
       tags,
@@ -471,6 +768,9 @@ export class DirectoryStore {
           category: submission.category,
           categories: submission.categories,
           maker: submission.maker,
+          ...(submission.makerUrl ? { makerUrl: submission.makerUrl } : {}),
+          ...(submission.language ? { language: submission.language } : {}),
+          ...(submission.launchYear !== undefined ? { launchYear: submission.launchYear } : {}),
           pricing: submission.pricing,
           tags: submission.tags,
           createdAt: submission.createdAt,

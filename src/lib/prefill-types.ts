@@ -11,6 +11,7 @@ export type PrefillSuggestion = {
   tags: string[];
   pricing?: SitePricing;
   maker?: string;
+  language?: string;
 };
 
 export type PrefillResponse =
