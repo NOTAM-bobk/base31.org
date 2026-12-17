@@ -43,7 +43,10 @@ const CATEGORIES_MIN = 1;
 const CATEGORIES_MAX = 3;
 const MAKER_URL_MAX = 300;
 const LAUNCH_YEAR_MIN = 1990;
-const LAUNCH_YEAR_MAX = new Date().getFullYear() + 1;
+// Compute on each request: the Workers runtime clock is not reliable at module startup.
+function launchYearMax() {
+  return new Date().getFullYear() + 1;
+}
 const LANGUAGE_VALUES = new Set([
   "English",
   "Spanish",
@@ -686,7 +689,7 @@ export class DirectoryStore {
           : typeof rawLaunchYear === "string"
             ? Number(rawLaunchYear.trim())
             : Number.NaN;
-      if (!Number.isInteger(year) || year < LAUNCH_YEAR_MIN || year > LAUNCH_YEAR_MAX) {
+      if (!Number.isInteger(year) || year < LAUNCH_YEAR_MIN || year > launchYearMax()) {
         return errorResponse("invalid_launch_year", 400);
       }
       launchYear = year;

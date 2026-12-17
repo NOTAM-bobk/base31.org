@@ -21,6 +21,11 @@ export const MAKER_URL_MAX = 300;
 export const LAUNCH_YEAR_MIN = 1990;
 export const LAUNCH_YEAR_MAX = new Date().getFullYear() + 1;
 
+/** Read the clock per check; module-startup time is not reliable on every runtime. */
+export function currentLaunchYearMax(): number {
+  return new Date().getFullYear() + 1;
+}
+
 export const LANGUAGE_BY_CODE: Record<string, SiteLanguage> = {
   en: "English",
   es: "Spanish",
@@ -160,8 +165,9 @@ export function validateLaunchYear(value: string | number | null | undefined): s
   const raw = typeof value === "string" ? value.trim() : value;
   if (raw === "" || raw === null || raw === undefined) return null;
   const year = Number(raw);
-  if (!Number.isInteger(year) || year < LAUNCH_YEAR_MIN || year > LAUNCH_YEAR_MAX) {
-    return `Enter a year between ${LAUNCH_YEAR_MIN} and ${LAUNCH_YEAR_MAX}, or leave it blank.`;
+  const maxYear = currentLaunchYearMax();
+  if (!Number.isInteger(year) || year < LAUNCH_YEAR_MIN || year > maxYear) {
+    return `Enter a year between ${LAUNCH_YEAR_MIN} and ${maxYear}, or leave it blank.`;
   }
   return null;
 }
