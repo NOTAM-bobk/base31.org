@@ -9,7 +9,15 @@ import type { CategorySlug } from "@/data/categories";
 import { cn } from "@/lib/utils";
 
 type CrumbTarget =
-  "/" | "/categories" | "/blog" | "/privacy" | "/terms" | "/cookies" | "/guidelines" | "/submit";
+  | "/"
+  | "/categories"
+  | "/blog"
+  | "/about"
+  | "/privacy"
+  | "/terms"
+  | "/cookies"
+  | "/guidelines"
+  | "/submit";
 
 export type Crumb =
   | { label: string }
@@ -65,6 +73,12 @@ function CrumbLink({ item }: { item: LinkedCrumb }) {
     case "/guidelines":
       return (
         <Link to="/guidelines" activeOptions={CRUMB_ACTIVE_OPTIONS} className={LINK_CLASS}>
+          {item.label}
+        </Link>
+      );
+    case "/about":
+      return (
+        <Link to="/about" activeOptions={CRUMB_ACTIVE_OPTIONS} className={LINK_CLASS}>
           {item.label}
         </Link>
       );

@@ -20,7 +20,13 @@ const CHIP_INACTIVE =
 const INITIAL_VISIBLE = 7;
 const LOAD_MORE_STEP = 10;
 
-export function SiteDirectory({ sites }: { sites: readonly DirectorySite[] }) {
+export function SiteDirectory({
+  sites,
+  searchRequest = 0,
+}: {
+  sites: readonly DirectorySite[];
+  searchRequest?: number;
+}) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<DirectoryCategoryFilter>("all");
   const [visibleLimit, setVisibleLimit] = useState(INITIAL_VISIBLE);
@@ -55,6 +61,20 @@ export function SiteDirectory({ sites }: { sites: readonly DirectorySite[] }) {
   useEffect(() => {
     setVisibleLimit(INITIAL_VISIBLE);
   }, [query, category]);
+
+  // The side menu's Search action scrolls here and focuses the field once the menu closes.
+  useEffect(() => {
+    if (searchRequest === 0) return;
+    const timer = window.setTimeout(() => {
+      const section = document.getElementById("all-sites");
+      const input = searchRef.current;
+      if (!section || !input) return;
+      const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+      section.scrollIntoView?.({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      input.focus({ preventScroll: true });
+    }, 90);
+    return () => window.clearTimeout(timer);
+  }, [searchRequest]);
 
   const trimmedQuery = query.trim();
   const activeCategory =
