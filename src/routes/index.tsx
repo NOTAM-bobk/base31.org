@@ -29,9 +29,9 @@ function validateHomeSearch(search: Record<string, unknown>): HomeSearch {
 export const Route = createFileRoute("/")({
   validateSearch: validateHomeSearch,
   head: () => {
-    const title = "Newbase — Discover New Websites, Tools & Browser Games";
+    const title = "base31.org — Discover New Websites, Tools & Browser Games";
     const description =
-      "Discover hand-picked indie websites, useful tools, browser games and creative projects on Newbase. Vote for favorites or submit your site for free.";
+      "Discover hand-picked indie websites, useful tools, browser games and creative projects on base31.org. Vote for favorites or submit your site for free.";
     const jsonLd: JsonLd[] = [
       {
         "@context": "https://schema.org",
@@ -52,7 +52,7 @@ export const Route = createFileRoute("/")({
         },
         mainEntity: {
           "@type": "ItemList",
-          name: "Website categories on Newbase",
+          name: "Website categories on base31.org",
           numberOfItems: categories.length,
           itemListElement: categories.map((category, index) => ({
             "@type": "ListItem",

@@ -15,9 +15,9 @@ export const Route = createFileRoute("/categories/")({
   head: () => {
     const path = "/categories";
     const url = absoluteUrl(path);
-    const title = "Website Categories — Browse Hand-Picked Sites | Newbase";
+    const title = "Website Categories — Browse Hand-Picked Sites | base31.org";
     const description =
-      "Browse every Newbase category: browser games, quizzes, AI tools, design, printables, community, productivity, finance and more hand-picked websites.";
+      "Browse every base31.org category: browser games, quizzes, AI tools, design, printables, community, productivity, finance and more hand-picked websites.";
     const jsonLd: JsonLd[] = [
       {
         "@context": "https://schema.org",
@@ -38,7 +38,7 @@ export const Route = createFileRoute("/categories/")({
         },
         mainEntity: {
           "@type": "ItemList",
-          name: "Website categories on Newbase",
+          name: "Website categories on base31.org",
           numberOfItems: categories.length,
           itemListElement: categories.map((category, index) => ({
             "@type": "ListItem",

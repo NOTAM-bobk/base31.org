@@ -518,7 +518,7 @@ export default {
     try {
       const url = new URL(request.url);
       if (request.method === "GET" && url.pathname === "/") {
-        return json({ ok: true, service: "newbase-directory-api" });
+        return json({ ok: true, service: "base31-directory-api" });
       }
       const id = env.DIRECTORY.idFromName("directory");
       const stub = env.DIRECTORY.get(id);

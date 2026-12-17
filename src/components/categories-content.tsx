@@ -35,7 +35,7 @@ export function CategoriesContent({ showBackLink = false }: { showBackLink?: boo
           Categories
         </h1>
         <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Every site in Newbase, sorted into a small number of useful collections.
+          Every site in base31.org, sorted into a small number of useful collections.
         </p>
         <p className="mt-3 text-sm text-muted-foreground">
           <span className="font-semibold text-foreground">{allSites.length}</span> sites across{" "}

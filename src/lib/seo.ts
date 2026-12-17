@@ -1,13 +1,13 @@
 import type { LegalDoc } from "@/data/legal";
 
 export const SITE_URL = "https://newbase.base31.org";
-export const SITE_NAME = "Newbase";
+export const SITE_NAME = "base31.org";
 export const SITE_TAGLINE = "Find the Undiscovered";
-export const SITE_DEFAULT_TITLE = "Newbase — Find the Undiscovered";
+export const SITE_DEFAULT_TITLE = "base31.org — Find the Undiscovered";
 export const SITE_DEFAULT_DESCRIPTION =
-  "Newbase is a hand-picked directory of fresh indie websites, useful tools, browser games and creative projects. Vote for favorites or submit your site free.";
+  "base31.org is a hand-picked directory of fresh indie websites, useful tools, browser games and creative projects. Vote for favorites or submit your site free.";
 export const SITE_OG_IMAGE = "/og-image.png";
-export const SITE_OG_IMAGE_ALT = "Newbase — a hand-picked directory of new and useful websites";
+export const SITE_OG_IMAGE_ALT = "base31.org — a hand-picked directory of new and useful websites";
 export const ROBOTS_INDEX =
   "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
 export const ROBOTS_NOINDEX = "noindex, nofollow";
@@ -57,7 +57,7 @@ export function websiteJsonLd(): JsonLd {
           height: 512,
         },
         description:
-          "Newbase is a hand-picked website directory for discovering fresh indie sites, useful tools, browser games and creative projects.",
+          "base31.org is a hand-picked website directory for discovering fresh indie sites, useful tools, browser games and creative projects.",
       },
       {
         "@type": "WebSite",

@@ -192,13 +192,15 @@ describe("directory store", () => {
     const created = submission();
     const fetchMock = vi
       .fn()
-      .mockResolvedValueOnce(jsonResponse({ ok: true, submission: created }, 201));
+      .mockResolvedValueOnce(
+        jsonResponse({ ok: true, submission: created, base31Published: true }, 201),
+      );
     vi.stubGlobal("fetch", fetchMock);
     giveSupportVotes();
 
     const result = await addSubmission(newSubmission());
 
-    expect(result).toEqual({ ok: true, submission: created });
+    expect(result).toEqual({ ok: true, submission: created, base31Published: true });
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/directory",
@@ -224,7 +226,9 @@ describe("directory store", () => {
   it("blocks duplicates of built-in sites and shared submissions", async () => {
     const fetchMock = vi
       .fn()
-      .mockResolvedValueOnce(jsonResponse({ ok: true, submission: submission() }, 201));
+      .mockResolvedValueOnce(
+        jsonResponse({ ok: true, submission: submission(), base31Published: true }, 201),
+      );
     vi.stubGlobal("fetch", fetchMock);
     giveSupportVotes();
 
@@ -237,7 +241,7 @@ describe("directory store", () => {
     const duplicate = await addSubmission(
       newSubmission({ name: "Another Name", url: "https://www.example.com/" }),
     );
-    expect(duplicate).toEqual({ ok: false, error: "Example Corner is already on Newbase." });
+    expect(duplicate).toEqual({ ok: false, error: "Example Corner is already on base31.org." });
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
@@ -246,7 +250,7 @@ describe("directory store", () => {
       .fn()
       .mockResolvedValueOnce(
         jsonResponse(
-          { error: "Example Corner is already on Newbase.", name: "Example Corner" },
+          { error: "Example Corner is already on base31.org.", name: "Example Corner" },
           409,
         ),
       );
@@ -255,7 +259,7 @@ describe("directory store", () => {
 
     const result = await addSubmission(newSubmission({ name: "Another Name" }));
 
-    expect(result).toEqual({ ok: false, error: "Example Corner is already on Newbase." });
+    expect(result).toEqual({ ok: false, error: "Example Corner is already on base31.org." });
     expect(getDirectoryState().submissions).toHaveLength(0);
   });
 

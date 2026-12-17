@@ -80,7 +80,7 @@ describe("GamesContent", () => {
           messages: [
             {
               id: 1,
-              name: "Newbase",
+              name: "base31.org",
               body: "Welcome to the chat!",
               createdAt: "2026-12-16T12:00:00Z",
             },

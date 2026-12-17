@@ -42,7 +42,7 @@ describe("chat API handler", () => {
     const fetchMock = vi.fn().mockResolvedValueOnce(
       jsonResponse([
         { id: 2, name: "Nora", body: "Second", created_at: "2026-12-16T12:05:00Z" },
-        { id: 1, name: "Newbase", body: "First", created_at: "2026-12-16T12:00:00Z" },
+        { id: 1, name: "base31.org", body: "First", created_at: "2026-12-16T12:00:00Z" },
       ]),
     );
     vi.stubGlobal("fetch", fetchMock);
@@ -52,7 +52,7 @@ describe("chat API handler", () => {
 
     expect(response.status).toBe(200);
     expect(body.messages).toEqual([
-      { id: 1, name: "Newbase", body: "First", createdAt: "2026-12-16T12:00:00Z" },
+      { id: 1, name: "base31.org", body: "First", createdAt: "2026-12-16T12:00:00Z" },
       { id: 2, name: "Nora", body: "Second", createdAt: "2026-12-16T12:05:00Z" },
     ]);
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];

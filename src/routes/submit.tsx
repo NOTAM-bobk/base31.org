@@ -13,9 +13,9 @@ export const Route = createFileRoute("/submit")({
   head: () => {
     const path = "/submit";
     const url = absoluteUrl(path);
-    const title = "Submit Your Website — Free Directory Listing | Newbase";
+    const title = "Submit Your Website — Free Directory Listing | base31.org";
     const description =
-      "Submit your website to Newbase, a hand-picked directory of new and useful sites. Add your link, pick a category and get discovered. Free to submit.";
+      "Submit your website to base31.org, a hand-picked directory of new and useful sites. Add your link, pick a category and get discovered. Free to submit.";
     const jsonLd: JsonLd[] = [
       {
         "@context": "https://schema.org",

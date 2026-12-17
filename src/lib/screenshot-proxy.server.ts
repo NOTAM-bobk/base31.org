@@ -196,7 +196,7 @@ async function fetchScreenshotUpstream(url: string, fetchImpl: typeof fetch): Pr
       signal: controller.signal,
       headers: {
         Accept: "image/jpeg,image/png,image/webp;q=0.9,*/*;q=0.1",
-        "User-Agent": "NewbaseScreenshotProxy/1.0",
+        "User-Agent": "Base31ScreenshotProxy/1.0",
       },
     });
   } finally {

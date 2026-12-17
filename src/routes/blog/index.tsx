@@ -17,9 +17,9 @@ export const Route = createFileRoute("/blog/")({
   head: () => {
     const path = "/blog";
     const url = absoluteUrl(path);
-    const title = "Newbase Blog — Website Discovery & Indie Web Guides";
+    const title = "base31.org Blog — Website Discovery & Indie Web Guides";
     const description =
-      "Guides to finding new websites, submitting your site to a directory, promoting an indie project and exploring the small web. Notes from the Newbase editors.";
+      "Guides to finding new websites, submitting your site to a directory, promoting an indie project and exploring the small web. Notes from the base31.org editors.";
     const blogId = `${url}#blog`;
     const jsonLd: JsonLd[] = [
       {
@@ -177,7 +177,7 @@ function BlogPage() {
 
       <header className="rise-in mt-6 border-b border-border pb-8 sm:mt-8">
         <h1 className="font-display text-5xl font-semibold leading-[0.95] tracking-[-0.05em] text-foreground sm:text-6xl">
-          Notes from Newbase
+          Notes from base31.org
         </h1>
         <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
           Short reads on curation, new collections, writing a listing people want to click, and the

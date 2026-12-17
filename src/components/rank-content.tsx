@@ -159,7 +159,7 @@ function RankRow({
           ) : null}
         </div>
         <p className="mt-0.5 truncate text-xs text-muted-foreground">
-          {host || "newbase.site"}
+          {host || "base31.org"}
           {category ? (
             <>
               <span className="mx-1.5 text-muted-foreground/40" aria-hidden="true">
@@ -379,7 +379,7 @@ export function RankContent() {
         <p className="mb-4 rounded-xl border border-dashed border-border bg-muted/30 px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground">
           {isCurrentWeek
             ? "No votes yet this week. Be the first to move the board."
-            : "No votes were recorded in this 7-day window. The list follows the Newbase order."}
+            : "No votes were recorded in this 7-day window. The list follows the base31.org order."}
         </p>
       ) : null}
 

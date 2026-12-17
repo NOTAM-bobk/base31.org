@@ -79,4 +79,12 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).toBe("/api/newsletter");
   });
+
+  it("matches the prefill API route", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    const matches = router.matchRoutes("/api/prefill");
+
+    expect(matches.at(-1)?.routeId).toBe("/api/prefill");
+  });
 });

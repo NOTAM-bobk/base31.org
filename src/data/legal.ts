@@ -28,7 +28,7 @@ export type LegalDoc = {
   sections: LegalSection[];
 };
 
-export const LEGAL_CONTACT_EMAIL = "hello@newbase.site";
+export const LEGAL_CONTACT_EMAIL = "hello@base31.org";
 export const LEGAL_UPDATED = "December 17, 2026";
 export const LEGAL_UPDATED_ISO = "2026-12-17";
 
@@ -38,15 +38,15 @@ export const legalDocs: LegalDoc[] = [
     title: "Privacy Policy",
     navLabel: "Privacy Policy",
     summary:
-      "What Newbase collects when you browse, vote or submit a site, why we keep it, and the choices you have.",
+      "What base31.org collects when you browse, vote or submit a site, why we keep it, and the choices you have.",
     updated: LEGAL_UPDATED,
     updatedIso: LEGAL_UPDATED_ISO,
     sections: [
       {
         heading: "Overview",
         paragraphs: [
-          "Newbase is a hand-picked directory of websites. You can browse without an account, and you never need to give us your name to look around. This policy explains what we collect when you vote for a site, submit your own, join the community chat, sign up for the newsletter, or simply open a page.",
-          "It applies to the Newbase site and its directory features. It does not cover the third-party websites we link to.",
+          "base31.org is a hand-picked directory of websites. You can browse without an account, and you never need to give us your name to look around. This policy explains what we collect when you vote for a site, submit your own, join the community chat, sign up for the newsletter, or simply open a page.",
+          "It applies to the base31.org site and its directory features. It does not cover the third-party websites we link to.",
         ],
       },
       {
@@ -77,7 +77,8 @@ export const legalDocs: LegalDoc[] = [
         heading: "What is public",
         paragraphs: [
           "A published listing shows the site name, address, description, collection, maker name, pricing, tags and vote totals. Every visitor can see this information, and search engines may index it.",
-          "Community chat display names and messages are public. Your newsletter email, contact email and visitor ID are not shown on the public directory.",
+          "A published listing is also sent to base31.org, where its name, address, description and tags are kept in a public GitHub repository.",
+          "Community chat display names and messages are public. Your newsletter email, contact email and visitor ID are not shown on the public directory, and your contact email is not sent to base31.org.",
         ],
       },
       {
@@ -90,8 +91,8 @@ export const legalDocs: LegalDoc[] = [
       {
         heading: "Third-party links and images",
         paragraphs: [
-          "Outgoing links take you to sites we do not control. Their privacy policies apply once you leave Newbase. Favicons are fetched through our own image proxy from Google and DuckDuckGo, and placeholder avatars come from DiceBear. Our server contacts those providers to return the image; your browser loads it from Newbase.",
-          "Supabase stores newsletter signups and community chat messages for us, and Vercel hosts the site. They process this data on our behalf as service providers. Your browser sends newsletter and chat requests to Newbase, and our server passes the needed data to Supabase.",
+          "Outgoing links take you to sites we do not control. Their privacy policies apply once you leave base31.org. Favicons are fetched through our own image proxy from Google and DuckDuckGo, and placeholder avatars come from DiceBear. Our server contacts those providers to return the image; your browser loads it from base31.org.",
+          "Supabase stores newsletter signups and community chat messages for us, and Vercel hosts the site. They process this data on our behalf as service providers. Your browser sends newsletter and chat requests to base31.org, and our server passes the needed data to Supabase.",
         ],
       },
       {
@@ -110,7 +111,7 @@ export const legalDocs: LegalDoc[] = [
       {
         heading: "Children's privacy",
         paragraphs: [
-          "Newbase is not directed to children under 13, and we do not knowingly collect personal information from them. If you believe a child has sent us personal information, contact us and we will delete it.",
+          "base31.org is not directed to children under 13, and we do not knowingly collect personal information from them. If you believe a child has sent us personal information, contact us and we will delete it.",
         ],
       },
       {
@@ -132,20 +133,20 @@ export const legalDocs: LegalDoc[] = [
     title: "Terms of Service",
     navLabel: "Terms of Service",
     summary:
-      "The rules for using Newbase, voting on sites and adding your own listing to the directory.",
+      "The rules for using base31.org, voting on sites and adding your own listing to the directory.",
     updated: LEGAL_UPDATED,
     updatedIso: LEGAL_UPDATED_ISO,
     sections: [
       {
         heading: "Acceptance of these terms",
         paragraphs: [
-          "By browsing Newbase, voting for a site or submitting a listing, you agree to these terms. If you do not agree, please do not use the directory.",
+          "By browsing base31.org, voting for a site or submitting a listing, you agree to these terms. If you do not agree, please do not use the directory.",
         ],
       },
       {
-        heading: "What Newbase is",
+        heading: "What base31.org is",
         paragraphs: [
-          "Newbase is a free directory and showcase of third-party websites. We link to sites so people can discover them. We do not own or operate the linked sites, and a listing is not an endorsement of everything they do.",
+          "base31.org is a free directory and showcase of third-party websites. We link to sites so people can discover them. We do not own or operate the linked sites, and a listing is not an endorsement of everything they do.",
           "The linked sites have their own terms, prices and privacy practices. Check them before you buy, sign up or download anything.",
         ],
       },
@@ -171,7 +172,7 @@ export const legalDocs: LegalDoc[] = [
         heading: "Community chat and newsletter",
         paragraphs: [
           "The Games community chat is public. Do not share private information in it, and remember that messages may stay visible after you post them. We may remove messages and block access when these terms or the Community Guidelines are broken.",
-          "Newsletter signups are optional. By subscribing, you agree to receive emails from Newbase. You can unsubscribe at any time by emailing us or by using the unsubscribe link in a newsletter.",
+          "Newsletter signups are optional. By subscribing, you agree to receive emails from base31.org. You can unsubscribe at any time by emailing us or by using the unsubscribe link in a newsletter.",
         ],
       },
       {
@@ -184,15 +185,15 @@ export const legalDocs: LegalDoc[] = [
           "We may edit, reject or remove any listing at any time, for any reason, including when a site goes offline or changes owners.",
         ],
         after: [
-          "Submitting a site is free and does not create a partnership, agency or employment relationship with Newbase.",
+          "Submitting a site is free and does not create a partnership, agency or employment relationship with base31.org.",
         ],
       },
       {
         heading: "Content and license",
         paragraphs: [
-          "You keep ownership of the name, description, tags and other material you submit. By submitting a listing, you give Newbase a non-exclusive, worldwide, royalty-free license to display, format, translate and promote that listing in the directory and in related posts or previews.",
-          "By posting in the community chat, you give Newbase permission to display, format and moderate that message on the site. You keep ownership of what you write.",
-          "The Newbase name, design, text and code belong to Newbase or its licensors. Do not copy or reuse them without permission.",
+          "You keep ownership of the name, description, tags and other material you submit. By submitting a listing, you give base31.org a non-exclusive, worldwide, royalty-free license to display, format, translate and promote that listing in the directory and in related posts or previews.",
+          "By posting in the community chat, you give base31.org permission to display, format and moderate that message on the site. You keep ownership of what you write.",
+          "The base31.org name, design, text and code belong to base31.org or its licensors. Do not copy or reuse them without permission.",
         ],
       },
       {
@@ -210,13 +211,13 @@ export const legalDocs: LegalDoc[] = [
       {
         heading: "Limitation of liability",
         paragraphs: [
-          "To the fullest extent the law allows, Newbase is not liable for indirect, incidental or consequential losses, or for losses that come from your use of a third-party site. Our total liability for any claim about the directory is limited to the amount you paid us to use it in the twelve months before the claim. Newbase is free to use, so that amount is usually zero.",
+          "To the fullest extent the law allows, base31.org is not liable for indirect, incidental or consequential losses, or for losses that come from your use of a third-party site. Our total liability for any claim about the directory is limited to the amount you paid us to use it in the twelve months before the claim. base31.org is free to use, so that amount is usually zero.",
         ],
       },
       {
         heading: "Changes to the service or these terms",
         paragraphs: [
-          "We may add, change or remove features, collections or listings at any time. We may also update these terms. When we do, we change the date at the top of this page. If you keep using Newbase after a change, you accept the updated terms.",
+          "We may add, change or remove features, collections or listings at any time. We may also update these terms. When we do, we change the date at the top of this page. If you keep using base31.org after a change, you accept the updated terms.",
         ],
       },
       {
@@ -230,21 +231,21 @@ export const legalDocs: LegalDoc[] = [
     title: "Cookie Policy",
     navLabel: "Cookie Policy",
     summary:
-      "Newbase uses one essential cookie to remember your votes and submissions. Here is what it does and how to control it.",
+      "base31.org uses one essential cookie to remember your votes and submissions. Here is what it does and how to control it.",
     updated: LEGAL_UPDATED,
     updatedIso: LEGAL_UPDATED_ISO,
     sections: [
       {
         heading: "What cookies are",
         paragraphs: [
-          "A cookie is a small piece of text that a website asks your browser to store and send back on later visits. Newbase uses cookies only for the directory to work.",
+          "A cookie is a small piece of text that a website asks your browser to store and send back on later visits. base31.org uses cookies only for the directory to work.",
         ],
       },
       {
         heading: "The cookie we use",
         bullets: [
           "Name: nb_voter",
-          "Set by: Newbase, on the same site as the directory (first-party).",
+          "Set by: base31.org, on the same site as the directory (first-party).",
           "Purpose: holds a random visitor ID so the server can remember which sites you voted for and which listings you added.",
           "Lifetime: up to 12 months, renewed when needed.",
           "Attributes: HttpOnly, SameSite=Lax, and Secure when the site is served over HTTPS. JavaScript on the page cannot read it.",
@@ -254,7 +255,7 @@ export const legalDocs: LegalDoc[] = [
         heading: "Local storage we use",
         bullets: [
           "Name: newbase-chat-name",
-          "Set by: Newbase, in your browser.",
+          "Set by: base31.org, in your browser.",
           "Purpose: remembers the display name you type in the Games community chat so you do not need to enter it again.",
           "Lifetime: until you clear it in your browser settings.",
         ],
@@ -273,7 +274,7 @@ export const legalDocs: LegalDoc[] = [
       {
         heading: "Images and third-party requests",
         paragraphs: [
-          "Favicons are loaded through our own image proxy. Your browser asks Newbase for the image, and our server asks Google and DuckDuckGo for the favicon. Placeholder avatars are fetched the same way from DiceBear. Your browser does not connect to those providers directly for these images. Links to other websites take you off Newbase, where their own cookie rules apply.",
+          "Favicons are loaded through our own image proxy. Your browser asks base31.org for the image, and our server asks Google and DuckDuckGo for the favicon. Placeholder avatars are fetched the same way from DiceBear. Your browser does not connect to those providers directly for these images. Links to other websites take you off base31.org, where their own cookie rules apply.",
           "When you use the newsletter form or the community chat, our server sends the email, display name and message you enter to Supabase for storage. Your browser does not connect to Supabase directly for these features.",
         ],
       },
@@ -303,9 +304,9 @@ export const legalDocs: LegalDoc[] = [
     updatedIso: LEGAL_UPDATED_ISO,
     sections: [
       {
-        heading: "What belongs on Newbase",
+        heading: "What belongs on base31.org",
         paragraphs: [
-          "Newbase is for small, useful and genuinely interesting corners of the web. A site does not need to be big or polished. It does need to work, have a clear purpose and be safe to open.",
+          "base31.org is for small, useful and genuinely interesting corners of the web. A site does not need to be big or polished. It does need to work, have a clear purpose and be safe to open.",
         ],
         bullets: [
           "Browser games, puzzles, quizzes and small interactive toys.",
@@ -378,15 +379,15 @@ export const legalDocs: LegalDoc[] = [
     title: "Disclaimer",
     navLabel: "Disclaimer",
     summary:
-      "How to read the listings on Newbase, what we do and do not promise, and what to check before you visit or buy from a linked site.",
+      "How to read the listings on base31.org, what we do and do not promise, and what to check before you visit or buy from a linked site.",
     updated: LEGAL_UPDATED,
     updatedIso: LEGAL_UPDATED_ISO,
     sections: [
       {
         heading: "General information",
         paragraphs: [
-          "Newbase is a directory and blog about websites. We publish listings, links, votes and guides for general information and discovery. Everything on the site is provided as is and as available.",
-          "By using Newbase, you agree that you are responsible for the choices you make about the sites you visit and the products or services you use.",
+          "base31.org is a directory and blog about websites. We publish listings, links, votes and guides for general information and discovery. Everything on the site is provided as is and as available.",
+          "By using base31.org, you agree that you are responsible for the choices you make about the sites you visit and the products or services you use.",
         ],
       },
       {
@@ -406,13 +407,13 @@ export const legalDocs: LegalDoc[] = [
       {
         heading: "No professional advice",
         paragraphs: [
-          "Nothing on Newbase is legal, medical, financial, tax or other professional advice. Guides and blog posts share general tips and personal views. Talk to a qualified professional before making an important decision.",
+          "Nothing on base31.org is legal, medical, financial, tax or other professional advice. Guides and blog posts share general tips and personal views. Talk to a qualified professional before making an important decision.",
         ],
       },
       {
         heading: "Links and compensation",
         paragraphs: [
-          "Some outbound links may include campaign or referral parameters. Newbase does not sell votes, and a listing is not a partnership or sponsorship unless we say so clearly on the page.",
+          "Some outbound links may include campaign or referral parameters. base31.org does not sell votes, and a listing is not a partnership or sponsorship unless we say so clearly on the page.",
           "If we ever publish sponsored content or a paid placement, we will label it. Sponsored items do not change how visitors vote or how the Rank page is calculated.",
         ],
       },
@@ -420,7 +421,7 @@ export const legalDocs: LegalDoc[] = [
         heading: "Accuracy and availability",
         paragraphs: [
           "We try to keep the directory useful and the links working, but we do not promise that the site will be uninterrupted, error-free or complete. Pages, collections and features may change or disappear without notice.",
-          "We are not responsible for losses that come from relying on information on Newbase or from using a third-party site. The Terms of Service explain the limits in more detail.",
+          "We are not responsible for losses that come from relying on information on base31.org or from using a third-party site. The Terms of Service explain the limits in more detail.",
         ],
       },
       {
@@ -436,21 +437,21 @@ export const legalDocs: LegalDoc[] = [
     title: "Copyright Policy",
     navLabel: "Copyright Policy",
     summary:
-      "How to report copyrighted material on Newbase, what a complete notice needs and how we handle counter-notices.",
+      "How to report copyrighted material on base31.org, what a complete notice needs and how we handle counter-notices.",
     updated: LEGAL_UPDATED,
     updatedIso: LEGAL_UPDATED_ISO,
     sections: [
       {
         heading: "Our respect for copyright",
         paragraphs: [
-          "Newbase respects the rights of writers, designers, photographers, musicians, developers and other creators. We remove or disable access to material when we receive a valid copyright complaint.",
-          "Newbase mostly links to third-party sites and publishes short descriptions written for the directory. If you believe something on Newbase infringes your copyright, please tell us using the steps below. For rights holders in the United States, this process follows the notice requirements of the Digital Millennium Copyright Act (DMCA).",
+          "base31.org respects the rights of writers, designers, photographers, musicians, developers and other creators. We remove or disable access to material when we receive a valid copyright complaint.",
+          "base31.org mostly links to third-party sites and publishes short descriptions written for the directory. If you believe something on base31.org infringes your copyright, please tell us using the steps below. For rights holders in the United States, this process follows the notice requirements of the Digital Millennium Copyright Act (DMCA).",
         ],
       },
       {
         heading: "Who can send a notice",
         paragraphs: [
-          "A copyright owner, or a person authorised to act for the owner, can send a notice. If you are reporting content on a website we link to, please contact that website first. We can only remove content that is hosted on Newbase.",
+          "A copyright owner, or a person authorised to act for the owner, can send a notice. If you are reporting content on a website we link to, please contact that website first. We can only remove content that is hosted on base31.org.",
         ],
       },
       {
@@ -458,7 +459,7 @@ export const legalDocs: LegalDoc[] = [
         bullets: [
           "Your name, email address and, if you act for the owner, your relationship to the owner.",
           "A description of the copyrighted work you say has been infringed.",
-          "The exact address (URL) of the page or material on Newbase that you want us to review.",
+          "The exact address (URL) of the page or material on base31.org that you want us to review.",
           "A statement that you have a good-faith belief that the use is not authorised by the owner, its agent or the law.",
           "A statement that the information in your notice is accurate, and, under penalty of perjury, that you own the work or are authorised to act for the owner.",
           "Your physical or electronic signature.",
@@ -493,7 +494,7 @@ export const legalDocs: LegalDoc[] = [
       {
         heading: "Trademarks and other rights",
         paragraphs: [
-          "The same process applies to trademark, image, privacy or other rights complaints that need a quick review. Describe the right you say has been violated and send the exact Newbase URL. False or misleading notices can have legal consequences, so only send a notice when you are sure.",
+          "The same process applies to trademark, image, privacy or other rights complaints that need a quick review. Describe the right you say has been violated and send the exact base31.org URL. False or misleading notices can have legal consequences, so only send a notice when you are sure.",
         ],
       },
       {
@@ -507,14 +508,14 @@ export const legalDocs: LegalDoc[] = [
     title: "Accessibility Statement",
     navLabel: "Accessibility",
     summary:
-      "How Newbase works to make the directory usable with a keyboard, a screen reader, zoom and reduced motion, and how to report a barrier.",
+      "How base31.org works to make the directory usable with a keyboard, a screen reader, zoom and reduced motion, and how to report a barrier.",
     updated: LEGAL_UPDATED,
     updatedIso: LEGAL_UPDATED_ISO,
     sections: [
       {
         heading: "Our commitment",
         paragraphs: [
-          "Newbase should be usable by as many people as possible, including people who use a keyboard, a screen reader, a switch, a magnifier or reduced motion settings. We aim to follow the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA as we build and update the site.",
+          "base31.org should be usable by as many people as possible, including people who use a keyboard, a screen reader, a switch, a magnifier or reduced motion settings. We aim to follow the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA as we build and update the site.",
         ],
       },
       {
@@ -548,7 +549,7 @@ export const legalDocs: LegalDoc[] = [
       {
         heading: "Updates to this statement",
         paragraphs: [
-          "We review this statement as the site changes and update the date at the top when we do. This statement is about Newbase and does not cover the third-party sites we link to.",
+          "We review this statement as the site changes and update the date at the top when we do. This statement is about base31.org and does not cover the third-party sites we link to.",
         ],
       },
     ],
@@ -558,14 +559,14 @@ export const legalDocs: LegalDoc[] = [
     title: "Editorial Policy",
     navLabel: "Editorial Policy",
     summary:
-      "How Newbase chooses, reviews and updates the sites in the directory, how votes shape the rankings, and how our editors keep the blog independent.",
+      "How base31.org chooses, reviews and updates the sites in the directory, how votes shape the rankings, and how our editors keep the blog independent.",
     updated: LEGAL_UPDATED,
     updatedIso: LEGAL_UPDATED_ISO,
     sections: [
       {
-        heading: "What Newbase publishes",
+        heading: "What base31.org publishes",
         paragraphs: [
-          "Newbase is a hand-picked directory of small, useful and interesting websites, plus a blog about finding and sharing them. Our editors review listings and write the blog. Visitors vote for the sites they like and can submit their own.",
+          "base31.org is a hand-picked directory of small, useful and interesting websites, plus a blog about finding and sharing them. Our editors review listings and write the blog. Visitors vote for the sites they like and can submit their own.",
         ],
       },
       {
@@ -595,7 +596,7 @@ export const legalDocs: LegalDoc[] = [
       {
         heading: "Blog and guides",
         paragraphs: [
-          "Our blog posts are written by Newbase editors to help visitors find good sites and help makers share their work. We use examples from the directory and from our own testing. Guides give general tips, not professional advice, and we correct mistakes when readers point them out.",
+          "Our blog posts are written by base31.org editors to help visitors find good sites and help makers share their work. We use examples from the directory and from our own testing. Guides give general tips, not professional advice, and we correct mistakes when readers point them out.",
         ],
       },
       {

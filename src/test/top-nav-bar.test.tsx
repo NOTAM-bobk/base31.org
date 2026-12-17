@@ -46,7 +46,7 @@ describe("three-dot side menu", () => {
 
     fireEvent.click(trigger);
 
-    expect(screen.getByRole("dialog", { name: "Newbase" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "base31.org" })).toBeInTheDocument();
     expect(trigger).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByRole("button", { name: /^Search/ })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /^Blog/ })).toHaveAttribute("href", "/blog");
@@ -64,7 +64,7 @@ describe("three-dot side menu", () => {
 
     const trigger = screen.getByRole("button", { name: "Open menu" });
     fireEvent.click(trigger);
-    expect(screen.getByRole("dialog", { name: "Newbase" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "base31.org" })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Close menu" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());

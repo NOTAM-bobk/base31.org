@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { ArrowLeft, ArrowUpRight, Clock } from "lucide-react";
 import { blogAccents } from "@/components/blog-visuals";
 import { categoryVisuals } from "@/components/category-visuals";
@@ -15,6 +15,10 @@ import {
 } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
+const LEGACY_BLOG_SLUGS: Record<string, string> = {
+  "how-a-site-lands-on-newbase": "how-a-site-lands-on-base31-org",
+};
+
 function getRelatedPosts(post: BlogPost) {
   const others = blogPosts.filter((entry) => entry.slug !== post.slug);
   const sameTopic = others.filter((entry) => entry.topic === post.topic);
@@ -24,6 +28,14 @@ function getRelatedPosts(post: BlogPost) {
 
 export const Route = createFileRoute("/blog/$slug")({
   loader: ({ params }) => {
+    const legacySlug = LEGACY_BLOG_SLUGS[params.slug];
+    if (legacySlug) {
+      throw redirect({
+        to: "/blog/$slug",
+        params: { slug: legacySlug },
+        statusCode: 301,
+      });
+    }
     const post = getBlogPost(params.slug);
     if (!post) throw notFound();
     return { post, related: getRelatedPosts(post) };
@@ -32,9 +44,9 @@ export const Route = createFileRoute("/blog/$slug")({
     const post = getBlogPost(params.slug);
     if (!post) {
       return buildSeo({
-        title: "Post not found — Newbase Blog",
+        title: "Post not found — base31.org",
         description:
-          "This blog post could not be found. Browse the Newbase blog for website discovery guides and notes.",
+          "This blog post could not be found. Browse the base31.org blog for website discovery guides and notes.",
         path: `/blog/${params.slug}`,
         noIndex: true,
       });
@@ -42,7 +54,7 @@ export const Route = createFileRoute("/blog/$slug")({
 
     const path = `/blog/${post.slug}`;
     const url = absoluteUrl(path);
-    const title = `${post.title} — Newbase Blog`;
+    const title = `${post.title} — base31.org`;
     const publishedTime = `${post.date}T12:00:00.000Z`;
     const keywords = post.tags ?? [post.topic];
     const jsonLd: JsonLd[] = [

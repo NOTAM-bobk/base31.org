@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { handleDirectoryRequest } from "@/lib/directory-api.server";
 
 const VOTER_A = "11111111-1111-4111-8111-111111111111";
@@ -47,7 +47,32 @@ function submitBody(overrides: Record<string, unknown> = {}) {
   };
 }
 
+function githubFile(list: unknown[], sha = "sha-1") {
+  return workerJson({ content: Buffer.from(JSON.stringify(list)).toString("base64"), sha });
+}
+
+let savedEnv: Record<string, string | undefined> = {};
+const PUBLISH_ENV = [
+  "GITHUB_TOKEN",
+  "BASE31_GITHUB_REPO",
+  "BASE31_GITHUB_BRANCH",
+  "BASE31_SUBMIT_URL",
+];
+
+beforeEach(() => {
+  savedEnv = {};
+  for (const key of PUBLISH_ENV) {
+    savedEnv[key] = process.env[key];
+    delete process.env[key];
+  }
+});
+
 afterEach(() => {
+  for (const key of PUBLISH_ENV) {
+    const value = savedEnv[key];
+    if (value === undefined) delete process.env[key];
+    else process.env[key] = value;
+  }
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -292,7 +317,7 @@ describe("directory API route", () => {
     );
 
     expect(response.status).toBe(409);
-    await expect(response.json()).resolves.toEqual({ error: "Dust Bot is already on Newbase." });
+    await expect(response.json()).resolves.toEqual({ error: "Dust Bot is already on base31.org." });
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -311,7 +336,16 @@ describe("directory API route", () => {
     };
     const fetchMock = vi
       .fn()
-      .mockResolvedValueOnce(workerJson({ ok: true, submission: created }, 201));
+      .mockResolvedValueOnce(workerJson({ ok: true, submission: created }, 201))
+      .mockResolvedValueOnce(
+        workerJson(
+          {
+            success: true,
+            submission: { name: "Milk and Cookies", url: SITE_URL, tags: ["design", "community"] },
+          },
+          201,
+        ),
+      );
     vi.stubGlobal("fetch", fetchMock);
 
     const invalid = await handleDirectoryRequest(postRequest(submitBody({ name: "M" })));
@@ -333,7 +367,11 @@ describe("directory API route", () => {
     );
 
     expect(response.status).toBe(201);
-    await expect(response.json()).resolves.toEqual({ ok: true, submission: created });
+    await expect(response.json()).resolves.toEqual({
+      ok: true,
+      submission: created,
+      base31Published: true,
+    });
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe("https://newbase-api.mathclass.uk/submit");
     expect(JSON.parse(String(init.body))).toEqual({
@@ -348,6 +386,258 @@ describe("directory API route", () => {
       pricing: "free",
       tags: ["design", "community"],
     });
+
+    // The listing is also published to base31.org, which commits it to
+    // config/submissions.json in NOTAM-bobk/base31 on GitHub.
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const [publishUrl, publishInit] = fetchMock.mock.calls[1] as [string, RequestInit];
+    expect(publishUrl).toBe(
+      "https://base31-directory-counter.sawyerbobk563.workers.dev/request-url",
+    );
+    expect(publishInit.method).toBe("POST");
+    expect(JSON.parse(String(publishInit.body))).toEqual({
+      url: SITE_URL,
+      title: "Milk and Cookies",
+      note: DESCRIPTION,
+      tags: ["design", "community"],
+    });
+  });
+
+  it("keeps a published listing when the base31.org publish fails", async () => {
+    const created = {
+      id: "sub-created",
+      name: "Milk and Cookies",
+      url: SITE_URL,
+      description: DESCRIPTION,
+      category: "design",
+      categories: ["design"],
+      maker: "Maya Chen",
+      pricing: "free",
+      tags: ["design", "community"],
+      createdAt: 1_700_000_000_000,
+    };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(workerJson({ ok: true, submission: created }, 201))
+      .mockRejectedValueOnce(new Error("base31 offline"));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const response = await handleDirectoryRequest(postRequest(submitBody()));
+
+    expect(response.status).toBe(201);
+    await expect(response.json()).resolves.toEqual({
+      ok: true,
+      submission: created,
+      base31Published: false,
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("commits the listing to base31's GitHub config even when its Worker is rate limited", async () => {
+    process.env["GITHUB_TOKEN"] = "ghp_test";
+    const created = {
+      id: "sub-created",
+      name: "Milk and Cookies",
+      url: SITE_URL,
+      description: DESCRIPTION,
+      category: "design",
+      categories: ["design"],
+      maker: "Maya Chen",
+      pricing: "free",
+      tags: ["design", "community"],
+      createdAt: 1_700_000_000_000,
+    };
+    const existing = [
+      { name: "Old Site", url: "https://old.example/", tags: ["art"], addedAt: "2026-01-02" },
+    ];
+    const requests: {
+      url: string;
+      method: string;
+      headers: Record<string, string>;
+      body?: string;
+    }[] = [];
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      const method = (init?.method ?? "GET").toUpperCase();
+      const headers = (init?.headers ?? {}) as Record<string, string>;
+      const body = typeof init?.body === "string" ? init.body : undefined;
+      requests.push({ url, method, headers, ...(body !== undefined ? { body } : {}) });
+      if (url === "https://newbase-api.mathclass.uk/submit") {
+        return workerJson({ ok: true, submission: created }, 201);
+      }
+      if (url === "https://base31-directory-counter.sawyerbobk563.workers.dev/request-url") {
+        return workerJson({ error: "Too many requests. Please try again later." }, 429);
+      }
+      if (
+        url ===
+          "https://api.github.com/repos/NOTAM-bobk/base31/contents/config/submissions.json?ref=main" &&
+        method === "GET"
+      ) {
+        return githubFile(existing, "sha-1");
+      }
+      if (
+        url === "https://api.github.com/repos/NOTAM-bobk/base31/contents/config/submissions.json" &&
+        method === "PUT"
+      ) {
+        return workerJson({ content: { sha: "sha-2" } }, 200);
+      }
+      throw new Error(`Unexpected fetch ${method} ${url}`);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const response = await handleDirectoryRequest(postRequest(submitBody()));
+
+    expect(response.status).toBe(201);
+    await expect(response.json()).resolves.toEqual({
+      ok: true,
+      submission: created,
+      base31Published: true,
+    });
+    const put = requests.find((request) => request.method === "PUT");
+    expect(put).toBeDefined();
+    expect(put?.headers["Authorization"]).toBe("Bearer ghp_test");
+    const putBody = JSON.parse(put?.body ?? "{}") as {
+      message: string;
+      content: string;
+      branch: string;
+      sha: string;
+    };
+    expect(putBody.message).toBe("Add submitted URL: Milk and Cookies");
+    expect(putBody.branch).toBe("main");
+    expect(putBody.sha).toBe("sha-1");
+    const list = JSON.parse(Buffer.from(putBody.content, "base64").toString("utf8")) as {
+      name: string;
+      url: string;
+      tags: string[];
+      addedAt: string;
+    }[];
+    expect(list).toHaveLength(2);
+    expect(list[0]).toEqual(existing[0]);
+    expect(list[1]).toMatchObject({
+      name: "Milk and Cookies",
+      url: SITE_URL,
+      tags: ["design", "community"],
+    });
+    expect(list[1]?.addedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it("re-reads base31's config after a GitHub write conflict", async () => {
+    process.env["GITHUB_TOKEN"] = "ghp_test";
+    const created = {
+      id: "sub-created",
+      name: "Milk and Cookies",
+      url: SITE_URL,
+      description: DESCRIPTION,
+      category: "design",
+      categories: ["design"],
+      maker: "Maya Chen",
+      pricing: "free",
+      tags: ["design", "community"],
+      createdAt: 1_700_000_000_000,
+    };
+    let reads = 0;
+    const puts: string[] = [];
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      const method = (init?.method ?? "GET").toUpperCase();
+      if (url === "https://newbase-api.mathclass.uk/submit") {
+        return workerJson({ ok: true, submission: created }, 201);
+      }
+      if (url.endsWith("/request-url")) return workerJson({ error: "nope" }, 500);
+      if (url.includes("api.github.com/repos/NOTAM-bobk/base31/contents/config/submissions.json")) {
+        if (method === "GET") {
+          reads += 1;
+          const list =
+            reads === 1
+              ? []
+              : [
+                  {
+                    name: "Other",
+                    url: "https://other.example/",
+                    tags: ["new"],
+                    addedAt: "2026-02-01",
+                  },
+                ];
+          return githubFile(list, `sha-${reads}`);
+        }
+        if (method === "PUT") {
+          puts.push(String(init?.body ?? ""));
+          return puts.length === 1
+            ? workerJson({ message: "Conflict" }, 409)
+            : workerJson({ content: { sha: "sha-final" } }, 200);
+        }
+      }
+      throw new Error(`Unexpected fetch ${method} ${url}`);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const response = await handleDirectoryRequest(postRequest(submitBody()));
+
+    expect(response.status).toBe(201);
+    await expect(response.json()).resolves.toEqual({
+      ok: true,
+      submission: created,
+      base31Published: true,
+    });
+    expect(reads).toBe(2);
+    expect(puts).toHaveLength(2);
+    const second = JSON.parse(puts[1] ?? "{}") as { sha: string; content: string };
+    expect(second.sha).toBe("sha-2");
+    const list = JSON.parse(Buffer.from(second.content, "base64").toString("utf8")) as {
+      url: string;
+    }[];
+    expect(list.map((entry) => entry.url)).toEqual(["https://other.example/", SITE_URL]);
+  });
+
+  it("treats a listing already in base31's config as published without writing again", async () => {
+    process.env["GITHUB_TOKEN"] = "ghp_test";
+    const created = {
+      id: "sub-created",
+      name: "Milk and Cookies",
+      url: SITE_URL,
+      description: DESCRIPTION,
+      category: "design",
+      categories: ["design"],
+      maker: "Maya Chen",
+      pricing: "free",
+      tags: ["design", "community"],
+      createdAt: 1_700_000_000_000,
+    };
+    let putCount = 0;
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      const method = (init?.method ?? "GET").toUpperCase();
+      if (url === "https://newbase-api.mathclass.uk/submit") {
+        return workerJson({ ok: true, submission: created }, 201);
+      }
+      if (url.endsWith("/request-url")) return workerJson({ error: "rate limited" }, 429);
+      if (url.includes("api.github.com") && method === "GET") {
+        return githubFile([
+          {
+            name: "Milk and Cookies",
+            url: SITE_URL.replace(/\/$/, ""),
+            tags: [],
+            addedAt: "2026-03-04",
+          },
+        ]);
+      }
+      if (url.includes("api.github.com") && method === "PUT") {
+        putCount += 1;
+        return workerJson({}, 200);
+      }
+      throw new Error(`Unexpected fetch ${method} ${url}`);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const response = await handleDirectoryRequest(postRequest(submitBody()));
+
+    expect(response.status).toBe(201);
+    await expect(response.json()).resolves.toEqual({
+      ok: true,
+      submission: created,
+      base31Published: true,
+    });
+    expect(putCount).toBe(0);
   });
 
   it("maps the vote requirement and other backend errors when publishing", async () => {
@@ -369,7 +659,7 @@ describe("directory API route", () => {
     const duplicate = await handleDirectoryRequest(postRequest(submitBody()));
     expect(duplicate.status).toBe(409);
     await expect(duplicate.json()).resolves.toEqual({
-      error: "Milk and Cookies is already on Newbase.",
+      error: "Milk and Cookies is already on base31.org.",
     });
 
     const limited = await handleDirectoryRequest(postRequest(submitBody()));

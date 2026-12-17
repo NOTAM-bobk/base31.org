@@ -8,13 +8,13 @@ import { buildSitemapXml, getSitemapEntries } from "@/lib/sitemap";
 describe("SEO metadata", () => {
   it("builds canonical, social and robots tags", () => {
     const { meta, links } = buildSeo({
-      title: "Example post — Newbase Blog",
+      title: "Example post — base31.org Blog",
       description: "A short description for search engines.",
       path: "/blog/example-post",
     });
 
     expect(links).toEqual([{ rel: "canonical", href: `${SITE_URL}/blog/example-post` }]);
-    expect(meta).toContainEqual({ title: "Example post — Newbase Blog" });
+    expect(meta).toContainEqual({ title: "Example post — base31.org Blog" });
     expect(meta).toContainEqual({
       name: "description",
       content: "A short description for search engines.",
@@ -64,7 +64,7 @@ describe("SEO metadata", () => {
     const { meta, links } = buildLegalSeo(doc);
 
     expect(links).toEqual([{ rel: "canonical", href: `${SITE_URL}/disclaimer` }]);
-    expect(meta).toContainEqual({ title: "Disclaimer — Newbase" });
+    expect(meta).toContainEqual({ title: "Disclaimer — base31.org" });
 
     const page = meta.find(
       (entry) =>

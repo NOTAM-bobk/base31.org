@@ -31,9 +31,9 @@ export const Route = createFileRoute("/categories/$slug")({
     const category = getCategory(params.slug);
     if (!category) {
       return buildSeo({
-        title: "Category not found — Newbase",
+        title: "Category not found — base31.org",
         description:
-          "This collection could not be found. Browse every website category on Newbase instead.",
+          "This collection could not be found. Browse every website category on base31.org instead.",
         path: `/categories/${params.slug}`,
         noIndex: true,
       });
@@ -41,7 +41,7 @@ export const Route = createFileRoute("/categories/$slug")({
 
     const path = `/categories/${category.slug}`;
     const url = absoluteUrl(path);
-    const title = `${category.name} — Hand-Picked Sites | Newbase`;
+    const title = `${category.name} — Hand-Picked Sites | base31.org`;
     const description = `${category.description} Browse hand-picked websites in this collection, vote for favorites and submit your own.`;
     const sites = getSitesForCategory(category.slug);
     const jsonLd: JsonLd[] = [
@@ -64,7 +64,7 @@ export const Route = createFileRoute("/categories/$slug")({
         },
         mainEntity: {
           "@type": "ItemList",
-          name: `${category.name} sites on Newbase`,
+          name: `${category.name} sites on base31.org`,
           numberOfItems: sites.length,
           itemListElement: sites.map((site, index) => ({
             "@type": "ListItem",

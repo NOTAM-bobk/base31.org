@@ -1,24 +1,37 @@
-# Newbase Navigation
+# base31.org Directory
 
-read the https://github.com/NOTAM-bobk/newbase31, GitHub repository, create a website that right now just loads the top nav for now, vercel deployable ready
+A hand-picked directory of small, useful corners of the web. Built with React, TanStack Start, Tailwind CSS and a Cloudflare Worker. Deployable to Vercel or Cloudflare.
 
-This project was built with [Lovable](https://lovable.dev).
+The site was built with [Lovable](https://lovable.dev).
 
-## Build with Lovable
+## Features
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/7f6e9552-eb37-46a8-8313-b125956d4d94).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+- Discover, Rank, Categories, Games and Profile tabs with live shared votes.
+- Submit flow in four steps: link, details, more info, and vote and publish.
+- "Prefill with AI" on the Details step reads the submitted page's metadata and fills the name, description, collections, tags, pricing and maker. It uses Groq when `GROQ_API_KEY` is set and falls back to metadata rules without a key.
+- Every published listing is also sent to base31.org. With `GITHUB_TOKEN` set, the app commits it straight to `config/submissions.json` in `NOTAM-bobk/base31` on GitHub (with retry on write conflicts) so it shows up there after the next deploy. Without a token, the base31.org Worker handles the commit instead, within its limit of 3 requests per hour.
+- Community chat and newsletter signup stored in Supabase.
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+You need Node.js 22+ and Bun (the lockfile is `bun.lock`). Install dependencies, then start the dev server.
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+bun install --frozen-lockfile
+bun run dev
 ```
+
+Checks:
+
+```sh
+bun run build
+bun run test
+```
+
+## Environment
+
+Copy `.env.example` to `.env` and fill in what you need. See `.env.example` for the full list: Supabase chat/newsletter keys, optional `GROQ_API_KEY`, `BASE31_SUBMIT_URL`, `GITHUB_TOKEN` (recommended for guaranteed GitHub commits to base31.org's config) and optional `BASE31_GITHUB_REPO` / `BASE31_GITHUB_BRANCH`.
+
+## Deployment
+
+The app builds with Nitro and can be deployed to Vercel or Cloudflare. Set the same environment variables in the host dashboard. The directory Worker lives in `worker/directory-api.js`.

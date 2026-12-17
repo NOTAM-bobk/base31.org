@@ -8,6 +8,8 @@ import {
   Check,
   Info,
   Link2,
+  Loader2,
+  Sparkles,
   Vote,
 } from "lucide-react";
 import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
@@ -54,6 +56,7 @@ import {
   voteGateMessage,
   type SitePricing,
 } from "@/lib/submission-fields";
+import type { PrefillResponse } from "@/lib/prefill-types";
 import { cn } from "@/lib/utils";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -120,7 +123,7 @@ function SubmitHeader() {
       >
         <img src="/icon.svg" alt="" className="size-7 rounded-[8px]" />
         <span className="font-display text-lg font-semibold tracking-[-0.035em] text-foreground">
-          Newbase
+          base31.org
         </span>
       </Link>
       <Link
@@ -265,10 +268,12 @@ function ReviewRow({ label, children }: { label: string; children: ReactNode }) 
 
 function SuccessView({
   submission,
+  base31Published,
   onReset,
   reducedMotion,
 }: {
   submission: UserSubmission;
+  base31Published: boolean;
   onReset: () => void;
   reducedMotion: boolean | null;
 }) {
@@ -338,7 +343,7 @@ function SuccessView({
         </div>
 
         <p className="mt-6 text-sm font-semibold text-emerald-600 dark:text-emerald-400">
-          Published to Newbase
+          {base31Published ? "Published to base31.org" : "Live in this directory"}
         </p>
         <h1 className="mt-2 text-balance font-display text-4xl font-semibold leading-[0.96] tracking-[-0.05em] text-foreground sm:text-5xl">
           Your site is in the directory.
@@ -347,6 +352,9 @@ function SuccessView({
           {submission.name} now sits at the top of Discover, in{" "}
           {categoryNames.length > 0 ? categoryNames.join(", ") : "its collection"}, and on Rank. It
           is live for every visitor.
+          {base31Published
+            ? null
+            : " The copy for base31.org did not go through this time, so it may take longer to show up there."}
         </p>
 
         <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -398,6 +406,10 @@ export function SubmitContent() {
   const [publishError, setPublishError] = useState("");
   const [publishing, setPublishing] = useState(false);
   const [published, setPublished] = useState<UserSubmission | null>(null);
+  const [publishedToBase31, setPublishedToBase31] = useState(true);
+  const [prefillStatus, setPrefillStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
+  const [prefillMessage, setPrefillMessage] = useState("");
+  const [prefillError, setPrefillError] = useState("");
 
   const urlRef = useRef<HTMLInputElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
@@ -493,7 +505,7 @@ export function SubmitContent() {
 
     const existing = findListedSite(result.url, submissions);
     if (existing) {
-      setErrors({ url: `${existing.name} is already on Newbase. Try another address.` });
+      setErrors({ url: `${existing.name} is already on base31.org. Try another address.` });
       urlRef.current?.focus();
       return;
     }
@@ -503,7 +515,53 @@ export function SubmitContent() {
     if (!name.trim() || name === previousSuggested) {
       setName(titleFromHost(result.host));
     }
+    setPrefillStatus("idle");
+    setPrefillMessage("");
+    setPrefillError("");
     goToStep(1);
+  };
+
+  const handlePrefill = async () => {
+    if (prefillStatus === "loading" || !normalizedUrl) return;
+    setPrefillStatus("loading");
+    setPrefillMessage("");
+    setPrefillError("");
+    try {
+      const response = await fetch("/api/prefill", {
+        method: "POST",
+        headers: { "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ url: normalizedUrl }),
+      });
+      const payload = (await response.json().catch(() => null)) as PrefillResponse | null;
+      if (!payload || payload.ok !== true) {
+        throw new Error(
+          payload && payload.ok === false
+            ? payload.error
+            : "Could not prefill that site right now. Try again.",
+        );
+      }
+      const { fields, source } = payload;
+      setName(fields.name);
+      setDescription(fields.description);
+      setSelectedCategories(fields.categories);
+      setTagsInput(fields.tags.join(", "));
+      if (fields.pricing) setPricing(fields.pricing);
+      if (fields.maker) setMaker(fields.maker);
+      setErrors({});
+      setPrefillStatus("done");
+      setPrefillMessage(
+        `${source === "ai" ? "AI filled" : "Filled"} the form from ${
+          host || "the site"
+        }'s metadata. Review it before you continue.`,
+      );
+    } catch (error) {
+      setPrefillStatus("error");
+      setPrefillError(
+        error instanceof Error
+          ? error.message
+          : "Could not prefill that site right now. Try again.",
+      );
+    }
   };
 
   const handleDetailsSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -589,11 +647,13 @@ export function SubmitContent() {
     }
 
     setPublished(result.submission);
+    setPublishedToBase31(result.base31Published);
     scrollToTop(reducedMotion);
   };
 
   const resetFlow = () => {
     setPublished(null);
+    setPublishedToBase31(true);
     setStep(0);
     setUrlInput("");
     setName("");
@@ -606,11 +666,21 @@ export function SubmitContent() {
     setVoteCandidates([]);
     setErrors({});
     setPublishError("");
+    setPrefillStatus("idle");
+    setPrefillMessage("");
+    setPrefillError("");
     scrollToTop(reducedMotion);
   };
 
   if (published) {
-    return <SuccessView submission={published} onReset={resetFlow} reducedMotion={reducedMotion} />;
+    return (
+      <SuccessView
+        submission={published}
+        base31Published={publishedToBase31}
+        onReset={resetFlow}
+        reducedMotion={reducedMotion}
+      />
+    );
   }
 
   const stepMotion = reducedMotion
@@ -737,6 +807,66 @@ export function SubmitContent() {
                       A clear name and a short description do most of the work. Pick up to three
                       collections that fit best.
                     </p>
+
+                    <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-brand-border/70 bg-gradient-to-br from-brand-soft/70 via-card to-card p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                      <div className="flex min-w-0 items-start gap-3">
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand text-brand-foreground shadow-[0_10px_20px_-12px_var(--brand)]">
+                          <Sparkles className="size-4" strokeWidth={2} aria-hidden="true" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-foreground">
+                            Prefill from the site
+                          </p>
+                          <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                            Reads {host || "your link"} metadata and suggests a name, description,
+                            collections, tags and pricing. Edit anything you like.
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => void handlePrefill()}
+                        disabled={prefillStatus === "loading" || !normalizedUrl}
+                        aria-busy={prefillStatus === "loading" || undefined}
+                        className="inline-flex h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-full bg-foreground px-4 text-sm font-semibold text-background transition-[opacity,transform,scale] duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:cursor-wait disabled:opacity-60 motion-safe:active:scale-95 sm:w-auto"
+                      >
+                        {prefillStatus === "loading" ? (
+                          <Loader2
+                            className="size-4 animate-spin motion-reduce:animate-none"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <Sparkles className="size-4" strokeWidth={2} aria-hidden="true" />
+                        )}
+                        {prefillStatus === "loading" ? "Reading site…" : "Prefill with AI"}
+                      </button>
+                    </div>
+                    {prefillStatus === "done" && prefillMessage ? (
+                      <p
+                        role="status"
+                        className="mt-2.5 flex items-start gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-300"
+                      >
+                        <Check
+                          className="mt-px size-3.5 shrink-0"
+                          strokeWidth={2.4}
+                          aria-hidden="true"
+                        />
+                        {prefillMessage}
+                      </p>
+                    ) : null}
+                    {prefillStatus === "error" && prefillError ? (
+                      <p
+                        role="alert"
+                        className="mt-2.5 flex items-start gap-1.5 text-xs font-medium text-rose-600 dark:text-rose-400"
+                      >
+                        <AlertCircle
+                          className="mt-px size-3.5 shrink-0"
+                          strokeWidth={2}
+                          aria-hidden="true"
+                        />
+                        {prefillError}
+                      </p>
+                    ) : null}
 
                     <div className="mt-6 space-y-5">
                       <div>
@@ -1111,7 +1241,7 @@ export function SubmitContent() {
                       Support others, then go live.
                     </h2>
                     <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">
-                      Newbase works when people back good sites. Vote for{" "}
+                      base31.org works when people back good sites. Vote for{" "}
                       {VOTES_REQUIRED_BEFORE_SUBMIT} other sites to unlock publishing, then check
                       your card.
                     </p>

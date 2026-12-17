@@ -1,4 +1,5 @@
 import { sites } from "@/data/sites";
+import { publishToBase31 } from "@/lib/base31-publish.server";
 import { canonicalUrlKey } from "@/lib/site-url";
 import { voteGateMessage } from "@/lib/submission-fields";
 import type { DirectoryData } from "@/lib/directory-types";
@@ -309,7 +310,7 @@ export async function handleDirectoryRequest(request: Request): Promise<Response
 
     const builtIn = findBuiltInSite(validation.value.url);
     if (builtIn) {
-      return jsonResponse({ error: `${builtIn.name} is already on Newbase.` }, 409, setCookie);
+      return jsonResponse({ error: `${builtIn.name} is already on base31.org.` }, 409, setCookie);
     }
 
     try {
@@ -325,7 +326,7 @@ export async function handleDirectoryRequest(request: Request): Promise<Response
         let status = 502;
         if (code === "duplicate") {
           const name = typeof errorBody?.["name"] === "string" ? errorBody["name"] : "That site";
-          message = `${name} is already on Newbase.`;
+          message = `${name} is already on base31.org.`;
           status = 409;
         } else if (code === "full") {
           message = "The directory is not accepting new sites right now.";
@@ -362,7 +363,13 @@ export async function handleDirectoryRequest(request: Request): Promise<Response
       if (!normalizedKey) {
         return jsonResponse({ error: "Could not publish your site right now." }, 502, setCookie);
       }
-      return jsonResponse({ ok: true, submission }, 201, setCookie);
+      let base31Published = false;
+      try {
+        ({ published: base31Published } = await publishToBase31(submission));
+      } catch {
+        base31Published = false;
+      }
+      return jsonResponse({ ok: true, submission, base31Published }, 201, setCookie);
     } catch {
       return jsonResponse({ error: "Could not publish your site right now." }, 503, setCookie);
     }

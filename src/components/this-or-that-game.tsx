@@ -134,7 +134,7 @@ function ChoiceCard({
               {site.name}
             </h3>
             <p className="mt-1 truncate text-xs font-medium text-muted-foreground">
-              {host || "newbase.site"}
+              {host || "base31.org"}
             </p>
           </div>
         </div>
@@ -143,7 +143,7 @@ function ChoiceCard({
           id={descriptionId}
           className="mt-3.5 line-clamp-4 text-[13px] leading-relaxed text-muted-foreground"
         >
-          {site.description || "A fresh corner of the web, picked for the Newbase directory."}
+          {site.description || "A fresh corner of the web, picked for the base31.org directory."}
         </p>
 
         <div className="min-h-5 flex-1" />

@@ -236,7 +236,7 @@ export function TopNavBar({
               />
               <div className="min-w-0">
                 <SheetTitle className="font-display text-xl font-semibold leading-none tracking-[-0.04em] text-foreground">
-                  Newbase
+                  base31.org
                 </SheetTitle>
                 <SheetDescription className="mt-1.5 truncate text-xs leading-none text-muted-foreground">
                   Find something new.
@@ -293,7 +293,7 @@ export function TopNavBar({
                     <MenuRow
                       icon={Info}
                       label="About us"
-                      description="Why Newbase exists and how it works"
+                      description="Why base31.org exists and how it works"
                     />
                   </Link>
                 </li>

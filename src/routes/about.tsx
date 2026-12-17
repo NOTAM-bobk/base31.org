@@ -25,9 +25,9 @@ export const Route = createFileRoute("/about")({
   head: () => {
     const path = "/about";
     const url = absoluteUrl(path);
-    const title = "About Newbase — Hand-Picked Website Directory";
+    const title = "About base31.org — Hand-Picked Website Directory";
     const description =
-      "Newbase is a hand-picked index of small, useful and genuinely interesting corners of the web. Learn how it works and how to add your own site.";
+      "base31.org is a hand-picked index of small, useful and genuinely interesting corners of the web. Learn how it works and how to add your own site.";
     const jsonLd: JsonLd[] = [
       {
         "@context": "https://schema.org",
@@ -96,8 +96,8 @@ function AboutPage() {
           The web is still full of good corners.
         </h1>
         <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-          Newbase is a hand-picked index of small, useful and genuinely interesting websites. Find
-          your next favorite tab, back the sites you like, and put your own on the map.
+          base31.org is a hand-picked index of small, useful and genuinely interesting websites.
+          Find your next favorite tab, back the sites you like, and put your own on the map.
         </p>
         <ul className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
           {FACTS.map((fact) => (
@@ -116,13 +116,14 @@ function AboutPage() {
               id="why-heading"
               className="font-display text-3xl font-semibold leading-[0.98] tracking-[-0.04em] text-foreground sm:text-4xl"
             >
-              Why Newbase exists
+              Why base31.org exists
             </h2>
             <div className="mt-4 space-y-4 text-[15px] leading-[1.8] text-foreground/85 sm:text-base">
               <p>
-                Search engines are good at finding what you already know. Newbase is for the other
-                part: the typing game a friend mentions, the map quiz you open on a lunch break, the
-                tiny tool that does one job well. Those sites are easy to miss and worth keeping.
+                Search engines are good at finding what you already know. base31.org is for the
+                other part: the typing game a friend mentions, the map quiz you open on a lunch
+                break, the tiny tool that does one job well. Those sites are easy to miss and worth
+                keeping.
               </p>
               <p>
                 Every listing is picked by hand and grouped into a clear collection. There is no
