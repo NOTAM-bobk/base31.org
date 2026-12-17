@@ -13,7 +13,9 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { SiteFooter } from "@/components/site-footer";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Toaster } from "@/components/ui/sonner";
+import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import {
   ROBOTS_INDEX,
   SITE_DEFAULT_DESCRIPTION,
@@ -95,7 +97,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "description", content: SITE_DEFAULT_DESCRIPTION },
       { name: "robots", content: ROBOTS_INDEX },
       { name: "application-name", content: SITE_NAME },
-      { name: "theme-color", content: "#11151f" },
+      { name: "color-scheme", content: "light dark" },
+      { name: "theme-color", content: "#FBFAF8" },
       { property: "og:title", content: SITE_DEFAULT_TITLE },
       { property: "og:description", content: SITE_DEFAULT_DESCRIPTION },
       { property: "og:type", content: "website" },
@@ -124,9 +127,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         type: "font/woff2",
         crossOrigin: "anonymous",
       },
-      { rel: "icon", href: "/icon.svg", type: "image/svg+xml" },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon", sizes: "16x16 32x32 48x48" },
-      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+      { rel: "icon", href: "/icon.svg?v=2", type: "image/svg+xml" },
+      { rel: "icon", href: "/favicon.ico?v=2", type: "image/x-icon", sizes: "16x16 32x32 48x48" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=2" },
       { rel: "manifest", href: "/site.webmanifest" },
       { rel: "sitemap", href: "/sitemap.xml", type: "application/xml" },
     ],
@@ -139,9 +142,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="bg-background font-sans text-foreground antialiased">
         {children}
@@ -155,11 +159,15 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const hideFooter = pathname === "/badge/embed" || pathname === "/badge/embed/";
+  const showThemeToggle = !hideFooter && pathname !== "/";
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
+      {showThemeToggle ? (
+        <ThemeToggle className="fixed right-3 top-[max(0.75rem,env(safe-area-inset-top))] z-30 flex size-11 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-lg transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:right-4 sm:top-4 [&_svg]:size-[20px]" />
+      ) : null}
       {hideFooter ? null : <SiteFooter />}
       <Toaster position="top-center" />
     </QueryClientProvider>

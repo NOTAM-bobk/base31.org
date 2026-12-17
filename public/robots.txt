@@ -4,4 +4,4 @@ Allow: /api/image
 Allow: /api/screenshot
 Disallow: /api/
 
-Sitemap: https://newbase.base31.org/sitemap.xml
+Sitemap: https://base31.org/sitemap.xml

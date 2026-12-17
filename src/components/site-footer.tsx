@@ -81,7 +81,6 @@ export function SiteFooter() {
   return (
     <RuixenGradientFooter
       gradientHeight="40vh"
-      minReveal={0.1}
       className="base31-footer-shade relative isolate overflow-hidden border-t border-border/70"
     >
       <div className="relative z-10 mx-auto w-full max-w-6xl px-6 pt-14 sm:px-10 sm:pt-16">

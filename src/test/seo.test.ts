@@ -6,6 +6,10 @@ import { SITE_URL, buildLegalSeo, buildSeo } from "@/lib/seo";
 import { buildSitemapXml, getSitemapEntries } from "@/lib/sitemap";
 
 describe("SEO metadata", () => {
+  it("uses the base31.org domain for canonical and social URLs", () => {
+    expect(SITE_URL).toBe("https://base31.org");
+  });
+
   it("builds canonical, social and robots tags", () => {
     const { meta, links } = buildSeo({
       title: "Example post — base31.org Blog",

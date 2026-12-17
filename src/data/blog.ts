@@ -25,6 +25,247 @@ export type BlogPost = {
 
 export const blogPosts: BlogPost[] = [
   {
+    slug: "new-websites-to-explore",
+    title: "New websites to explore: how to find fresh sites in 2026",
+    excerpt:
+      "A practical guide to finding new websites to explore, from hand-picked directories and maker links pages to small web communities.",
+    date: "2026-12-17",
+    readingMinutes: 5,
+    author: "base31.org editors",
+    authorRole: "Curation desk",
+    topic: "Discovery",
+    tags: [
+      "new websites",
+      "new websites to explore",
+      "cool websites",
+      "discover new sites",
+      "website directory",
+    ],
+    accent: "sky",
+    blocks: [
+      {
+        type: "paragraph",
+        text: "There is no shortage of websites, but the same handful keep showing up in search results and social feeds. If you want new websites to explore, the trick is to look where people still pick links by hand. Here is a simple way to find fresh sites without losing an evening to a feed.",
+      },
+      { type: "heading", text: "What counts as a new website?" },
+      {
+        type: "paragraph",
+        text: "New does not have to mean launched this week. A site can be new to you: a one-page tool, a small game, a maker's portfolio or a directory that points somewhere unexpected. The best ones usually do one job clearly and load fast on a phone.",
+      },
+      { type: "heading", text: "Start with a hand-picked directory" },
+      {
+        type: "paragraph",
+        text: "Search engines are built to answer a question you already have. A directory is built for browsing before you know what to type. base31.org keeps a short, reviewed list of sites, sorted into sixteen collections across Play, Create and Explore. Nothing ranks because someone paid for it.",
+      },
+      {
+        type: "categories",
+        slugs: ["games", "design", "printables", "reference", "local"],
+      },
+      {
+        type: "paragraph",
+        text: "Open a collection you rarely visit. The All sites list on Discover lets you search by name, topic or tag, and each card shows a live preview before you click. That preview saves time: you can skip thin pages and open only the ones that look useful.",
+      },
+      { type: "heading", text: "Follow makers and their links pages" },
+      {
+        type: "paragraph",
+        text: "Independent sites are often connected to each other. A maker might link to tools they use, friends' projects or a blogroll. When you find a site you like, check its about page, footer or links page. One good find usually leads to two or three more.",
+      },
+      { type: "heading", text: "Try a 20-minute discovery routine" },
+      {
+        type: "list",
+        items: [
+          "Pick one collection on base31.org that you would not normally open.",
+          "Open three sites from the newest listings and close any that ask for an account first.",
+          "Bookmark the one you would send to a friend and vote for it so more people see it.",
+          "Use the Bored button on the Games tab when you want a random pick.",
+          "Come back next week and check the newest listings again.",
+        ],
+      },
+      { type: "heading", text: "Skip the noise" },
+      {
+        type: "list",
+        items: [
+          "Directories that accept every link and never check it.",
+          "Pages that make you sign up before you can try the main thing.",
+          "Fake download buttons, pop-ups and sites that start loud audio.",
+          "Lists of best websites that are mostly ads dressed as recommendations.",
+        ],
+      },
+      { type: "heading", text: "Help the next good site get found" },
+      {
+        type: "paragraph",
+        text: "Discovery works both ways. Vote for the sites you enjoy, tell a maker when something made you smile, and add your own project when it is ready. On base31.org, submitting a site is free: back three sites you like first, then share yours with a clear description and the right collection.",
+      },
+      {
+        type: "paragraph",
+        text: "The web is still full of good corners. A short, hand-picked list is often all you need to find them.",
+      },
+    ],
+  },
+  {
+    slug: "what-is-base31-org",
+    title: "What is base31.org? Inside the hand-picked website directory",
+    excerpt:
+      "base31.org is a free, hand-picked directory of new websites, useful tools, browser games and small creative projects. Here is how it works.",
+    date: "2026-12-17",
+    readingMinutes: 4,
+    author: "base31.org editors",
+    authorRole: "Curation desk",
+    topic: "Curation",
+    tags: [
+      "base31.org",
+      "base31 directory",
+      "hand-picked website directory",
+      "find new websites",
+      "submit website",
+    ],
+    accent: "red",
+    blocks: [
+      {
+        type: "paragraph",
+        text: "base31.org is a hand-picked index of small, useful and interesting websites. You can browse new finds, vote for the ones you like and add your own project. Here is a plain guide to what is on the site and how each part works.",
+      },
+      { type: "heading", text: "A directory, not a feed" },
+      {
+        type: "paragraph",
+        text: "The goal is simple: a shorter path to a good site you did not know about. Every listing is grouped into a collection and reviewed by hand. There are sixteen collections, sorted into three groups: Play, Create and Explore. That covers browser games, quizzes, music, AI tools, design, printables, photography, software, directories, community spaces, productivity tools, money calculators, health, local services and reference guides.",
+      },
+      {
+        type: "categories",
+        slugs: ["games", "design", "developer", "productivity", "reference"],
+      },
+      { type: "heading", text: "How discovery works" },
+      {
+        type: "paragraph",
+        text: "The Discover tab opens with a Top 10 row, a newest row and the full All sites list. Each card shows a live screenshot, a short description, tags and the details a visitor needs, such as pricing, language and launch year. You can search by name, topic or tag.",
+      },
+      { type: "heading", text: "Votes decide the ranking" },
+      {
+        type: "paragraph",
+        text: "Each visitor gets one vote per site. Votes count live and feed the Rank tab, which groups results into 7-day windows. You can change your mind and remove a vote at any time. Rank shows the current week, past closed weeks and an all-time view, so you can see what people liked this week as well as what has stayed popular.",
+      },
+      {
+        type: "list",
+        items: [
+          "Open Discover to browse by row or search the full list.",
+          "Use Rank to see what people voted for this week.",
+          "Visit Categories to browse by collection.",
+          "Open Games for This or That and a random site button.",
+          "Check Profile to see the sites you voted for or submitted.",
+        ],
+      },
+      { type: "heading", text: "Submitting a site is free" },
+      {
+        type: "paragraph",
+        text: "Making a site is hard; listing it should not be. On base31.org, submissions are free and need no account. The flow has four steps: link, details, more info, and vote and publish. You vote for three other sites first, which keeps the directory active and gives small sites a real boost. Then you add a clear description, up to three collections, two to five tags and a few optional details like the maker and pricing.",
+      },
+      { type: "heading", text: "Quality rules that keep the list useful" },
+      {
+        type: "list",
+        items: [
+          "The link must work and show a real site.",
+          "The description must pass a simple quality check: at least five words, specific details and no filler or placeholder text.",
+          "The site must fit the Community Guidelines and be safe to open.",
+          "Duplicate and misleading listings can be removed later.",
+        ],
+      },
+      { type: "heading", text: "More than a list" },
+      {
+        type: "paragraph",
+        text: "The blog has short guides on finding new sites, writing a listing and launching a small project. There is a weekly newsletter in the footer and an optional badge that makers can add to their own site. The site has light and dark themes, and the directory is free to browse on any device.",
+      },
+      {
+        type: "paragraph",
+        text: "If you are a visitor, start with Discover. If you are a maker, read the guidelines and submit when your site is ready. The best directory is one that stays useful for both.",
+      },
+    ],
+  },
+  {
+    slug: "website-launch-checklist",
+    title: "Website launch checklist: 12 checks before you share your site",
+    excerpt:
+      "A practical website launch checklist for indie makers: working links, mobile layout, a clear title, favicon, contact details and a listing people can find.",
+    date: "2026-12-17",
+    readingMinutes: 6,
+    author: "base31.org editors",
+    authorRole: "Curation desk",
+    topic: "Guides",
+    tags: [
+      "website launch checklist",
+      "launch a website",
+      "indie website",
+      "website promotion",
+      "submit website",
+    ],
+    accent: "emerald",
+    blocks: [
+      {
+        type: "paragraph",
+        text: "You have built the thing. Before you post the link, run this quick website launch checklist. It takes about fifteen minutes and catches most of the problems that make a new site feel unfinished.",
+      },
+      { type: "heading", text: "Before launch: the page itself" },
+      {
+        type: "list",
+        items: [
+          "The main link opens in a private window without a login, a 404 or a redirect loop.",
+          "The page explains what the site does in one clear sentence at the top.",
+          "The main action is visible without scrolling and works on a phone.",
+          "The layout has no sideways scroll on a small screen.",
+          "The title tag and meta description are written for people, not stuffed with keywords.",
+          "The favicon shows up in the browser tab and bookmarks.",
+        ],
+      },
+      { type: "heading", text: "Details people notice" },
+      {
+        type: "list",
+        items: [
+          "Contact details work and an email you actually check is easy to find.",
+          "Pricing is stated plainly: free, freemium or paid, with no surprise at sign-up.",
+          "Your name or team is credited somewhere on the page.",
+          "Images have alt text and the page loads quickly on a slow connection.",
+          "The footer has working links to privacy, terms or a short about section.",
+          "A screenshot or live preview looks right when shared on social media.",
+        ],
+      },
+      { type: "heading", text: "Test it like a stranger" },
+      {
+        type: "paragraph",
+        text: "Open the site on a phone you do not use for development. Ask someone who has never seen it to find one feature and explain what the site is for. Watch where they hesitate. Fix the one thing that confused them most before you change anything cosmetic.",
+      },
+      { type: "heading", text: "After launch: get the first visitors" },
+      {
+        type: "paragraph",
+        text: "A launch is not one big announcement. It is a series of small, honest sends. Share the site with one community where it fits, send a short note to people who might use it, and list it on a hand-picked directory.",
+      },
+      {
+        type: "categories",
+        slugs: ["productivity", "developer", "design"],
+      },
+      { type: "heading", text: "Submit your site to base31.org" },
+      {
+        type: "paragraph",
+        text: "If your site is small, useful or simply fun, it can be listed on base31.org. Submissions are free. You vote for three other sites first, then add your link, a plain description, up to three collections and two to five tags. A clear listing helps visitors decide to click and helps the directory put your site in front of the right people.",
+      },
+      {
+        type: "list",
+        items: [
+          "Use a link that goes to the page people should land on.",
+          "Write 20 to 200 characters that say what the site is and what people do there.",
+          "Mention if it is free, freemium or paid, and whether an account is needed.",
+          "Add an optional badge to your site after it is listed.",
+        ],
+      },
+      {
+        type: "quote",
+        text: "A launch checklist does not make the site perfect. It makes the first visit feel finished.",
+      },
+      {
+        type: "paragraph",
+        text: "Work through the twelve checks, fix the biggest problem, then share the link. The rest improves faster once real people are using it.",
+      },
+    ],
+  },
+  {
     slug: "how-to-find-new-websites",
     title: "How to find new websites worth bookmarking",
     excerpt:

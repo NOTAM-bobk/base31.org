@@ -18,6 +18,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -149,7 +150,7 @@ export function TopNavBar({
                 onSelect?.(idx);
               }}
               className={cn(
-                "relative flex h-11 min-w-[44px] items-center justify-center gap-0 rounded-full px-2.5 py-2 transition-[color,background-color,transform,scale] duration-200 motion-safe:active:scale-95 sm:h-10 sm:px-3 [&_svg]:size-[21px] sm:[&_svg]:size-[22px]",
+                "relative flex h-11 min-w-[38px] items-center justify-center gap-0 rounded-full px-2 py-2 transition-[color,background-color,transform,scale] duration-200 motion-safe:active:scale-95 sm:h-10 sm:min-w-[44px] sm:px-3 [&_svg]:size-[21px] sm:[&_svg]:size-[22px]",
                 isActive ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted",
               )}
             >
@@ -190,6 +191,12 @@ export function TopNavBar({
           );
         })}
 
+        <ThemeToggle
+          className={cn(
+            "relative flex h-11 min-w-[38px] items-center justify-center rounded-full px-2 py-2 text-muted-foreground transition-[color,background-color,transform,scale] duration-200 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card motion-safe:active:scale-95 sm:h-10 sm:min-w-[44px] sm:px-3 [&_svg]:size-[21px] sm:[&_svg]:size-[22px]",
+          )}
+        />
+
         <Button
           ref={menuTriggerRef}
           variant="ghost"
@@ -200,7 +207,7 @@ export function TopNavBar({
           title="More"
           onClick={handleOpenMenu}
           className={cn(
-            "relative flex h-11 min-w-[44px] items-center justify-center rounded-full px-2.5 py-2 transition-[color,background-color,transform,scale] duration-200 motion-safe:active:scale-95 sm:h-10 sm:px-3 [&_svg]:size-[21px] sm:[&_svg]:size-[22px]",
+            "relative flex h-11 min-w-[38px] items-center justify-center rounded-full px-2 py-2 transition-[color,background-color,transform,scale] duration-200 motion-safe:active:scale-95 sm:h-10 sm:min-w-[44px] sm:px-3 [&_svg]:size-[21px] sm:[&_svg]:size-[22px]",
             menuOpen ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted",
           )}
         >

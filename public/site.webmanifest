@@ -4,8 +4,8 @@
   "description": "Find the undiscovered. Discover and publish new sites.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#11151F",
+  "background_color": "#FBFAF8",
+  "theme_color": "#D92D20",
   "icons": [
     {
       "src": "/icon-192.png",

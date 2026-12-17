@@ -22,7 +22,7 @@ describe("navigation selection", () => {
     render(<TopNavBar />);
     expect(
       screen.getAllByRole("button").map((button) => button.getAttribute("aria-pressed")),
-    ).toEqual(["true", "false", "false", "false", "false", null]);
+    ).toEqual(["true", "false", "false", "false", "false", "false", null]);
   });
 
   it("reports the selected index to control Discover visibility", () => {

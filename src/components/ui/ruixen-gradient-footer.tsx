@@ -43,14 +43,14 @@ export interface RuixenGradientFooterProps {
 }
 
 /**
- * Footer with rainbow gradient bars that rise from the bottom edge as the
- * footer scrolls into view. The bars sit in a fixed, pointer-transparent layer
- * behind the footer content so links stay clickable and readable.
+ * Footer with rainbow gradient bars that rise from the bottom edge only when
+ * the footer itself reaches the viewport. The bars are positioned inside the
+ * footer (absolute, clipped by it) so they never show on other parts of a page.
  */
 export function RuixenGradientFooter({
   children,
   gradientHeight = "65vh",
-  minReveal = 0.045,
+  minReveal = 0,
   bars = 9,
   blur = 15,
   peak = 0.98,
@@ -60,40 +60,61 @@ export function RuixenGradientFooter({
   style,
 }: RuixenGradientFooterProps) {
   const uid = useId().replace(/:/g, "");
+  const footerRef = useRef<HTMLElement>(null);
   const bandRef = useRef<HTMLDivElement>(null);
-  const [progress, setProgress] = useState(minReveal);
+  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    const el = bandRef.current;
-    if (!el) return;
-    const doc = el.ownerDocument;
+    const footer = footerRef.current;
+    const band = bandRef.current;
+    if (!footer || !band) return;
+    const doc = footer.ownerDocument;
     const win = doc.defaultView ?? window;
+    let frame = 0;
+
     const measure = () => {
-      const height = el.offsetHeight || 1;
-      const left = doc.documentElement.scrollHeight - win.innerHeight - win.scrollY;
-      const t = clamp01((height - left) / height);
-      setProgress(minReveal + (1 - minReveal) * t);
+      frame = 0;
+      const bandHeight = band.offsetHeight || 1;
+      const rect = footer.getBoundingClientRect();
+      const viewport = win.innerHeight || doc.documentElement.clientHeight || 1;
+      // How far the footer's bottom edge is below the viewport bottom. The
+      // gradient is hidden until that edge is within one band of the viewport,
+      // then rises to full height when the page is scrolled to the bottom.
+      const belowViewport = Math.max(0, rect.bottom - viewport);
+      const t = clamp01(1 - belowViewport / bandHeight);
+      setProgress(t <= 0 ? 0 : minReveal + (1 - minReveal) * t);
     };
+
+    const schedule = () => {
+      if (frame) return;
+      frame = win.requestAnimationFrame(measure);
+    };
+
     measure();
-    win.addEventListener("scroll", measure, { passive: true });
-    win.addEventListener("resize", measure, { passive: true });
+    win.addEventListener("scroll", schedule, { passive: true });
+    win.addEventListener("resize", schedule, { passive: true });
     return () => {
-      win.removeEventListener("scroll", measure);
-      win.removeEventListener("resize", measure);
+      if (frame) win.cancelAnimationFrame(frame);
+      win.removeEventListener("scroll", schedule);
+      win.removeEventListener("resize", schedule);
     };
   }, [minReveal]);
 
   const colW = VBW / bars;
 
   return (
-    <footer className={className} style={{ paddingBottom: gradientHeight, ...style }}>
+    <footer
+      ref={footerRef}
+      className={className}
+      style={{ position: "relative", paddingBottom: gradientHeight, ...style }}
+    >
       {children}
 
       <div
         ref={bandRef}
         aria-hidden="true"
         style={{
-          position: "fixed",
+          position: "absolute",
           left: 0,
           right: 0,
           bottom: 0,
