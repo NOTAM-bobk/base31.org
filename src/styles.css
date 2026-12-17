@@ -213,6 +213,67 @@
   }
 }
 
+@keyframes launch-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Footer launch-badge ticker. Groups are identical and sit flush at the seam. */
+.launch-marquee {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 1.75rem,
+    #000 calc(100% - 1.75rem),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 1.75rem,
+    #000 calc(100% - 1.75rem),
+    transparent 100%
+  );
+}
+
+.launch-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: launch-marquee 100s linear infinite;
+  will-change: transform;
+}
+
+.launch-marquee-group {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2.75rem;
+  padding: 1rem 0 1rem 2.75rem;
+}
+
+.launch-marquee-set {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2rem;
+}
+
+/* Pause on hover or focus, or keep it stopped after the pause button is toggled. */
+.launch-marquee:hover .launch-marquee-track,
+.launch-marquee:focus-within .launch-marquee-track,
+.launch-marquee[data-paused="true"] .launch-marquee-track {
+  animation-play-state: paused;
+}
+
+/* On keyboard focus, snap to the start so the first accessible badges are visible. */
+.launch-marquee:has(:focus-visible) .launch-marquee-track {
+  animation: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
@@ -239,5 +300,42 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .launch-marquee {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .launch-marquee-toggle {
+    display: none;
+  }
+
+  .launch-marquee-track {
+    width: 100%;
+    animation: none;
+    transform: none;
+  }
+
+  .launch-marquee-group {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem 1.5rem;
+    width: 100%;
+    padding: 0.75rem 1rem;
+  }
+
+  .launch-marquee-group[data-clone="true"],
+  .launch-marquee-set:not([data-first="true"]) {
+    display: none;
+  }
+
+  .launch-marquee-set {
+    flex-shrink: 1;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem 1.5rem;
+    width: 100%;
+    min-width: 0;
   }
 }

@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUp } from "lucide-react";
+import { LaunchBadgesMarquee } from "@/components/launch-badges-marquee";
 import { LaunchTimer } from "@/components/launch-timer";
 import { NewsletterForm } from "@/components/newsletter-form";
 
@@ -69,6 +70,8 @@ export function SiteFooter() {
           </div>
         </div>
       </div>
+
+      <LaunchBadgesMarquee />
     </footer>
   );
 }

@@ -7,6 +7,7 @@ import {
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
+  type WheelEvent as ReactWheelEvent,
 } from "react";
 import { cn } from "@/lib/utils";
 
@@ -58,6 +59,9 @@ export function SwipeCarousel<T>({
   const dragRef = useRef<DragState | null>(null);
   const suppressClickRef = useRef(false);
   const suppressTimerRef = useRef<number | null>(null);
+  const wheelLockedRef = useRef(false);
+  const wheelDeltaRef = useRef(0);
+  const wheelTimerRef = useRef<number | null>(null);
 
   const [index, setIndex] = useState(0);
   const [metrics, setMetrics] = useState<Metrics>(INITIAL_METRICS);
@@ -120,6 +124,7 @@ export function SwipeCarousel<T>({
   useEffect(
     () => () => {
       if (suppressTimerRef.current) window.clearTimeout(suppressTimerRef.current);
+      if (wheelTimerRef.current) window.clearTimeout(wheelTimerRef.current);
     },
     [],
   );
@@ -128,6 +133,53 @@ export function SwipeCarousel<T>({
     setDragOffset(0);
     setIsDragging(false);
     setIndex(Math.max(0, Math.min(metrics.maxIndex, next)));
+  };
+
+  const clearWheelLock = () => {
+    if (wheelTimerRef.current) {
+      window.clearTimeout(wheelTimerRef.current);
+      wheelTimerRef.current = null;
+    }
+    wheelLockedRef.current = false;
+    wheelDeltaRef.current = 0;
+  };
+
+  const lockWheel = () => {
+    wheelLockedRef.current = true;
+    if (wheelTimerRef.current) window.clearTimeout(wheelTimerRef.current);
+    wheelTimerRef.current = window.setTimeout(clearWheelLock, 160);
+  };
+
+  /** Horizontal trackpad swipes and Shift + wheel move one slide per gesture. */
+  const handleWheel = (event: ReactWheelEvent<HTMLDivElement>) => {
+    if (metrics.maxIndex <= 0) return;
+    const absX = Math.abs(event.deltaX);
+    if (absX < 2 || absX <= Math.abs(event.deltaY)) return;
+    const unit =
+      event.deltaMode === 1
+        ? 16
+        : event.deltaMode === 2
+          ? (viewportRef.current?.clientWidth ?? 400)
+          : 1;
+    const delta = event.deltaX * unit;
+
+    if (wheelLockedRef.current) {
+      lockWheel();
+      return;
+    }
+    if (wheelDeltaRef.current !== 0 && Math.sign(wheelDeltaRef.current) !== Math.sign(delta)) {
+      wheelDeltaRef.current = 0;
+    }
+    wheelDeltaRef.current += delta;
+    if (Math.abs(wheelDeltaRef.current) < 36) return;
+
+    const direction = wheelDeltaRef.current > 0 ? 1 : -1;
+    wheelDeltaRef.current = 0;
+    lockWheel();
+    if ((direction > 0 && safeIndex >= metrics.maxIndex) || (direction < 0 && safeIndex <= 0)) {
+      return;
+    }
+    goTo(safeIndex + direction);
   };
 
   const clearDrag = (pointerId: number) => {
@@ -234,7 +286,8 @@ export function SwipeCarousel<T>({
   const transformOffset = -(safeIndex * step) + dragOffset;
   const trackStyle: CSSProperties = {
     transform: `translate3d(${transformOffset}px, 0, 0)`,
-    transition: isDragging || step === 0 ? "none" : "transform 380ms cubic-bezier(0.22, 1, 0.36, 1)",
+    transition:
+      isDragging || step === 0 ? "none" : "transform 380ms cubic-bezier(0.22, 1, 0.36, 1)",
   };
 
   const canScroll = metrics.maxIndex > 0;
@@ -247,8 +300,11 @@ export function SwipeCarousel<T>({
         ref={viewportRef}
         className={cn(
           "-my-2 touch-pan-y select-none overflow-hidden py-2 [overscroll-behavior-x:contain]",
+          canScroll && !isDragging && "cursor-grab [&_a]:cursor-grab",
+          isDragging && "cursor-grabbing [&_a]:cursor-grabbing",
           viewportClassName,
         )}
+        onWheel={handleWheel}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={(event) => finishDrag(event, false)}
@@ -263,7 +319,11 @@ export function SwipeCarousel<T>({
       >
         <ul
           ref={trackRef}
-          className={cn("flex gap-4 will-change-transform", isDragging && "cursor-grabbing", trackClassName)}
+          className={cn(
+            "flex gap-4 will-change-transform",
+            isDragging && "cursor-grabbing",
+            trackClassName,
+          )}
           style={trackStyle}
         >
           {items.map((item, itemIndex) => (
@@ -281,9 +341,20 @@ export function SwipeCarousel<T>({
 
       {canScroll ? (
         <div className="mt-4 flex items-center justify-between gap-4">
-          <p className="text-xs font-medium tabular-nums text-muted-foreground" aria-live="polite">
-            {firstShown}–{lastShown} of {total}
-          </p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <p
+              className="text-xs font-medium tabular-nums text-muted-foreground"
+              aria-live="polite"
+            >
+              {firstShown}–{lastShown} of {total}
+            </p>
+            <span
+              className="hidden text-[11px] text-muted-foreground/70 sm:inline"
+              aria-hidden="true"
+            >
+              Drag to swipe
+            </span>
+          </div>
           <div className="flex items-center gap-2">
             <button
               type="button"

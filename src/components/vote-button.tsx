@@ -14,19 +14,22 @@ export type VoteChange = {
 export function VoteButton({
   site,
   preview = false,
+  voteCount,
   className,
   onVoteChange,
 }: {
   site: DirectorySite;
   preview?: boolean;
+  /** Show a specific count, such as the selected week's total on Rank. */
+  voteCount?: number;
   className?: string;
   onVoteChange?: (change: VoteChange) => void;
 }) {
-  const { votedUrls, votes: voteCounts, status } = useDirectory();
+  const { weekVotedUrls, votes: voteCounts, status } = useDirectory();
   const [pending, setPending] = useState(false);
 
-  const voted = !preview && votedUrls.includes(site.url);
-  const votes = preview ? 0 : (voteCounts[site.url] ?? 0);
+  const voted = !preview && weekVotedUrls.includes(site.url);
+  const votes = preview ? 0 : (voteCount ?? voteCounts[site.url] ?? 0);
   const waiting = pending || status === "loading";
 
   const classes = cn(

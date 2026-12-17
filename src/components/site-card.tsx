@@ -64,7 +64,7 @@ function SiteCoverFallback({
   );
 }
 
-function SiteCover({ site, host }: { site: DirectorySite; host: string }) {
+export function SiteCover({ site, host }: { site: DirectorySite; host: string }) {
   const category = getCategoryForSite(site);
   const visual = category ? categoryVisuals[category.slug] : undefined;
   const screenshotUrl = site.url ? screenshotProxyUrl(site.url) : "";
