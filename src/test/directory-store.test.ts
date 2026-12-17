@@ -14,6 +14,8 @@ import {
   type NewSubmissionInput,
   type UserSubmission,
 } from "@/lib/directory-store";
+import { LAUNCHED_AT_MS } from "@/lib/launch-time";
+import { RANK_WEEK_MS, rankWeekIndexAt } from "@/lib/rank-weeks";
 import { canonicalUrlKey, normalizeSubmissionUrl, titleFromHost } from "@/lib/site-url";
 
 const validDescription = "A calm corner for small experiments and useful tools.";
@@ -70,6 +72,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -120,6 +123,7 @@ describe("directory store", () => {
     const fetchMock = vi.fn().mockResolvedValueOnce(
       jsonResponse({
         votes: { [DUST_URL]: 2 },
+        weeklyVotes: { "0": { [DUST_URL]: 1 } },
         votedUrls: [DUST_URL],
         submissions: [submission()],
         mySubmissionIds: ["sub-example"],
@@ -133,6 +137,7 @@ describe("directory store", () => {
     const state = getDirectoryState();
     expect(state.status).toBe("ready");
     expect(state.votes).toEqual({ [DUST_URL]: 2 });
+    expect(state.weeklyVotes).toEqual({ 0: { [DUST_URL]: 1 } });
     expect(state.votedUrls).toEqual([DUST_URL]);
     expect(state.submissions[0]?.name).toBe("Example Corner");
     expect(state.submissions[0]).toMatchObject({
@@ -328,6 +333,36 @@ describe("directory store", () => {
     await expect(toggleVote(VOTE_URL)).resolves.toEqual({ ok: true, voted: false, votes: 3 });
     expect(getDirectoryState().votedUrls).not.toContain(VOTE_URL);
     expect(getDirectoryState().votes[VOTE_URL]).toBe(3);
+  });
+
+  it("updates the current week's totals when a vote is saved", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(LAUNCHED_AT_MS + 4 * RANK_WEEK_MS + 5_000);
+    const currentWeek = rankWeekIndexAt(Date.now());
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValueOnce(
+        jsonResponse({
+          ok: true,
+          voted: true,
+          votes: 5,
+          votedUrls: [VOTE_URL],
+          week: currentWeek,
+          weekVotes: 2,
+        }),
+      ),
+    );
+    resetDirectoryStoreForTests({
+      data: {
+        votes: { [VOTE_URL]: 4 },
+        weeklyVotes: { [currentWeek]: { [VOTE_URL]: 1 } },
+      },
+    });
+
+    await expect(toggleVote(VOTE_URL)).resolves.toEqual({ ok: true, voted: true, votes: 5 });
+
+    expect(getDirectoryState().weeklyVotes[currentWeek]?.[VOTE_URL]).toBe(2);
+    expect(getDirectoryState().weeklyVotes[currentWeek - 1]).toBeUndefined();
   });
 
   it("rolls back an optimistic vote when the backend fails", async () => {

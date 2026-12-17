@@ -1,4 +1,5 @@
 import type { CategorySlug } from "@/data/categories";
+import type { WeeklyVoteMap } from "@/data/rank";
 import type { SitePricing } from "@/lib/submission-fields";
 
 export type UserSubmission = {
@@ -33,6 +34,8 @@ export type NewSubmissionInput = {
 export type DirectoryData = {
   /** Real vote totals keyed by the site's exact URL. */
   votes: Record<string, number>;
+  /** Vote totals inside each launch-based 7-day window, keyed by week index. */
+  weeklyVotes: WeeklyVoteMap;
   /** URLs this browser's visitor has voted for. */
   votedUrls: string[];
   /** Sites added by every visitor, newest first. */

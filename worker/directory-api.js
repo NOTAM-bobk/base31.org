@@ -1,4 +1,7 @@
 const VOTER_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// Keep in sync with LAUNCHED_AT_MS in src/lib/launch-time.ts.
+const LAUNCHED_AT_MS = Date.parse("2026-09-20T21:30:38.000Z");
+const RANK_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const CATEGORY_SLUGS = new Set([
   "games",
   "quizzes",
@@ -96,6 +99,15 @@ function readVoterId(value) {
   return typeof value === "string" && VOTER_PATTERN.test(value) ? value : null;
 }
 
+function readVoteTimestamp(value) {
+  return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : null;
+}
+
+function rankWeekIndex(timestamp) {
+  const time = Number.isFinite(timestamp) ? timestamp : Date.now();
+  return Math.max(0, Math.floor((time - LAUNCHED_AT_MS) / RANK_WEEK_MS));
+}
+
 function parseCategories(body) {
   let raw;
   if (Array.isArray(body.categories)) raw = body.categories;
@@ -114,7 +126,8 @@ function parseCategories(body) {
 }
 
 function normalizeStoredCategories(category, categories) {
-  const source = Array.isArray(categories) && categories.length > 0 ? categories : category ? [category] : [];
+  const source =
+    Array.isArray(categories) && categories.length > 0 ? categories : category ? [category] : [];
   const list = [];
   for (const slug of source) {
     if (typeof slug === "string" && CATEGORY_SLUGS.has(slug) && !list.includes(slug)) {
@@ -159,12 +172,69 @@ export class DirectoryStore {
   constructor(ctx) {
     this.ctx = ctx;
     ctx.blockConcurrencyWhile(async () => {
-      this.state = (await ctx.storage.get("state")) || { votes: {}, submissions: [] };
+      const stored = await ctx.storage.get("state");
+      const state = stored && typeof stored === "object" ? stored : { votes: {}, submissions: [] };
+      let changed = Boolean(stored);
+      if (!state.votes || typeof state.votes !== "object" || Array.isArray(state.votes)) {
+        state.votes = {};
+        changed = true;
+      }
+      if (!Array.isArray(state.submissions)) {
+        state.submissions = [];
+        changed = true;
+      }
+
+      // Older votes were stored as `true`. Keep every vote and place it in the
+      // week this migration first runs, so totals stay the same and week 1 of
+      // the new ranking starts cleanly.
+      const migratedAt = Date.now();
+      for (const [siteUrl, voters] of Object.entries(state.votes)) {
+        if (!voters || typeof voters !== "object" || Array.isArray(voters)) {
+          delete state.votes[siteUrl];
+          changed = true;
+          continue;
+        }
+        for (const [voterId, value] of Object.entries(voters)) {
+          const timestamp = readVoteTimestamp(value);
+          if (timestamp !== null) continue;
+          if (value) voters[voterId] = migratedAt;
+          else delete voters[voterId];
+          changed = true;
+        }
+        if (Object.keys(voters).length === 0) {
+          delete state.votes[siteUrl];
+          changed = true;
+        }
+      }
+
+      this.state = state;
+      if (changed && stored !== undefined) await ctx.storage.put("state", state);
     });
   }
 
   async save() {
     await this.ctx.storage.put("state", this.state);
+  }
+
+  getWeeklyVotes() {
+    const weeklyVotes = {};
+    for (const [siteUrl, voters] of Object.entries(this.state.votes)) {
+      for (const timestamp of Object.values(voters)) {
+        const week = rankWeekIndex(timestamp);
+        weeklyVotes[week] ||= {};
+        weeklyVotes[week][siteUrl] = (weeklyVotes[week][siteUrl] || 0) + 1;
+      }
+    }
+    return weeklyVotes;
+  }
+
+  getWeekVotesForSite(siteUrl, week) {
+    const voters = this.state.votes[siteUrl] || {};
+    let count = 0;
+    for (const timestamp of Object.values(voters)) {
+      if (rankWeekIndex(timestamp) === week) count += 1;
+    }
+    return count;
   }
 
   getState(voterId) {
@@ -173,36 +243,40 @@ export class DirectoryStore {
       const count = Object.keys(voters).length;
       if (count > 0) votes[siteUrl] = count;
     }
+    const weeklyVotes = this.getWeeklyVotes();
     const submissions = [...this.state.submissions]
       .sort((a, b) => b.createdAt - a.createdAt)
       .slice(0, MAX_SUBMISSIONS)
-      .map(({ id, name, url, description, category, categories, maker, pricing, tags, createdAt }) => {
-        const list = normalizeStoredCategories(category, categories);
-        const primary = list[0] || category;
-        return {
-          id,
-          name,
-          url,
-          description,
-          category: primary,
-          ...(list.length > 0 ? { categories: list } : {}),
-          ...(maker ? { maker } : {}),
-          ...(pricing ? { pricing } : {}),
-          ...(Array.isArray(tags) && tags.length > 0 ? { tags } : {}),
-          createdAt,
-        };
-      });
+      .map(
+        ({ id, name, url, description, category, categories, maker, pricing, tags, createdAt }) => {
+          const list = normalizeStoredCategories(category, categories);
+          const primary = list[0] || category;
+          return {
+            id,
+            name,
+            url,
+            description,
+            category: primary,
+            ...(list.length > 0 ? { categories: list } : {}),
+            ...(maker ? { maker } : {}),
+            ...(pricing ? { pricing } : {}),
+            ...(Array.isArray(tags) && tags.length > 0 ? { tags } : {}),
+            createdAt,
+          };
+        },
+      );
     const votedUrls = Object.keys(this.state.votes).filter(
       (siteUrl) => this.state.votes[siteUrl][voterId],
     );
     const mySubmissionIds = this.state.submissions
       .filter((submission) => submission.voterId === voterId)
       .map((submission) => submission.id);
-    return { votes, submissions, votedUrls, mySubmissionIds };
+    return { votes, weeklyVotes, submissions, votedUrls, mySubmissionIds };
   }
 
   async toggleVote(voterId, siteUrl) {
     const existingVoters = this.state.votes[siteUrl] || {};
+    const now = Date.now();
     let voted;
 
     if (existingVoters[voterId]) {
@@ -214,7 +288,7 @@ export class DirectoryStore {
       if (myVotes >= MAX_VOTES_PER_VOTER) {
         return errorResponse("vote_limit", 429);
       }
-      this.state.votes[siteUrl] = { ...existingVoters, [voterId]: true };
+      this.state.votes[siteUrl] = { ...existingVoters, [voterId]: now };
       voted = true;
     }
 
@@ -222,7 +296,9 @@ export class DirectoryStore {
 
     const voters = this.state.votes[siteUrl] || {};
     const votedUrls = Object.keys(this.state.votes).filter((url) => this.state.votes[url][voterId]);
-    return json({ ok: true, voted, votes: Object.keys(voters).length, votedUrls });
+    const week = rankWeekIndex(now);
+    const weekVotes = this.getWeekVotesForSite(siteUrl, week);
+    return json({ ok: true, voted, votes: Object.keys(voters).length, votedUrls, week, weekVotes });
   }
 
   async addSubmission(body, voterId) {

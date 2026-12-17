@@ -117,23 +117,44 @@ function resolveListedUrl(rawUrl: string, lookup: ReadonlyMap<string, string>) {
   return (key && lookup.get(key)) || rawUrl;
 }
 
+function parseVoteTotals(
+  rawVotes: unknown,
+  lookup: ReadonlyMap<string, string>,
+): Record<string, number> {
+  const votes: Record<string, number> = {};
+  if (!isRecord(rawVotes)) return votes;
+  for (const [url, count] of Object.entries(rawVotes)) {
+    if (typeof count === "number" && Number.isFinite(count) && count > 0) {
+      const key = resolveListedUrl(url, lookup);
+      votes[key] = (votes[key] ?? 0) + Math.floor(count);
+    }
+  }
+  return votes;
+}
+
+function parseWeeklyVoteTotals(
+  rawWeekly: unknown,
+  lookup: ReadonlyMap<string, string>,
+): DirectoryData["weeklyVotes"] {
+  const weeklyVotes: DirectoryData["weeklyVotes"] = {};
+  if (!isRecord(rawWeekly)) return weeklyVotes;
+  for (const [rawWeek, rawTotals] of Object.entries(rawWeekly)) {
+    const week = Number(rawWeek);
+    if (!Number.isInteger(week) || week < 0) continue;
+    const totals = parseVoteTotals(rawTotals, lookup);
+    if (Object.keys(totals).length > 0) weeklyVotes[week] = totals;
+  }
+  return weeklyVotes;
+}
+
 function parseStatePayload(body: unknown): DirectoryData {
   const record = isRecord(body) ? body : {};
   const submissions = Array.isArray(record["submissions"])
     ? cleanSubmissions(record["submissions"])
     : [];
   const lookup = buildListedUrlLookup(submissions);
-
-  const votes: Record<string, number> = {};
-  const rawVotes = record["votes"];
-  if (isRecord(rawVotes)) {
-    for (const [url, count] of Object.entries(rawVotes)) {
-      if (typeof count === "number" && Number.isFinite(count) && count > 0) {
-        const key = resolveListedUrl(url, lookup);
-        votes[key] = (votes[key] ?? 0) + Math.floor(count);
-      }
-    }
-  }
+  const votes = parseVoteTotals(record["votes"], lookup);
+  const weeklyVotes = parseWeeklyVoteTotals(record["weeklyVotes"], lookup);
 
   const submissionIds = new Set(submissions.map((submission) => submission.id));
   const mySubmissionIds = uniqueStrings(record["mySubmissionIds"], 1000).filter((id) =>
@@ -145,6 +166,7 @@ function parseStatePayload(body: unknown): DirectoryData {
 
   return {
     votes,
+    weeklyVotes,
     votedUrls: uniqueStrings(votedUrls, MAX_VOTES_PER_VOTER),
     submissions,
     mySubmissionIds,
@@ -224,11 +246,21 @@ export async function handleDirectoryRequest(request: Request): Promise<Response
         return jsonResponse({ error: message }, status, setCookie);
       }
       const votes = typeof workerBody["votes"] === "number" ? workerBody["votes"] : 0;
+      const rawWeek = workerBody["week"];
+      const rawWeekVotes = workerBody["weekVotes"];
+      const week =
+        typeof rawWeek === "number" && Number.isInteger(rawWeek) && rawWeek >= 0 ? rawWeek : null;
+      const weekVotes =
+        typeof rawWeekVotes === "number" && Number.isFinite(rawWeekVotes)
+          ? Math.max(0, Math.floor(rawWeekVotes))
+          : null;
       return jsonResponse(
         {
           ok: true,
           voted: Boolean(workerBody["voted"]),
           votes: Number.isFinite(votes) ? Math.max(0, Math.floor(votes)) : 0,
+          ...(week !== null ? { week } : {}),
+          ...(weekVotes !== null ? { weekVotes } : {}),
           votedUrls: uniqueStrings(workerBody["votedUrls"], MAX_VOTES_PER_VOTER),
         },
         200,

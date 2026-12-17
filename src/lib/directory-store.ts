@@ -1,5 +1,5 @@
 import { useMemo, useSyncExternalStore } from "react";
-import type { DirectorySite, VoteMap } from "@/data/rank";
+import type { DirectorySite, VoteMap, WeeklyVoteMap } from "@/data/rank";
 import { sites } from "@/data/sites";
 import type { DirectoryData, NewSubmissionInput, UserSubmission } from "@/lib/directory-types";
 import {
@@ -10,6 +10,7 @@ import {
   parseUserSubmission,
   validateSubmissionInput,
 } from "@/lib/directory-validation";
+import { rankWeekIndexAt, selectWeekVotes } from "@/lib/rank-weeks";
 import { canonicalUrlKey } from "@/lib/site-url";
 import {
   countSupportVotes,
@@ -35,6 +36,7 @@ export type AddSubmissionResult =
 
 const EMPTY_DATA: DirectoryData = {
   votes: {},
+  weeklyVotes: {},
   votedUrls: [],
   submissions: [],
   mySubmissionIds: [],
@@ -85,6 +87,23 @@ function uniqueStrings(value: unknown, limit: number): string[] {
   return result;
 }
 
+function parseWeeklyVotes(value: unknown): WeeklyVoteMap {
+  const weeklyVotes: WeeklyVoteMap = {};
+  if (!isRecord(value)) return weeklyVotes;
+  for (const [rawWeek, rawTotals] of Object.entries(value)) {
+    const week = Number(rawWeek);
+    if (!Number.isInteger(week) || week < 0 || !isRecord(rawTotals)) continue;
+    const totals: VoteMap = {};
+    for (const [url, count] of Object.entries(rawTotals)) {
+      if (typeof count === "number" && Number.isFinite(count) && count > 0) {
+        totals[url] = Math.floor(count);
+      }
+    }
+    if (Object.keys(totals).length > 0) weeklyVotes[week] = totals;
+  }
+  return weeklyVotes;
+}
+
 function parseDirectoryData(value: unknown): DirectoryData {
   const record = isRecord(value) ? value : {};
   const votes: VoteMap = {};
@@ -96,6 +115,7 @@ function parseDirectoryData(value: unknown): DirectoryData {
       }
     }
   }
+  const weeklyVotes = parseWeeklyVotes(record["weeklyVotes"]);
 
   const submissions = Array.isArray(record["submissions"])
     ? cleanSubmissions(record["submissions"])
@@ -107,6 +127,7 @@ function parseDirectoryData(value: unknown): DirectoryData {
 
   return {
     votes,
+    weeklyVotes,
     votedUrls: uniqueStrings(record["votedUrls"], MAX_VOTES_PER_VOTER),
     submissions,
     mySubmissionIds,
@@ -219,6 +240,14 @@ export async function toggleVote(siteUrl: string): Promise<ToggleVoteResult> {
   const previousCount = before.votes[siteUrl] ?? 0;
   const nextVoted = !wasVoted;
   const optimisticCount = Math.max(0, previousCount + (nextVoted ? 1 : -1));
+  const currentWeek = rankWeekIndexAt(Date.now());
+  const beforeWeekVotes = selectWeekVotes(
+    before.weeklyVotes,
+    before.votes,
+    currentWeek,
+    currentWeek,
+  );
+  const optimisticWeekCount = Math.max(0, (beforeWeekVotes[siteUrl] ?? 0) + (nextVoted ? 1 : -1));
 
   const withSite = (base: DirectoryState, voted: boolean, count: number): DirectoryState => {
     const votedUrls = voted
@@ -230,7 +259,30 @@ export async function toggleVote(siteUrl: string): Promise<ToggleVoteResult> {
     return { ...base, votedUrls, votes };
   };
 
-  setState(withSite(before, nextVoted, optimisticCount));
+  const replaceWeekCount = (
+    weeklyVotes: WeeklyVoteMap,
+    week: number,
+    baseWeekVotes: VoteMap,
+    count: number,
+  ): WeeklyVoteMap => {
+    const nextWeekVotes = { ...baseWeekVotes };
+    if (count > 0) nextWeekVotes[siteUrl] = count;
+    else delete nextWeekVotes[siteUrl];
+    const nextWeeklyVotes = { ...weeklyVotes };
+    if (Object.keys(nextWeekVotes).length > 0) nextWeeklyVotes[week] = nextWeekVotes;
+    else delete nextWeeklyVotes[week];
+    return nextWeeklyVotes;
+  };
+
+  setState({
+    ...withSite(before, nextVoted, optimisticCount),
+    weeklyVotes: replaceWeekCount(
+      before.weeklyVotes,
+      currentWeek,
+      beforeWeekVotes,
+      optimisticWeekCount,
+    ),
+  });
 
   try {
     const response = await fetch("/api/directory", {
@@ -251,11 +303,45 @@ export async function toggleVote(siteUrl: string): Promise<ToggleVoteResult> {
         : optimisticCount;
 
     // Keep this visitor's voted URLs in app URL form; the backend may normalize URLs.
-    setState(withSite(currentState, voted, votes));
+    let nextState = withSite(currentState, voted, votes);
+    const rawWeek = body["week"];
+    const rawWeekVotes = body["weekVotes"];
+    if (
+      typeof rawWeek === "number" &&
+      Number.isInteger(rawWeek) &&
+      rawWeek >= 0 &&
+      typeof rawWeekVotes === "number" &&
+      Number.isFinite(rawWeekVotes)
+    ) {
+      const baseWeekVotes =
+        rawWeek === currentWeek
+          ? selectWeekVotes(currentState.weeklyVotes, currentState.votes, rawWeek, currentWeek)
+          : (currentState.weeklyVotes[rawWeek] ?? {});
+      let weeklyVotes = replaceWeekCount(
+        currentState.weeklyVotes,
+        rawWeek,
+        baseWeekVotes,
+        Math.max(0, Math.floor(rawWeekVotes)),
+      );
+      if (rawWeek !== currentWeek) {
+        // A week boundary passed while the vote was in flight. Undo the optimistic count.
+        weeklyVotes = { ...weeklyVotes };
+        const beforeWeek = before.weeklyVotes[currentWeek];
+        if (beforeWeek) weeklyVotes[currentWeek] = beforeWeek;
+        else delete weeklyVotes[currentWeek];
+      }
+      nextState = { ...nextState, weeklyVotes };
+    }
+    setState(nextState);
 
     return { ok: true, voted, votes };
   } catch (error) {
-    setState(withSite(currentState, wasVoted, previousCount));
+    const rolledBack = withSite(currentState, wasVoted, previousCount);
+    const weeklyVotes = { ...currentState.weeklyVotes };
+    const beforeWeek = before.weeklyVotes[currentWeek];
+    if (beforeWeek) weeklyVotes[currentWeek] = beforeWeek;
+    else delete weeklyVotes[currentWeek];
+    setState({ ...rolledBack, weeklyVotes });
     return {
       ok: false,
       error: error instanceof Error ? error.message : "Could not save your vote. Try again.",

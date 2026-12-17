@@ -22,6 +22,9 @@ export type DirectorySite = Site & {
 
 export type VoteMap = Record<string, number>;
 
+/** Weekly vote totals keyed by the zero-based 7-day window from launch. */
+export type WeeklyVoteMap = Record<number, VoteMap>;
+
 const BUILT_IN_ORDER = new Map(sites.map((site, index) => [site.url, index]));
 
 /** Tie order when sites have the same vote count: curated sites first, then newest submissions. */

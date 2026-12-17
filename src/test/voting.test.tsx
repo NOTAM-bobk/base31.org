@@ -2,8 +2,11 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RankContent } from "@/components/rank-content";
 import { resetDirectoryStoreForTests } from "@/lib/directory-store";
+import { LAUNCHED_AT_MS } from "@/lib/launch-time";
+import { formatRankWeekRange, RANK_WEEK_MS } from "@/lib/rank-weeks";
 
 const COAT_CHECK_URL = "https://milly.one/the-coat-check";
+const DUST_URL = "https://crokocat.com/game/dustbot/";
 
 function jsonResponse(body: unknown, status = 200): Response {
   return {
@@ -19,6 +22,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -40,8 +44,55 @@ describe("Rank voting", () => {
       "Bulin 47 AI Video Generator",
     ]);
     expect(screen.getByRole("button", { name: "Vote for Dust Bot, 0 votes" })).toBeInTheDocument();
-    expect(screen.getByText(/Totals update for every visitor/)).toBeInTheDocument();
+    expect(screen.queryByText(/One vote per site/)).toBeNull();
+    expect(screen.queryByText(/Totals update for every visitor/)).toBeNull();
     expect(screen.queryByText(/Placeholder/i)).toBeNull();
+  });
+
+  it("switches between seven-day weeks from launch and keeps closed weeks read-only", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(LAUNCHED_AT_MS + 2 * RANK_WEEK_MS + 60_000);
+    resetDirectoryStoreForTests({
+      data: {
+        votes: { [COAT_CHECK_URL]: 5, [DUST_URL]: 4 },
+        weeklyVotes: {
+          1: { [DUST_URL]: 3, [COAT_CHECK_URL]: 1 },
+          2: { [COAT_CHECK_URL]: 2, [DUST_URL]: 1 },
+        },
+      },
+    });
+
+    render(<RankContent />);
+
+    expect(screen.getByText("Week 3")).toBeInTheDocument();
+    expect(screen.getByText(formatRankWeekRange(2))).toBeInTheDocument();
+    expect(rankedNames()[0]).toBe("The Coat Check");
+    expect(screen.getByText("Leading this week")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Vote for The Coat Check, 2 votes" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Next week" })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Previous week" }));
+
+    expect(screen.getByText("Week 2")).toBeInTheDocument();
+    expect(screen.getByText(formatRankWeekRange(1))).toBeInTheDocument();
+    expect(rankedNames()[0]).toBe("Dust Bot");
+    expect(screen.getByText("Top in week 2")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Vote for The Coat Check/ })).toBeNull();
+    expect(screen.getByRole("button", { name: "Previous week" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Next week" })).toBeEnabled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Previous week" }));
+
+    expect(screen.getByText("Week 1")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Previous week" })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Next week" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next week" }));
+
+    expect(screen.getByText("Week 3")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Next week" })).toBeDisabled();
   });
 
   it("sends a vote, reorders the board, and removes the vote on a second click", async () => {

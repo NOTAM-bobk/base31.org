@@ -1,7 +1,9 @@
 // @vitest-environment node
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { DirectoryStore } from "../../worker/directory-api.js";
 
+const LAUNCHED_AT_MS = Date.parse("2026-09-20T21:30:38.000Z");
+const RANK_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const VOTER_A = "11111111-1111-4111-8111-111111111111";
 const VOTER_B = "22222222-2222-4222-8222-222222222222";
 const DESCRIPTION = "A small game about a dusty robot and its many hats.";
@@ -59,7 +61,89 @@ async function castVotes(store: DirectoryStore, voterId: string, siteUrls: strin
   }
 }
 
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe("DirectoryStore worker", () => {
+  it("groups active votes into seven-day windows counted from launch", async () => {
+    const siteA = "https://aidimedimebaby.video/";
+    const siteB = "https://krillion.me/";
+    const { store, ready } = createStore({
+      votes: {
+        [siteA]: {
+          [VOTER_A]: LAUNCHED_AT_MS + 1_000,
+          [VOTER_B]: LAUNCHED_AT_MS + RANK_WEEK_MS + 1_000,
+        },
+        [siteB]: { [VOTER_A]: LAUNCHED_AT_MS + 2 * RANK_WEEK_MS + 1_000 },
+      },
+      submissions: [],
+    });
+    await ready();
+
+    const state = (await (await getState(store, VOTER_A)).json()) as {
+      votes: Record<string, number>;
+      weeklyVotes: Record<string, Record<string, number>>;
+      votedUrls: string[];
+    };
+
+    expect(state.votes).toEqual({ [siteA]: 2, [siteB]: 1 });
+    expect(state.weeklyVotes).toEqual({
+      "0": { [siteA]: 1 },
+      "1": { [siteA]: 1 },
+      "2": { [siteB]: 1 },
+    });
+    expect(state.votedUrls).toEqual(expect.arrayContaining([siteA, siteB]));
+  });
+
+  it("returns the current week and its vote count when a vote is saved", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(LAUNCHED_AT_MS + 3 * RANK_WEEK_MS + 5_000);
+    const { store, ready } = createStore();
+    await ready();
+
+    const response = await postJson(store, "/vote", {
+      voterId: VOTER_A,
+      siteUrl: "https://aidimedimebaby.video",
+    });
+
+    await expect(response.json()).resolves.toMatchObject({
+      ok: true,
+      voted: true,
+      votes: 1,
+      week: 3,
+      weekVotes: 1,
+    });
+    const state = (await (await getState(store, VOTER_A)).json()) as {
+      weeklyVotes: Record<string, Record<string, number>>;
+    };
+    expect(state.weeklyVotes).toEqual({ "3": { "https://aidimedimebaby.video/": 1 } });
+  });
+
+  it("keeps existing boolean votes and places them in the current week", async () => {
+    vi.useFakeTimers();
+    const now = LAUNCHED_AT_MS + 5 * RANK_WEEK_MS + 10_000;
+    vi.setSystemTime(now);
+    const siteUrl = "https://aidimedimebaby.video/";
+    const { store, ready, data } = createStore({
+      votes: { [siteUrl]: { [VOTER_A]: true } },
+      submissions: [],
+    });
+    await ready();
+
+    const state = (await (await getState(store, VOTER_A)).json()) as {
+      votes: Record<string, number>;
+      weeklyVotes: Record<string, Record<string, number>>;
+    };
+    expect(state.votes).toEqual({ [siteUrl]: 1 });
+    expect(state.weeklyVotes).toEqual({ "5": { [siteUrl]: 1 } });
+
+    const persisted = data.get("state") as {
+      votes: Record<string, Record<string, unknown>>;
+    };
+    expect(persisted.votes[siteUrl]?.[VOTER_A]).toBe(now);
+  });
+
   it("shares one vote total across voters and tracks each voter's own votes", async () => {
     const { store, ready } = createStore();
     await ready();
