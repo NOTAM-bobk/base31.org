@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ArrowUpRight, ChevronRight } from "lucide-react";
+import { ArrowUpRight, Check, ChevronRight } from "lucide-react";
 import Aurora from "@/components/aurora";
 import { categoryVisuals } from "@/components/category-visuals";
 import { SiteCard } from "@/components/site-card";
@@ -20,6 +20,12 @@ import { avatarProxyUrl } from "@/lib/image-proxy";
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 const trustedAvatars = ["Kai", "Nora", "Sana"];
+
+const submissionPerks = [
+  "Optional: get a free DR backlink badge",
+  "Submit in seconds",
+  "Be listed here forever",
+] as const;
 
 const promisingDirectoryUrls = [
   "https://cargames.si/",
@@ -467,17 +473,37 @@ export function DiscoverContent({
             A hand-picked index of fresh corners of the web. Find something new, or put your own
             site on the map.
           </p>
-          <Link
-            to="/submit"
-            className="group inline-flex h-12 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-semibold text-background transition-[opacity,transform,scale] duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:active:scale-95 sm:text-[15px]"
-          >
-            Submit your site
-            <ArrowUpRight
-              className="size-4 motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5"
-              strokeWidth={2}
-              aria-hidden="true"
-            />
-          </Link>
+          <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center sm:gap-6">
+            <Link
+              to="/submit"
+              className="group inline-flex h-12 shrink-0 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-semibold text-background transition-[opacity,transform,scale] duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:active:scale-95 sm:text-[15px]"
+            >
+              Submit your site
+              <ArrowUpRight
+                className="size-4 motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5"
+                strokeWidth={2}
+                aria-hidden="true"
+              />
+            </Link>
+            <ul
+              aria-label="Submission benefits"
+              className="flex flex-col items-start gap-1.5 text-left sm:border-l sm:border-border sm:pl-6"
+            >
+              {submissionPerks.map((perk) => (
+                <li
+                  key={perk}
+                  className="flex items-start gap-2 text-[13px] font-medium leading-5 text-muted-foreground"
+                >
+                  <Check
+                    className="mt-0.5 size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400"
+                    strokeWidth={2.8}
+                    aria-hidden="true"
+                  />
+                  <span>{perk}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </motion.div>
       </motion.header>
 
