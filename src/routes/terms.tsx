@@ -1,18 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalPage } from "@/components/legal-page";
 import { getLegalDoc } from "@/data/legal";
+import { buildLegalSeo } from "@/lib/seo";
 
 const doc = getLegalDoc("terms")!;
 
 export const Route = createFileRoute("/terms")({
-  head: () => ({
-    meta: [
-      { title: "Terms of Service — Newbase" },
-      { name: "description", content: doc.summary },
-      { property: "og:title", content: "Terms of Service — Newbase" },
-      { property: "og:description", content: doc.summary },
-    ],
-  }),
+  head: () => buildLegalSeo(doc),
   component: TermsPage,
 });
 

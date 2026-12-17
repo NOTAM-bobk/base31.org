@@ -8,7 +8,14 @@ const legalLinks = [
   { label: "Terms", to: "/terms" as const },
   { label: "Cookies", to: "/cookies" as const },
   { label: "Guidelines", to: "/guidelines" as const },
+  { label: "Disclaimer", to: "/disclaimer" as const },
+  { label: "Copyright", to: "/copyright" as const },
+  { label: "Accessibility", to: "/accessibility" as const },
+  { label: "Editorial Policy", to: "/editorial-policy" as const },
 ];
+
+const linkClass =
+  "inline-flex min-h-8 items-center rounded-md transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 export function SiteFooter() {
   return (
@@ -29,44 +36,49 @@ export function SiteFooter() {
           <NewsletterForm />
         </div>
 
-        <div className="mt-10 flex flex-col gap-3 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <p>© 2026 Newbase.</p>
-            <span aria-hidden="true" className="hidden text-border sm:inline">
-              ·
-            </span>
-            <p className="inline-flex items-center gap-1.5">
-              <span className="relative flex size-1.5" aria-hidden="true">
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500/60 motion-reduce:hidden" />
-                <span className="relative inline-flex size-1.5 rounded-full bg-emerald-500" />
+        <div className="mt-10 border-t border-border pt-6 text-xs text-muted-foreground">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <p>© 2026 Newbase.</p>
+              <span aria-hidden="true" className="hidden text-border sm:inline">
+                ·
               </span>
-              <span>
-                Launched <LaunchTimer /> ago
-              </span>
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
-            {legalLinks.map((link) => (
-              <Link
-                key={link.to}
-                to={link.to}
-                className="inline-flex min-h-8 items-center rounded-md transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-              >
-                {link.label}
-              </Link>
-            ))}
+              <p className="inline-flex items-center gap-1.5">
+                <span className="relative flex size-1.5" aria-hidden="true">
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500/60 motion-reduce:hidden" />
+                  <span className="relative inline-flex size-1.5 rounded-full bg-emerald-500" />
+                </span>
+                <span>
+                  Launched <LaunchTimer /> ago
+                </span>
+              </p>
+            </div>
             <button
               type="button"
               onClick={() => {
                 const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
                 window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
               }}
-              className="inline-flex min-h-8 items-center gap-1.5 rounded-md transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className={`${linkClass} gap-1.5`}
             >
               Back to top
               <ArrowUp className="size-3.5" strokeWidth={2.2} aria-hidden="true" />
             </button>
           </div>
+
+          <nav
+            aria-label="Legal and site links"
+            className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1"
+          >
+            {legalLinks.map((link) => (
+              <Link key={link.to} to={link.to} className={linkClass}>
+                {link.label}
+              </Link>
+            ))}
+            <a href="/sitemap.xml" className={linkClass}>
+              Sitemap
+            </a>
+          </nav>
         </div>
       </div>
     </footer>

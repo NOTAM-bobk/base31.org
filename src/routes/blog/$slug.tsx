@@ -3,30 +3,86 @@ import { ArrowLeft, ArrowUpRight, Clock } from "lucide-react";
 import { blogAccents } from "@/components/blog-visuals";
 import { categoryVisuals } from "@/components/category-visuals";
 import { PageBreadcrumbs } from "@/components/page-breadcrumbs";
-import { blogPosts, formatBlogDate, getBlogPost, type BlogBlock } from "@/data/blog";
+import { blogPosts, formatBlogDate, getBlogPost, type BlogBlock, type BlogPost } from "@/data/blog";
 import { getCategory } from "@/data/categories";
+import {
+  SITE_OG_IMAGE,
+  absoluteUrl,
+  breadcrumbJsonLd,
+  buildSeo,
+  organizationRef,
+  type JsonLd,
+} from "@/lib/seo";
 import { cn } from "@/lib/utils";
+
+function getRelatedPosts(post: BlogPost) {
+  const others = blogPosts.filter((entry) => entry.slug !== post.slug);
+  const sameTopic = others.filter((entry) => entry.topic === post.topic);
+  const otherTopics = others.filter((entry) => entry.topic !== post.topic);
+  return [...sameTopic, ...otherTopics].slice(0, 2);
+}
 
 export const Route = createFileRoute("/blog/$slug")({
   loader: ({ params }) => {
     const post = getBlogPost(params.slug);
     if (!post) throw notFound();
-    const related = blogPosts.filter((entry) => entry.slug !== post.slug).slice(0, 2);
-    return { post, related };
+    return { post, related: getRelatedPosts(post) };
   },
   head: ({ params }) => {
     const post = getBlogPost(params.slug);
-    const title = post ? `${post.title} — Newbase Blog` : "Post — Newbase Blog";
-    const description = post?.excerpt ?? "Notes from the Newbase team.";
-    return {
-      meta: [
-        { title },
-        { name: "description", content: description },
-        { property: "og:title", content: title },
-        { property: "og:description", content: description },
-        { property: "og:type", content: "article" },
-      ],
-    };
+    if (!post) {
+      return buildSeo({
+        title: "Post not found — Newbase Blog",
+        description:
+          "This blog post could not be found. Browse the Newbase blog for website discovery guides and notes.",
+        path: `/blog/${params.slug}`,
+        noIndex: true,
+      });
+    }
+
+    const path = `/blog/${post.slug}`;
+    const url = absoluteUrl(path);
+    const title = `${post.title} — Newbase Blog`;
+    const publishedTime = `${post.date}T12:00:00.000Z`;
+    const keywords = post.tags ?? [post.topic];
+    const jsonLd: JsonLd[] = [
+      {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "@id": `${url}#article`,
+        headline: post.title,
+        description: post.excerpt,
+        url,
+        mainEntityOfPage: { "@type": "WebPage", "@id": url },
+        image: [absoluteUrl(SITE_OG_IMAGE)],
+        datePublished: publishedTime,
+        dateModified: publishedTime,
+        author: { "@type": "Organization", name: post.author },
+        publisher: organizationRef(),
+        isPartOf: { "@id": `${absoluteUrl("/blog")}#blog` },
+        articleSection: post.topic,
+        keywords: keywords.join(", "),
+        inLanguage: "en",
+      },
+      breadcrumbJsonLd([
+        { name: "Home", path: "/" },
+        { name: "Blog", path: "/blog" },
+        { name: post.title, path },
+      ]),
+    ];
+
+    return buildSeo({
+      title,
+      description: post.excerpt,
+      path,
+      type: "article",
+      article: {
+        publishedTime,
+        modifiedTime: publishedTime,
+        section: post.topic,
+      },
+      jsonLd,
+    });
   },
   component: BlogPostPage,
 });
@@ -123,7 +179,9 @@ function BlogPostPage() {
               <span className={cn("size-1.5 rounded-full", accent.dotClass)} aria-hidden="true" />
               {post.topic}
             </span>
-            <span className="text-xs text-muted-foreground">{formatBlogDate(post.date)}</span>
+            <time dateTime={post.date} className="text-xs text-muted-foreground">
+              {formatBlogDate(post.date)}
+            </time>
             <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
               <Clock className="size-3.5" strokeWidth={1.9} aria-hidden="true" />
               {post.readingMinutes} min read

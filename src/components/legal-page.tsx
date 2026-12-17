@@ -5,6 +5,27 @@ import { PageBreadcrumbs } from "@/components/page-breadcrumbs";
 import { legalDocs, LEGAL_CONTACT_EMAIL, type LegalDoc, type LegalDocSlug } from "@/data/legal";
 import { cn } from "@/lib/utils";
 
+const legalRoutes: Record<
+  LegalDocSlug,
+  | "/privacy"
+  | "/terms"
+  | "/cookies"
+  | "/guidelines"
+  | "/disclaimer"
+  | "/copyright"
+  | "/accessibility"
+  | "/editorial-policy"
+> = {
+  privacy: "/privacy",
+  terms: "/terms",
+  cookies: "/cookies",
+  guidelines: "/guidelines",
+  disclaimer: "/disclaimer",
+  copyright: "/copyright",
+  accessibility: "/accessibility",
+  "editorial-policy": "/editorial-policy",
+};
+
 function LegalDocLink({
   slug,
   children,
@@ -14,32 +35,11 @@ function LegalDocLink({
   children: ReactNode;
   className?: string;
 }) {
-  switch (slug) {
-    case "privacy":
-      return (
-        <Link to="/privacy" className={className}>
-          {children}
-        </Link>
-      );
-    case "terms":
-      return (
-        <Link to="/terms" className={className}>
-          {children}
-        </Link>
-      );
-    case "cookies":
-      return (
-        <Link to="/cookies" className={className}>
-          {children}
-        </Link>
-      );
-    case "guidelines":
-      return (
-        <Link to="/guidelines" className={className}>
-          {children}
-        </Link>
-      );
-  }
+  return (
+    <Link to={legalRoutes[slug]} className={className}>
+      {children}
+    </Link>
+  );
 }
 
 function headingId(index: number) {

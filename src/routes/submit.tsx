@@ -1,23 +1,42 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SubmitContent } from "@/components/submit-content";
+import {
+  absoluteUrl,
+  breadcrumbJsonLd,
+  buildSeo,
+  organizationRef,
+  websiteRef,
+  type JsonLd,
+} from "@/lib/seo";
 
 export const Route = createFileRoute("/submit")({
-  head: () => ({
-    meta: [
-      { title: "Submit a site — Newbase" },
+  head: () => {
+    const path = "/submit";
+    const url = absoluteUrl(path);
+    const title = "Submit Your Website — Free Directory Listing | Newbase";
+    const description =
+      "Submit your website to Newbase, a hand-picked directory of new and useful sites. Add your link, pick a category and get discovered. Free to submit.";
+    const jsonLd: JsonLd[] = [
       {
-        name: "description",
-        content:
-          "Add your site to Newbase in four short steps. Paste a link, describe it, add the details, and vote for other sites before publishing.",
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: title,
+        description,
+        isPartOf: websiteRef(),
+        about: organizationRef(),
+        publisher: organizationRef(),
+        inLanguage: "en",
       },
-      { property: "og:title", content: "Submit a site — Newbase" },
-      {
-        property: "og:description",
-        content:
-          "Add your site to Newbase in four short steps. Paste a link, describe it, add the details, and vote for other sites before publishing.",
-      },
-    ],
-  }),
+      breadcrumbJsonLd([
+        { name: "Home", path: "/" },
+        { name: "Submit a site", path },
+      ]),
+    ];
+
+    return buildSeo({ title, description, path, jsonLd });
+  },
   component: SubmitPage,
 });
 

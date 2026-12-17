@@ -1,18 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalPage } from "@/components/legal-page";
 import { getLegalDoc } from "@/data/legal";
+import { buildLegalSeo } from "@/lib/seo";
 
 const doc = getLegalDoc("guidelines")!;
 
 export const Route = createFileRoute("/guidelines")({
-  head: () => ({
-    meta: [
-      { title: "Community Guidelines — Newbase" },
-      { name: "description", content: doc.summary },
-      { property: "og:title", content: "Community Guidelines — Newbase" },
-      { property: "og:description", content: doc.summary },
-    ],
-  }),
+  head: () => buildLegalSeo(doc),
   component: GuidelinesPage,
 });
 

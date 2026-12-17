@@ -42,7 +42,17 @@ describe("App routing", () => {
     expect(router.matchRoutes("/terms").at(-1)?.routeId).toBe("/terms");
     expect(router.matchRoutes("/cookies").at(-1)?.routeId).toBe("/cookies");
     expect(router.matchRoutes("/guidelines").at(-1)?.routeId).toBe("/guidelines");
+    expect(router.matchRoutes("/disclaimer").at(-1)?.routeId).toBe("/disclaimer");
+    expect(router.matchRoutes("/copyright").at(-1)?.routeId).toBe("/copyright");
+    expect(router.matchRoutes("/accessibility").at(-1)?.routeId).toBe("/accessibility");
+    expect(router.matchRoutes("/editorial-policy").at(-1)?.routeId).toBe("/editorial-policy");
     expect(router.matchRoutes("/categories/quizzes").at(-1)?.routeId).toBe("/categories/$slug");
+  });
+
+  it("serves the sitemap route at /sitemap.xml", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    expect(router.matchRoutes("/sitemap.xml").at(-1)?.routeId).toBe("/sitemap.xml");
   });
 
   it("matches the screenshot proxy API route", () => {

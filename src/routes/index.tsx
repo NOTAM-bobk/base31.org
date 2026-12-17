@@ -7,6 +7,16 @@ import { DiscoverContent } from "@/components/discover-content";
 import { RankContent } from "@/components/rank-content";
 import { GamesContent } from "@/components/games-content";
 import { ProfileContent } from "@/components/profile-content";
+import { categories } from "@/data/categories";
+import {
+  SITE_OG_IMAGE,
+  SITE_URL,
+  absoluteUrl,
+  buildSeo,
+  organizationRef,
+  websiteRef,
+  type JsonLd,
+} from "@/lib/seo";
 
 type HomeSearch = { tab?: number };
 
@@ -18,24 +28,44 @@ function validateHomeSearch(search: Record<string, unknown>): HomeSearch {
 
 export const Route = createFileRoute("/")({
   validateSearch: validateHomeSearch,
-  head: () => ({
-    meta: [
-      { title: "Newbase — Find the Undiscovered" },
+  head: () => {
+    const title = "Newbase — Discover New Websites, Tools & Browser Games";
+    const description =
+      "Discover hand-picked indie websites, useful tools, browser games and creative projects on Newbase. Vote for favorites or submit your site for free.";
+    const jsonLd: JsonLd[] = [
       {
-        name: "description",
-        content:
-          "A hand-picked index of fresh corners of the web. Find something new, vote for your favorites, or add your own site.",
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "@id": `${SITE_URL}/#webpage`,
+        url: `${SITE_URL}/`,
+        name: title,
+        description,
+        isPartOf: websiteRef(),
+        about: organizationRef(),
+        publisher: organizationRef(),
+        inLanguage: "en",
+        primaryImageOfPage: {
+          "@type": "ImageObject",
+          url: absoluteUrl(SITE_OG_IMAGE),
+          width: 1200,
+          height: 630,
+        },
+        mainEntity: {
+          "@type": "ItemList",
+          name: "Website categories on Newbase",
+          numberOfItems: categories.length,
+          itemListElement: categories.map((category, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            name: category.name,
+            url: absoluteUrl(`/categories/${category.slug}`),
+          })),
+        },
       },
-      { property: "og:title", content: "Newbase — Find the Undiscovered" },
-      {
-        property: "og:description",
-        content:
-          "A hand-picked index of fresh corners of the web. Find something new, vote for your favorites, or add your own site.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+    ];
+
+    return buildSeo({ title, description, path: "/", jsonLd });
+  },
   component: Index,
 });
 

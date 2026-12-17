@@ -13,6 +13,16 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { SiteFooter } from "@/components/site-footer";
 import { Toaster } from "@/components/ui/sonner";
+import {
+  ROBOTS_INDEX,
+  SITE_DEFAULT_DESCRIPTION,
+  SITE_DEFAULT_TITLE,
+  SITE_NAME,
+  SITE_OG_IMAGE,
+  SITE_OG_IMAGE_ALT,
+  absoluteUrl,
+  websiteJsonLd,
+} from "@/lib/seo";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -80,20 +90,26 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Newbase — Find the Undiscovered" },
-      {
-        name: "description",
-        content:
-          "A hand-picked index of fresh corners of the web. Find something new, vote for your favorites, or add your own site.",
-      },
-      { property: "og:title", content: "Newbase — Find the Undiscovered" },
-      {
-        property: "og:description",
-        content:
-          "A hand-picked index of fresh corners of the web. Find something new, vote for your favorites, or add your own site.",
-      },
+      { title: SITE_DEFAULT_TITLE },
+      { name: "description", content: SITE_DEFAULT_DESCRIPTION },
+      { name: "robots", content: ROBOTS_INDEX },
+      { name: "application-name", content: SITE_NAME },
+      { name: "theme-color", content: "#11151f" },
+      { property: "og:title", content: SITE_DEFAULT_TITLE },
+      { property: "og:description", content: SITE_DEFAULT_DESCRIPTION },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: SITE_NAME },
+      { property: "og:locale", content: "en_US" },
+      { property: "og:image", content: absoluteUrl(SITE_OG_IMAGE) },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: SITE_OG_IMAGE_ALT },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: SITE_DEFAULT_TITLE },
+      { name: "twitter:description", content: SITE_DEFAULT_DESCRIPTION },
+      { name: "twitter:image", content: absoluteUrl(SITE_OG_IMAGE) },
+      { name: "twitter:image:alt", content: SITE_OG_IMAGE_ALT },
+      { "script:ld+json": websiteJsonLd() },
     ],
     links: [
       {
@@ -111,6 +127,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon", sizes: "16x16 32x32 48x48" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "manifest", href: "/site.webmanifest" },
+      { rel: "sitemap", href: "/sitemap.xml", type: "application/xml" },
     ],
   }),
   shellComponent: RootShell,

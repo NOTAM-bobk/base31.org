@@ -4,8 +4,22 @@ import { useMemo } from "react";
 import { categoryVisuals } from "@/components/category-visuals";
 import { PageBreadcrumbs } from "@/components/page-breadcrumbs";
 import { SiteCard } from "@/components/site-card";
-import { categories, getCategory, getCategoryForSite } from "@/data/categories";
+import {
+  categories,
+  getCategory,
+  getCategoryForSite,
+  getSitesForCategory,
+} from "@/data/categories";
 import { useAllSites } from "@/lib/directory-store";
+import {
+  SITE_OG_IMAGE,
+  absoluteUrl,
+  breadcrumbJsonLd,
+  buildSeo,
+  organizationRef,
+  websiteRef,
+  type JsonLd,
+} from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/categories/$slug")({
@@ -16,19 +30,59 @@ export const Route = createFileRoute("/categories/$slug")({
   },
   head: ({ params }) => {
     const category = getCategory(params.slug);
-    const title = category ? `${category.name} — Newbase` : "Category — Newbase";
-    const description = category
-      ? category.description
-      : "Browse a category of hand-picked sites on Newbase.";
+    if (!category) {
+      return buildSeo({
+        title: "Category not found — Newbase",
+        description:
+          "This collection could not be found. Browse every website category on Newbase instead.",
+        path: `/categories/${params.slug}`,
+        noIndex: true,
+      });
+    }
 
-    return {
-      meta: [
-        { title },
-        { name: "description", content: description },
-        { property: "og:title", content: title },
-        { property: "og:description", content: description },
-      ],
-    };
+    const path = `/categories/${category.slug}`;
+    const url = absoluteUrl(path);
+    const title = `${category.name} — Hand-Picked Sites | Newbase`;
+    const description = `${category.description} Browse hand-picked websites in this collection, vote for favorites and submit your own.`;
+    const sites = getSitesForCategory(category.slug);
+    const jsonLd: JsonLd[] = [
+      {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: title,
+        description,
+        isPartOf: websiteRef(),
+        about: organizationRef(),
+        publisher: organizationRef(),
+        inLanguage: "en",
+        primaryImageOfPage: {
+          "@type": "ImageObject",
+          url: absoluteUrl(SITE_OG_IMAGE),
+          width: 1200,
+          height: 630,
+        },
+        mainEntity: {
+          "@type": "ItemList",
+          name: `${category.name} sites on Newbase`,
+          numberOfItems: sites.length,
+          itemListElement: sites.map((site, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            name: site.name,
+            url: site.url,
+          })),
+        },
+      },
+      breadcrumbJsonLd([
+        { name: "Home", path: "/" },
+        { name: "Categories", path: "/categories" },
+        { name: category.name, path },
+      ]),
+    ];
+
+    return buildSeo({ title, description, path, jsonLd });
   },
   component: CategoryPage,
 });

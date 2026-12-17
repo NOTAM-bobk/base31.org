@@ -1,18 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalPage } from "@/components/legal-page";
 import { getLegalDoc } from "@/data/legal";
+import { buildLegalSeo } from "@/lib/seo";
 
 const doc = getLegalDoc("cookies")!;
 
 export const Route = createFileRoute("/cookies")({
-  head: () => ({
-    meta: [
-      { title: "Cookie Policy — Newbase" },
-      { name: "description", content: doc.summary },
-      { property: "og:title", content: "Cookie Policy — Newbase" },
-      { property: "og:description", content: doc.summary },
-    ],
-  }),
+  head: () => buildLegalSeo(doc),
   component: CookiesPage,
 });
 

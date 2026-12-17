@@ -3,32 +3,63 @@ import { ArrowUpRight, Clock, Sparkles } from "lucide-react";
 import { blogAccents } from "@/components/blog-visuals";
 import { PageBreadcrumbs } from "@/components/page-breadcrumbs";
 import { blogPosts, formatBlogDate, type BlogPost } from "@/data/blog";
+import {
+  absoluteUrl,
+  breadcrumbJsonLd,
+  buildSeo,
+  organizationRef,
+  websiteRef,
+  type JsonLd,
+} from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/blog/")({
-  head: () => ({
-    meta: [
-      { title: "Blog — Newbase" },
+  head: () => {
+    const path = "/blog";
+    const url = absoluteUrl(path);
+    const title = "Newbase Blog — Website Discovery & Indie Web Guides";
+    const description =
+      "Guides to finding new websites, submitting your site to a directory, promoting an indie project and exploring the small web. Notes from the Newbase editors.";
+    const blogId = `${url}#blog`;
+    const jsonLd: JsonLd[] = [
       {
-        name: "description",
-        content:
-          "Notes from the Newbase team on curation, new collections, writing good listings and the small web.",
+        "@context": "https://schema.org",
+        "@type": "Blog",
+        "@id": blogId,
+        url,
+        name: title,
+        description,
+        isPartOf: websiteRef(),
+        publisher: organizationRef(),
+        inLanguage: "en",
+        blogPost: [...blogPosts]
+          .sort((a, b) => b.date.localeCompare(a.date))
+          .map((post) => ({
+            "@type": "BlogPosting",
+            headline: post.title,
+            description: post.excerpt,
+            url: absoluteUrl(`/blog/${post.slug}`),
+            datePublished: `${post.date}T12:00:00.000Z`,
+            dateModified: `${post.date}T12:00:00.000Z`,
+            author: { "@type": "Organization", name: post.author },
+            publisher: organizationRef(),
+          })),
       },
-      { property: "og:title", content: "Blog — Newbase" },
-      {
-        property: "og:description",
-        content:
-          "Notes from the Newbase team on curation, new collections, writing good listings and the small web.",
-      },
-    ],
-  }),
+      breadcrumbJsonLd([
+        { name: "Home", path: "/" },
+        { name: "Blog", path },
+      ]),
+    ];
+
+    return buildSeo({ title, description, path, jsonLd });
+  },
   component: BlogPage,
 });
 
 function PostMeta({ post }: { post: BlogPost }) {
   return (
     <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-      <span>{formatBlogDate(post.date)}</span>
+      <time dateTime={post.date}>{formatBlogDate(post.date)}</time>
       <span className="inline-flex items-center gap-1">
         <Clock className="size-3.5" strokeWidth={1.9} aria-hidden="true" />
         {post.readingMinutes} min read

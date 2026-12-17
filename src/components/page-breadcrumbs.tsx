@@ -9,7 +9,18 @@ import type { CategorySlug } from "@/data/categories";
 import { cn } from "@/lib/utils";
 
 type CrumbTarget =
-  "/" | "/categories" | "/blog" | "/privacy" | "/terms" | "/cookies" | "/guidelines" | "/submit";
+  | "/"
+  | "/categories"
+  | "/blog"
+  | "/privacy"
+  | "/terms"
+  | "/cookies"
+  | "/guidelines"
+  | "/disclaimer"
+  | "/copyright"
+  | "/accessibility"
+  | "/editorial-policy"
+  | "/submit";
 
 export type Crumb =
   | { label: string }
@@ -65,6 +76,30 @@ function CrumbLink({ item }: { item: LinkedCrumb }) {
     case "/guidelines":
       return (
         <Link to="/guidelines" activeOptions={CRUMB_ACTIVE_OPTIONS} className={LINK_CLASS}>
+          {item.label}
+        </Link>
+      );
+    case "/disclaimer":
+      return (
+        <Link to="/disclaimer" activeOptions={CRUMB_ACTIVE_OPTIONS} className={LINK_CLASS}>
+          {item.label}
+        </Link>
+      );
+    case "/copyright":
+      return (
+        <Link to="/copyright" activeOptions={CRUMB_ACTIVE_OPTIONS} className={LINK_CLASS}>
+          {item.label}
+        </Link>
+      );
+    case "/accessibility":
+      return (
+        <Link to="/accessibility" activeOptions={CRUMB_ACTIVE_OPTIONS} className={LINK_CLASS}>
+          {item.label}
+        </Link>
+      );
+    case "/editorial-policy":
+      return (
+        <Link to="/editorial-policy" activeOptions={CRUMB_ACTIVE_OPTIONS} className={LINK_CLASS}>
           {item.label}
         </Link>
       );
