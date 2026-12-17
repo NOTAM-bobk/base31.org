@@ -29,14 +29,14 @@ export const blogPosts: BlogPost[] = [
       "One small rule keeps the directory honest: back three sites you like before you add your own.",
     date: "2026-12-16",
     readingMinutes: 3,
-    author: "Newbase editors",
+    author: "base31.org editors",
     authorRole: "Curation desk",
     topic: "Community",
     accent: "red",
     blocks: [
       {
         type: "paragraph",
-        text: "Newbase is a two-way street. People come here to find something new, and makers come here to show what they built. Starting today, submitting a site asks you to give a little first: vote for at least three other sites before your own goes live.",
+        text: "base31.org is a two-way street. People come here to find something new, and makers come here to show what they built. Starting today, submitting a site asks you to give a little first: vote for at least three other sites before your own goes live.",
       },
       { type: "heading", text: "How the rule works" },
       {
@@ -78,14 +78,14 @@ export const blogPosts: BlogPost[] = [
       "Quizzes, printables, photo and video, community, local finds and money tools join the directory.",
     date: "2026-12-09",
     readingMinutes: 4,
-    author: "Newbase editors",
+    author: "base31.org editors",
     authorRole: "Curation desk",
     topic: "Categories",
     accent: "emerald",
     blocks: [
       {
         type: "paragraph",
-        text: "Newbase started with ten collections. As the index grew, some corners needed a room of their own. Today we are adding six new categories and moving a few sites to the places people would look for them first. That makes sixteen collections in total, sorted into Play, Create and Explore.",
+        text: "base31.org started with ten collections. As the index grew, some corners needed a room of their own. Today we are adding six new categories and moving a few sites to the places people would look for them first. That makes sixteen collections in total, sorted into Play, Create and Explore.",
       },
       {
         type: "categories",
@@ -118,20 +118,20 @@ export const blogPosts: BlogPost[] = [
     ],
   },
   {
-    slug: "how-a-site-lands-on-newbase",
-    title: "How a site lands on Newbase",
+    slug: "how-a-site-lands-on-base31-org",
+    title: "How a site lands on base31.org",
     excerpt:
       "What we look for in a listing: a clear purpose, a working link and something worth a click.",
     date: "2026-11-28",
     readingMinutes: 4,
-    author: "Newbase editors",
+    author: "base31.org editors",
     authorRole: "Curation desk",
     topic: "Curation",
     accent: "amber",
     blocks: [
       {
         type: "paragraph",
-        text: "Newbase is hand-picked. That does not mean every listing is perfect. It means a person opened the link, tried the thing and decided it deserved a place in the index. Here is what we check before a site stays.",
+        text: "base31.org is hand-picked. That does not mean every listing is perfect. It means a person opened the link, tried the thing and decided it deserved a place in the index. Here is what we check before a site stays.",
       },
       { type: "heading", text: "The short checklist" },
       {
@@ -170,7 +170,7 @@ export const blogPosts: BlogPost[] = [
       "A quick guide to clear names, 20 to 200 character descriptions and tags that help people find you.",
     date: "2026-11-12",
     readingMinutes: 4,
-    author: "Newbase editors",
+    author: "base31.org editors",
     authorRole: "Curation desk",
     topic: "Guides",
     accent: "sky",
@@ -216,7 +216,7 @@ export const blogPosts: BlogPost[] = [
       "Five kinds of small sites worth bookmarking this winter, from one-button toys to local finders.",
     date: "2026-10-29",
     readingMinutes: 5,
-    author: "Newbase editors",
+    author: "base31.org editors",
     authorRole: "Curation desk",
     topic: "Field notes",
     accent: "rose",

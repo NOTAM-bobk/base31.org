@@ -4,11 +4,7 @@ import { useMemo } from "react";
 import { categoryVisuals } from "@/components/category-visuals";
 import { PageBreadcrumbs } from "@/components/page-breadcrumbs";
 import { SiteCard } from "@/components/site-card";
-import {
-  categories,
-  getCategory,
-  getSitesForCategoryFrom,
-} from "@/data/categories";
+import { categories, getCategory, getSitesForCategoryFrom } from "@/data/categories";
 import { useAllSites } from "@/lib/directory-store";
 
 export const Route = createFileRoute("/categories/$slug")({
@@ -19,10 +15,10 @@ export const Route = createFileRoute("/categories/$slug")({
   },
   head: ({ params }) => {
     const category = getCategory(params.slug);
-    const title = category ? `${category.name} — Newbase` : "Category — Newbase";
+    const title = category ? `${category.name} — base31.org` : "Category — base31.org";
     const description = category
       ? category.description
-      : "Browse a category of hand-picked sites on Newbase.";
+      : "Browse a category of hand-picked sites on base31.org.";
 
     return {
       meta: [
@@ -88,9 +84,7 @@ function CategoryPage() {
       )}
 
       <nav aria-label="Other categories" className="rise-in mt-14 border-t border-border pt-8">
-        <h2 className="text-sm font-semibold tracking-[-0.01em] text-foreground">
-          Keep exploring
-        </h2>
+        <h2 className="text-sm font-semibold tracking-[-0.01em] text-foreground">Keep exploring</h2>
         <ul className="mt-3 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
           {getOtherCategories(category.slug).map((other) => (
             <li key={other.slug} className="border-b border-border/70">

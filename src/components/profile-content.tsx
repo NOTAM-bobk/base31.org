@@ -139,7 +139,7 @@ export function ProfileContent() {
             </span>
           </div>
           <span className="mt-3 inline-flex items-center gap-1.5 text-lg font-semibold tracking-[-0.025em] text-foreground">
-            Add it to Newbase
+            Add it to base31.org
             <ArrowUpRight
               className="size-4 text-brand motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5"
               strokeWidth={2}
@@ -274,8 +274,8 @@ export function ProfileContent() {
               Your submissions
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Sites you added to Newbase. They appear for every visitor in Discover, Rank, and their
-              category.
+              Sites you added to base31.org. They appear for every visitor in Discover, Rank, and
+              their category.
             </p>
           </div>
           {submissionSites.length > 0 ? (

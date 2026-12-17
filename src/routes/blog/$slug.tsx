@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { ArrowLeft, ArrowUpRight, Clock } from "lucide-react";
 import { blogAccents } from "@/components/blog-visuals";
 import { categoryVisuals } from "@/components/category-visuals";
@@ -7,8 +7,20 @@ import { blogPosts, formatBlogDate, getBlogPost, type BlogBlock } from "@/data/b
 import { getCategory } from "@/data/categories";
 import { cn } from "@/lib/utils";
 
+const LEGACY_BLOG_SLUGS: Record<string, string> = {
+  "how-a-site-lands-on-newbase": "how-a-site-lands-on-base31-org",
+};
+
 export const Route = createFileRoute("/blog/$slug")({
   loader: ({ params }) => {
+    const legacySlug = LEGACY_BLOG_SLUGS[params.slug];
+    if (legacySlug) {
+      throw redirect({
+        to: "/blog/$slug",
+        params: { slug: legacySlug },
+        statusCode: 301,
+      });
+    }
     const post = getBlogPost(params.slug);
     if (!post) throw notFound();
     const related = blogPosts.filter((entry) => entry.slug !== post.slug).slice(0, 2);
@@ -16,8 +28,8 @@ export const Route = createFileRoute("/blog/$slug")({
   },
   head: ({ params }) => {
     const post = getBlogPost(params.slug);
-    const title = post ? `${post.title} — Newbase Blog` : "Post — Newbase Blog";
-    const description = post?.excerpt ?? "Notes from the Newbase team.";
+    const title = post ? `${post.title} — base31.org` : "Post — base31.org";
+    const description = post?.excerpt ?? "Notes from the base31.org team.";
     return {
       meta: [
         { title },

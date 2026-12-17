@@ -114,7 +114,8 @@ function parseCategories(body) {
 }
 
 function normalizeStoredCategories(category, categories) {
-  const source = Array.isArray(categories) && categories.length > 0 ? categories : category ? [category] : [];
+  const source =
+    Array.isArray(categories) && categories.length > 0 ? categories : category ? [category] : [];
   const list = [];
   for (const slug of source) {
     if (typeof slug === "string" && CATEGORY_SLUGS.has(slug) && !list.includes(slug)) {
@@ -176,22 +177,24 @@ export class DirectoryStore {
     const submissions = [...this.state.submissions]
       .sort((a, b) => b.createdAt - a.createdAt)
       .slice(0, MAX_SUBMISSIONS)
-      .map(({ id, name, url, description, category, categories, maker, pricing, tags, createdAt }) => {
-        const list = normalizeStoredCategories(category, categories);
-        const primary = list[0] || category;
-        return {
-          id,
-          name,
-          url,
-          description,
-          category: primary,
-          ...(list.length > 0 ? { categories: list } : {}),
-          ...(maker ? { maker } : {}),
-          ...(pricing ? { pricing } : {}),
-          ...(Array.isArray(tags) && tags.length > 0 ? { tags } : {}),
-          createdAt,
-        };
-      });
+      .map(
+        ({ id, name, url, description, category, categories, maker, pricing, tags, createdAt }) => {
+          const list = normalizeStoredCategories(category, categories);
+          const primary = list[0] || category;
+          return {
+            id,
+            name,
+            url,
+            description,
+            category: primary,
+            ...(list.length > 0 ? { categories: list } : {}),
+            ...(maker ? { maker } : {}),
+            ...(pricing ? { pricing } : {}),
+            ...(Array.isArray(tags) && tags.length > 0 ? { tags } : {}),
+            createdAt,
+          };
+        },
+      );
     const votedUrls = Object.keys(this.state.votes).filter(
       (siteUrl) => this.state.votes[siteUrl][voterId],
     );
@@ -368,7 +371,7 @@ export default {
     try {
       const url = new URL(request.url);
       if (request.method === "GET" && url.pathname === "/") {
-        return json({ ok: true, service: "newbase-directory-api" });
+        return json({ ok: true, service: "base31-directory-api" });
       }
       const id = env.DIRECTORY.idFromName("directory");
       const stub = env.DIRECTORY.get(id);

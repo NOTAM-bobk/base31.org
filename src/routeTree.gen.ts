@@ -19,6 +19,7 @@ import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiDirectoryRouteImport } from './routes/api/directory'
 import { Route as ApiImageRouteImport } from './routes/api/image'
 import { Route as ApiNewsletterRouteImport } from './routes/api/newsletter'
+import { Route as ApiPrefillRouteImport } from './routes/api/prefill'
 import { Route as ApiScreenshotRouteImport } from './routes/api/screenshot'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
@@ -75,6 +76,11 @@ const ApiNewsletterRoute = ApiNewsletterRouteImport.update({
   path: '/api/newsletter',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPrefillRoute = ApiPrefillRouteImport.update({
+  id: '/api/prefill',
+  path: '/api/prefill',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiScreenshotRoute = ApiScreenshotRouteImport.update({
   id: '/api/screenshot',
   path: '/api/screenshot',
@@ -112,6 +118,7 @@ export interface FileRoutesByFullPath {
   '/api/directory': typeof ApiDirectoryRoute
   '/api/image': typeof ApiImageRoute
   '/api/newsletter': typeof ApiNewsletterRoute
+  '/api/prefill': typeof ApiPrefillRoute
   '/api/screenshot': typeof ApiScreenshotRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
@@ -129,6 +136,7 @@ export interface FileRoutesByTo {
   '/api/directory': typeof ApiDirectoryRoute
   '/api/image': typeof ApiImageRoute
   '/api/newsletter': typeof ApiNewsletterRoute
+  '/api/prefill': typeof ApiPrefillRoute
   '/api/screenshot': typeof ApiScreenshotRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
@@ -147,6 +155,7 @@ export interface FileRoutesById {
   '/api/directory': typeof ApiDirectoryRoute
   '/api/image': typeof ApiImageRoute
   '/api/newsletter': typeof ApiNewsletterRoute
+  '/api/prefill': typeof ApiPrefillRoute
   '/api/screenshot': typeof ApiScreenshotRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/categories/$slug': typeof CategoriesSlugRoute
@@ -166,6 +175,7 @@ export interface FileRouteTypes {
     | '/api/directory'
     | '/api/image'
     | '/api/newsletter'
+    | '/api/prefill'
     | '/api/screenshot'
     | '/blog/$slug'
     | '/categories/$slug'
@@ -183,6 +193,7 @@ export interface FileRouteTypes {
     | '/api/directory'
     | '/api/image'
     | '/api/newsletter'
+    | '/api/prefill'
     | '/api/screenshot'
     | '/blog/$slug'
     | '/categories/$slug'
@@ -200,6 +211,7 @@ export interface FileRouteTypes {
     | '/api/directory'
     | '/api/image'
     | '/api/newsletter'
+    | '/api/prefill'
     | '/api/screenshot'
     | '/blog/$slug'
     | '/categories/$slug'
@@ -218,6 +230,7 @@ export interface RootRouteChildren {
   ApiDirectoryRoute: typeof ApiDirectoryRoute
   ApiImageRoute: typeof ApiImageRoute
   ApiNewsletterRoute: typeof ApiNewsletterRoute
+  ApiPrefillRoute: typeof ApiPrefillRoute
   ApiScreenshotRoute: typeof ApiScreenshotRoute
   BlogSlugRoute: typeof BlogSlugRoute
   CategoriesSlugRoute: typeof CategoriesSlugRoute
@@ -297,6 +310,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiNewsletterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/prefill': {
+      id: '/api/prefill'
+      path: '/api/prefill'
+      fullPath: '/api/prefill'
+      preLoaderRoute: typeof ApiPrefillRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/screenshot': {
       id: '/api/screenshot'
       path: '/api/screenshot'
@@ -346,6 +366,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiDirectoryRoute: ApiDirectoryRoute,
   ApiImageRoute: ApiImageRoute,
   ApiNewsletterRoute: ApiNewsletterRoute,
+  ApiPrefillRoute: ApiPrefillRoute,
   ApiScreenshotRoute: ApiScreenshotRoute,
   BlogSlugRoute: BlogSlugRoute,
   CategoriesSlugRoute: CategoriesSlugRoute,

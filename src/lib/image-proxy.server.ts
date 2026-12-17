@@ -102,7 +102,7 @@ async function fetchUpstream(sourceUrl: string, fetchImpl: typeof fetch): Promis
       signal: controller.signal,
       headers: {
         Accept: "image/avif,image/webp,image/png,image/svg+xml,image/*,*/*;q=0.8",
-        "User-Agent": "NewbaseImageProxy/1.0",
+        "User-Agent": "Base31ImageProxy/1.0",
       },
     });
   } finally {

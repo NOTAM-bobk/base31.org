@@ -120,7 +120,7 @@ function RankRow({
           ) : null}
         </div>
         <p className="mt-0.5 truncate text-xs text-muted-foreground">
-          {host || "newbase.site"}
+          {host || "base31.org"}
           {category ? (
             <>
               <span className="mx-1.5 text-muted-foreground/40" aria-hidden="true">

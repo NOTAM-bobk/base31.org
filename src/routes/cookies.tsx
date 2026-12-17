@@ -7,9 +7,9 @@ const doc = getLegalDoc("cookies")!;
 export const Route = createFileRoute("/cookies")({
   head: () => ({
     meta: [
-      { title: "Cookie Policy — Newbase" },
+      { title: "Cookie Policy — base31.org" },
       { name: "description", content: doc.summary },
-      { property: "og:title", content: "Cookie Policy — Newbase" },
+      { property: "og:title", content: "Cookie Policy — base31.org" },
       { property: "og:description", content: doc.summary },
     ],
   }),

@@ -80,13 +80,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Newbase — Find the Undiscovered" },
+      { title: "base31.org — Find the Undiscovered" },
       {
         name: "description",
         content:
           "A hand-picked index of fresh corners of the web. Find something new, vote for your favorites, or add your own site.",
       },
-      { property: "og:title", content: "Newbase — Find the Undiscovered" },
+      { property: "og:title", content: "base31.org — Find the Undiscovered" },
       {
         property: "og:description",
         content:

@@ -32,7 +32,7 @@ export function SiteFooter() {
 
         <div className="mt-10 flex flex-col gap-3 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <p>© 2026 Newbase.</p>
+            <p>© 2026 base31.org.</p>
             <span aria-hidden="true" className="hidden text-border sm:inline">
               ·
             </span>

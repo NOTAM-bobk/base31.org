@@ -31,7 +31,7 @@ export type ToggleVoteResult =
   { ok: true; voted: boolean; votes: number } | { ok: false; error: string };
 
 export type AddSubmissionResult =
-  { ok: true; submission: UserSubmission } | { ok: false; error: string };
+  { ok: true; submission: UserSubmission; base31Published: boolean } | { ok: false; error: string };
 
 const EMPTY_DATA: DirectoryData = {
   votes: {},
@@ -269,7 +269,7 @@ export async function addSubmission(input: NewSubmissionInput): Promise<AddSubmi
 
   const duplicate = findListedSite(validation.value.url, currentState.submissions);
   if (duplicate) {
-    return { ok: false, error: `${duplicate.name} is already on Newbase.` };
+    return { ok: false, error: `${duplicate.name} is already on base31.org.` };
   }
 
   if (
@@ -307,7 +307,7 @@ export async function addSubmission(input: NewSubmissionInput): Promise<AddSubmi
       mySubmissionIds,
     });
 
-    return { ok: true, submission };
+    return { ok: true, submission, base31Published: body["base31Published"] === true };
   } catch (error) {
     return {
       ok: false,

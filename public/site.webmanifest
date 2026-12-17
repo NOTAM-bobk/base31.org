@@ -1,6 +1,6 @@
 {
-  "name": "Newbase",
-  "short_name": "Newbase",
+  "name": "base31.org",
+  "short_name": "base31.org",
   "description": "Find the undiscovered. Discover and publish new sites.",
   "start_url": "/",
   "display": "standalone",

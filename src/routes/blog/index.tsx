@@ -8,17 +8,17 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/blog/")({
   head: () => ({
     meta: [
-      { title: "Blog — Newbase" },
+      { title: "Blog — base31.org" },
       {
         name: "description",
         content:
-          "Notes from the Newbase team on curation, new collections, writing good listings and the small web.",
+          "Notes from the base31.org team on curation, new collections, writing good listings and the small web.",
       },
-      { property: "og:title", content: "Blog — Newbase" },
+      { property: "og:title", content: "Blog — base31.org" },
       {
         property: "og:description",
         content:
-          "Notes from the Newbase team on curation, new collections, writing good listings and the small web.",
+          "Notes from the base31.org team on curation, new collections, writing good listings and the small web.",
       },
     ],
   }),
@@ -146,7 +146,7 @@ function BlogPage() {
 
       <header className="rise-in mt-6 border-b border-border pb-8 sm:mt-8">
         <h1 className="font-display text-5xl font-semibold leading-[0.95] tracking-[-0.05em] text-foreground sm:text-6xl">
-          Notes from Newbase
+          Notes from base31.org
         </h1>
         <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
           Short reads on curation, new collections, writing a listing people want to click, and the

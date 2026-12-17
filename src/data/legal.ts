@@ -18,7 +18,7 @@ export type LegalDoc = {
   sections: LegalSection[];
 };
 
-export const LEGAL_CONTACT_EMAIL = "hello@newbase.site";
+export const LEGAL_CONTACT_EMAIL = "hello@base31.org";
 export const LEGAL_UPDATED = "December 16, 2026";
 
 export const legalDocs: LegalDoc[] = [
@@ -27,14 +27,14 @@ export const legalDocs: LegalDoc[] = [
     title: "Privacy Policy",
     navLabel: "Privacy Policy",
     summary:
-      "What Newbase collects when you browse, vote or submit a site, why we keep it, and the choices you have.",
+      "What base31.org collects when you browse, vote or submit a site, why we keep it, and the choices you have.",
     updated: LEGAL_UPDATED,
     sections: [
       {
         heading: "Overview",
         paragraphs: [
-          "Newbase is a hand-picked directory of websites. You can browse without an account, and you never need to give us your name to look around. This policy explains what we collect when you vote for a site, submit your own, or simply open a page.",
-          "It applies to the Newbase site and its directory features. It does not cover the third-party websites we link to.",
+          "base31.org is a hand-picked directory of websites. You can browse without an account, and you never need to give us your name to look around. This policy explains what we collect when you vote for a site, submit your own, or simply open a page.",
+          "It applies to the base31.org site and its directory features. It does not cover the third-party websites we link to.",
         ],
       },
       {
@@ -61,7 +61,8 @@ export const legalDocs: LegalDoc[] = [
         heading: "What is public",
         paragraphs: [
           "A published listing shows the site name, address, description, collection, maker name, pricing, tags and vote totals. Every visitor can see this information, and search engines may index it.",
-          "Your contact email and your visitor ID are not shown on the public directory.",
+          "A published listing is also sent to base31.org, where its name, address, description and tags are kept in a public GitHub repository.",
+          "Your contact email and your visitor ID are not shown on the public directory, and your contact email is not sent to base31.org.",
         ],
       },
       {
@@ -73,7 +74,7 @@ export const legalDocs: LegalDoc[] = [
       {
         heading: "Third-party links and images",
         paragraphs: [
-          "Outgoing links take you to sites we do not control. Their privacy policies apply once you leave Newbase. Favicons are fetched through our own image proxy from Google and DuckDuckGo, and placeholder avatars come from DiceBear. Our server contacts those providers to return the image; your browser loads it from Newbase.",
+          "Outgoing links take you to sites we do not control. Their privacy policies apply once you leave base31.org. Favicons are fetched through our own image proxy from Google and DuckDuckGo, and placeholder avatars come from DiceBear. Our server contacts those providers to return the image; your browser loads it from base31.org.",
         ],
       },
       {
@@ -92,7 +93,7 @@ export const legalDocs: LegalDoc[] = [
       {
         heading: "Children's privacy",
         paragraphs: [
-          "Newbase is not directed to children under 13, and we do not knowingly collect personal information from them. If you believe a child has sent us personal information, contact us and we will delete it.",
+          "base31.org is not directed to children under 13, and we do not knowingly collect personal information from them. If you believe a child has sent us personal information, contact us and we will delete it.",
         ],
       },
       {
@@ -114,19 +115,19 @@ export const legalDocs: LegalDoc[] = [
     title: "Terms of Service",
     navLabel: "Terms of Service",
     summary:
-      "The rules for using Newbase, voting on sites and adding your own listing to the directory.",
+      "The rules for using base31.org, voting on sites and adding your own listing to the directory.",
     updated: LEGAL_UPDATED,
     sections: [
       {
         heading: "Acceptance of these terms",
         paragraphs: [
-          "By browsing Newbase, voting for a site or submitting a listing, you agree to these terms. If you do not agree, please do not use the directory.",
+          "By browsing base31.org, voting for a site or submitting a listing, you agree to these terms. If you do not agree, please do not use the directory.",
         ],
       },
       {
-        heading: "What Newbase is",
+        heading: "What base31.org is",
         paragraphs: [
-          "Newbase is a free directory and showcase of third-party websites. We link to sites so people can discover them. We do not own or operate the linked sites, and a listing is not an endorsement of everything they do.",
+          "base31.org is a free directory and showcase of third-party websites. We link to sites so people can discover them. We do not own or operate the linked sites, and a listing is not an endorsement of everything they do.",
           "The linked sites have their own terms, prices and privacy practices. Check them before you buy, sign up or download anything.",
         ],
       },
@@ -157,14 +158,14 @@ export const legalDocs: LegalDoc[] = [
           "We may edit, reject or remove any listing at any time, for any reason, including when a site goes offline or changes owners.",
         ],
         after: [
-          "Submitting a site is free and does not create a partnership, agency or employment relationship with Newbase.",
+          "Submitting a site is free and does not create a partnership, agency or employment relationship with base31.org.",
         ],
       },
       {
         heading: "Content and license",
         paragraphs: [
-          "You keep ownership of the name, description, tags and other material you submit. By submitting a listing, you give Newbase a non-exclusive, worldwide, royalty-free license to display, format, translate and promote that listing in the directory and in related posts or previews.",
-          "The Newbase name, design, text and code belong to Newbase or its licensors. Do not copy or reuse them without permission.",
+          "You keep ownership of the name, description, tags and other material you submit. By submitting a listing, you give base31.org a non-exclusive, worldwide, royalty-free license to display, format, translate and promote that listing in the directory and in related posts or previews.",
+          "The base31.org name, design, text and code belong to base31.org or its licensors. Do not copy or reuse them without permission.",
         ],
       },
       {
@@ -182,13 +183,13 @@ export const legalDocs: LegalDoc[] = [
       {
         heading: "Limitation of liability",
         paragraphs: [
-          "To the fullest extent the law allows, Newbase is not liable for indirect, incidental or consequential losses, or for losses that come from your use of a third-party site. Our total liability for any claim about the directory is limited to the amount you paid us to use it in the twelve months before the claim. Newbase is free to use, so that amount is usually zero.",
+          "To the fullest extent the law allows, base31.org is not liable for indirect, incidental or consequential losses, or for losses that come from your use of a third-party site. Our total liability for any claim about the directory is limited to the amount you paid us to use it in the twelve months before the claim. base31.org is free to use, so that amount is usually zero.",
         ],
       },
       {
         heading: "Changes to the service or these terms",
         paragraphs: [
-          "We may add, change or remove features, collections or listings at any time. We may also update these terms. When we do, we change the date at the top of this page. If you keep using Newbase after a change, you accept the updated terms.",
+          "We may add, change or remove features, collections or listings at any time. We may also update these terms. When we do, we change the date at the top of this page. If you keep using base31.org after a change, you accept the updated terms.",
         ],
       },
       {
@@ -202,20 +203,20 @@ export const legalDocs: LegalDoc[] = [
     title: "Cookie Policy",
     navLabel: "Cookie Policy",
     summary:
-      "Newbase uses one essential cookie to remember your votes and submissions. Here is what it does and how to control it.",
+      "base31.org uses one essential cookie to remember your votes and submissions. Here is what it does and how to control it.",
     updated: LEGAL_UPDATED,
     sections: [
       {
         heading: "What cookies are",
         paragraphs: [
-          "A cookie is a small piece of text that a website asks your browser to store and send back on later visits. Newbase uses cookies only for the directory to work.",
+          "A cookie is a small piece of text that a website asks your browser to store and send back on later visits. base31.org uses cookies only for the directory to work.",
         ],
       },
       {
         heading: "The cookie we use",
         bullets: [
           "Name: nb_voter",
-          "Set by: Newbase, on the same site as the directory (first-party).",
+          "Set by: base31.org, on the same site as the directory (first-party).",
           "Purpose: holds a random visitor ID so the server can remember which sites you voted for and which listings you added.",
           "Lifetime: up to 12 months, renewed when needed.",
           "Attributes: HttpOnly, SameSite=Lax, and Secure when the site is served over HTTPS. JavaScript on the page cannot read it.",
@@ -232,7 +233,7 @@ export const legalDocs: LegalDoc[] = [
       {
         heading: "Images and third-party requests",
         paragraphs: [
-          "Favicons are loaded through our own image proxy. Your browser asks Newbase for the image, and our server asks Google and DuckDuckGo for the favicon. Placeholder avatars are fetched the same way from DiceBear. Your browser does not connect to those providers directly for these images. Links to other websites take you off Newbase, where their own cookie rules apply.",
+          "Favicons are loaded through our own image proxy. Your browser asks base31.org for the image, and our server asks Google and DuckDuckGo for the favicon. Placeholder avatars are fetched the same way from DiceBear. Your browser does not connect to those providers directly for these images. Links to other websites take you off base31.org, where their own cookie rules apply.",
         ],
       },
       {
@@ -260,9 +261,9 @@ export const legalDocs: LegalDoc[] = [
     updated: LEGAL_UPDATED,
     sections: [
       {
-        heading: "What belongs on Newbase",
+        heading: "What belongs on base31.org",
         paragraphs: [
-          "Newbase is for small, useful and genuinely interesting corners of the web. A site does not need to be big or polished. It does need to work, have a clear purpose and be safe to open.",
+          "base31.org is for small, useful and genuinely interesting corners of the web. A site does not need to be big or polished. It does need to work, have a clear purpose and be safe to open.",
         ],
         bullets: [
           "Browser games, puzzles, quizzes and small interactive toys.",
