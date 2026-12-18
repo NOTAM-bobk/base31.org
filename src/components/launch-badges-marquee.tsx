@@ -69,6 +69,16 @@ const launchBadges: LaunchBadge[] = [
     imageClassName: "h-11 w-auto",
     title: "View this project on Aura++",
   },
+  {
+    name: "OpenHunts",
+    href: "https://openhunts.com",
+    image: "https://cdn.openhunts.com/badges/club.webp",
+    alt: "OpenHunts Club Member",
+    width: 486,
+    height: 105,
+    imageClassName: "h-auto w-[195px]",
+    title: "OpenHunts Club",
+  },
 ];
 
 // Each group is wider than a 4K viewport, so the loop never shows a gap.

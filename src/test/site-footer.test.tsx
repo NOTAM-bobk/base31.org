@@ -93,5 +93,9 @@ describe("SiteFooter", () => {
       "href",
       "https://auraplusplus.com/projects/base31-indie-web-directory",
     );
+
+    const openHunts = screen.getAllByRole("link", { name: "OpenHunts Club Member" });
+    expect(openHunts.length).toBeGreaterThan(0);
+    expect(openHunts[0]).toHaveAttribute("href", "https://openhunts.com");
   });
 });

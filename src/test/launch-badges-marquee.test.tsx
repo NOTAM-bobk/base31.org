@@ -90,4 +90,24 @@ describe("LaunchBadgesMarquee", () => {
     expect(image).toHaveAttribute("width", "150");
     expect(image).toHaveAttribute("height", "44");
   });
+
+  it("renders the OpenHunts Club badge link with its image and title", () => {
+    render(<LaunchBadgesMarquee />);
+
+    const links = screen.getAllByRole("link", { name: "OpenHunts Club Member" });
+    expect(links.length).toBeGreaterThan(0);
+
+    const link = links[0]!;
+    expect(link).toHaveAttribute("href", "https://openhunts.com");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("title", "OpenHunts Club");
+    expect(link.getAttribute("rel")).toContain("noopener");
+
+    const image = link.querySelector("img");
+    expect(image).toHaveAttribute("src", "https://cdn.openhunts.com/badges/club.webp");
+    expect(image).toHaveAttribute("alt", "OpenHunts Club Member");
+    expect(image).toHaveAttribute("width", "486");
+    expect(image).toHaveAttribute("height", "105");
+    expect(image).toHaveClass("w-[195px]", "h-auto");
+  });
 });
