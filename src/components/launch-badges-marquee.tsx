@@ -14,6 +14,15 @@ type LaunchBadge = {
 
 const launchBadges: LaunchBadge[] = [
   {
+    name: "VibeCodingList",
+    href: "https://vibecodinglist.com/projects/base31-org?utm_source=vcl_badge&utm_medium=builder_site&utm_campaign=listed_badge&utm_content=base31-org",
+    image: "https://vibecodinglist.com/assets/embed-widget/featured-on-badge-dark.png",
+    alt: "Featured on VibeCodingList",
+    width: 200,
+    height: 51,
+    imageClassName: "h-[51px] w-auto",
+  },
+  {
     name: "SumoDir",
     href: "https://sumodir.com",
     image: "/badges/sumodir-badge.png",
