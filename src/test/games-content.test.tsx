@@ -1,9 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GamesContent } from "@/components/games-content";
 import { sites } from "@/data/sites";
 import { resetDirectoryStoreForTests } from "@/lib/directory-store";
+import { getGameStats, resetGameStatsForTests } from "@/lib/game-stats";
 
 vi.mock("@tanstack/react-router", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@tanstack/react-router")>();
@@ -31,6 +32,7 @@ function jsonResponse(body: unknown, status = 200): Response {
 
 beforeEach(() => {
   resetDirectoryStoreForTests();
+  resetGameStatsForTests();
 });
 
 afterEach(() => {
@@ -53,7 +55,42 @@ describe("GamesContent", () => {
     expect(target).toBe("_blank");
     expect(features).toBe("noopener,noreferrer");
     expect(screen.getByText(/Random pick:/)).toBeInTheDocument();
+    expect(getGameStats().boredPicks).toBe(1);
     expect(await screen.findByText("No messages yet")).toBeInTheDocument();
+  });
+
+  it("opens Site Tinder from the games grid and records kept and skipped sites", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse({ messages: [] })));
+    render(<GamesContent />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Play Site Tinder" }));
+
+    expect(screen.getByRole("heading", { name: "Site Tinder" })).toBeInTheDocument();
+    expect(screen.getByText(/^Card 1 of \d+$/)).toBeInTheDocument();
+
+    const firstCard = screen.getByRole("article");
+    const keptName = within(firstCard).getByRole("heading", { level: 3 }).textContent ?? "";
+    fireEvent.click(screen.getByRole("button", { name: "Keep" }));
+
+    expect(screen.getByRole("status")).toHaveTextContent(`Kept ${keptName}.`);
+    expect(screen.getByText(/^Card 2 of \d+$/)).toBeInTheDocument();
+    const keepsPanel = screen.getByRole("complementary");
+    expect(within(keepsPanel).getByRole("link", { name: keptName })).toBeInTheDocument();
+
+    const secondCard = screen.getByRole("article");
+    const skippedName = within(secondCard).getByRole("heading", { level: 3 }).textContent ?? "";
+    fireEvent.click(screen.getByRole("button", { name: "Skip" }));
+
+    expect(screen.getByRole("status")).toHaveTextContent(`Skipped ${skippedName}.`);
+    expect(within(keepsPanel).queryByRole("link", { name: skippedName })).toBeNull();
+
+    const stats = getGameStats();
+    expect(stats.siteTinderKept).toBe(1);
+    expect(stats.siteTinderSkipped).toBe(1);
+    expect(stats.keptSites).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "All games" }));
+    expect(screen.getByRole("button", { name: "Play Site Tinder" })).toBeInTheDocument();
   });
 
   it("opens This or That from the games grid and returns to all games", async () => {

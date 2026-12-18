@@ -2,8 +2,10 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Brain, Dices, Flame, Scale, Sparkles, Swords, type LucideIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CommunityChat } from "@/components/community-chat";
+import { SiteTinderGame } from "@/components/site-tinder-game";
 import { ThisOrThatGame } from "@/components/this-or-that-game";
 import { useAllSites } from "@/lib/directory-store";
+import { recordGameStat } from "@/lib/game-stats";
 import { cn } from "@/lib/utils";
 
 type Game = {
@@ -32,6 +34,8 @@ const games: Game[] = [
     description: "Swipe through sites. Keep the ones you like, skip the rest.",
     icon: Flame,
     accent: "from-rose-500/15 to-rose-500/0 text-rose-500",
+    available: true,
+    cta: { label: "Play Site Tinder", icon: Flame },
   },
   {
     id: "this-or-that",
@@ -128,12 +132,12 @@ export function GamesContent() {
   const allSites = useAllSites();
   const reducedMotion = useReducedMotion();
   const [lastPick, setLastPick] = useState<{ name: string; url: string } | null>(null);
-  const [activeGame, setActiveGame] = useState<"this-or-that" | null>(null);
+  const [activeGame, setActiveGame] = useState<"this-or-that" | "site-tinder" | null>(null);
   const lastUrlRef = useRef<string | null>(null);
   const arenaRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (activeGame !== "this-or-that") return;
+    if (!activeGame) return;
     const node = arenaRef.current;
     if (node && typeof node.scrollIntoView === "function") {
       node.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
@@ -148,10 +152,12 @@ export function GamesContent() {
     if (!pick) return;
     lastUrlRef.current = pick.url;
     setLastPick({ name: pick.name, url: pick.url });
+    recordGameStat({ game: "bored-button" });
     window.open(pick.url, "_blank", "noopener,noreferrer");
   }, [allSites]);
 
   const openThisOrThat = useCallback(() => setActiveGame("this-or-that"), []);
+  const openSiteTinder = useCallback(() => setActiveGame("site-tinder"), []);
 
   const closeGame = useCallback(() => {
     setActiveGame(null);
@@ -160,6 +166,7 @@ export function GamesContent() {
 
   const gameActions: Record<string, (() => void) | undefined> = {
     "bored-button": openRandomSite,
+    "site-tinder": openSiteTinder,
     "this-or-that": openThisOrThat,
   };
 
@@ -170,14 +177,18 @@ export function GamesContent() {
           Games
         </h1>
         <p className="max-w-md text-sm leading-relaxed text-muted-foreground sm:max-w-xl sm:text-base">
-          Playful ways to find a new site. Spin the Bored button for a random pick, or settle a
-          matchup in This or That.
+          Playful ways to find a new site. Spin the Bored button for a random pick, swipe through
+          Site Tinder, or settle a matchup in This or That.
         </p>
       </header>
 
       {activeGame === "this-or-that" ? (
         <div ref={arenaRef} className="scroll-mt-24">
           <ThisOrThatGame onClose={closeGame} />
+        </div>
+      ) : activeGame === "site-tinder" ? (
+        <div ref={arenaRef} className="scroll-mt-24">
+          <SiteTinderGame onClose={closeGame} />
         </div>
       ) : (
         <ul className="grid gap-5 sm:grid-cols-2">

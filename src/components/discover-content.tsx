@@ -1,16 +1,18 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Check, ChevronRight } from "lucide-react";
+import { ArrowUpRight, Check, ChevronRight, Clock } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
 import { categoryVisuals } from "@/components/category-visuals";
 import { SiteCard } from "@/components/site-card";
 import { SiteDirectory } from "@/components/site-directory";
 import { SiteFavicon } from "@/components/site-favicon";
 import { SwipeCarousel } from "@/components/swipe-carousel";
+import { blogPosts, formatBlogDate, type BlogPost } from "@/data/blog";
 import {
   categories,
   categoryGroups,
   getCategoriesForSite,
   type CategoryGroup,
+  type CategorySlug,
 } from "@/data/categories";
 import { rankSites, type DirectorySite } from "@/data/rank";
 import { useAllSites, useDirectory } from "@/lib/directory-store";
@@ -32,6 +34,13 @@ const promisingDirectoryUrls = [
   "https://minigolfspots.com/",
 ];
 
+const PLAY_CATEGORY_SLUGS = new Set<CategorySlug>(
+  categories.filter((category) => category.group === "Play").map((category) => category.slug),
+);
+const CREATE_CATEGORY_SLUGS = new Set<CategorySlug>(
+  categories.filter((category) => category.group === "Create").map((category) => category.slug),
+);
+
 const CAROUSEL_SLIDE =
   "w-[76vw] max-w-[16rem] sm:w-[calc((100%-0.75rem)/2)] md:w-[calc((100%-1.5rem)/3)] lg:w-[calc((100%-2.25rem)/4)] xl:w-[calc((100%-3rem)/5)]";
 const TOP_TEN_SLIDE =
@@ -45,6 +54,16 @@ function pickSitesByUrl(allSites: DirectorySite[], urls: string[]) {
   });
 }
 
+function pickSitesInGroups(
+  allSites: readonly DirectorySite[],
+  groupSlugs: Set<CategorySlug>,
+  limit: number,
+) {
+  return allSites
+    .filter((site) => getCategoriesForSite(site).some((category) => groupSlugs.has(category.slug)))
+    .slice(0, limit);
+}
+
 function SectionHeading({
   id,
   title,
@@ -55,7 +74,7 @@ function SectionHeading({
   children?: ReactNode;
 }) {
   return (
-    <div className="mb-4 flex items-end justify-between gap-4">
+    <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
       <h2
         id={id}
         className="font-display text-[1.5rem] font-semibold leading-none tracking-[-0.04em] text-foreground sm:text-[1.85rem]"
@@ -255,6 +274,119 @@ function PromisingDirectories({ sites: rowSites }: { sites: DirectorySite[] }) {
   );
 }
 
+function PlayInBrowser({ sites: rowSites }: { sites: DirectorySite[] }) {
+  if (rowSites.length < 2) return null;
+  return (
+    <section
+      id="play-in-your-browser"
+      aria-label="Play in your browser"
+      className="scroll-mt-24 border-t border-border py-7 sm:py-8"
+    >
+      <SectionHeading title="Play in your browser">
+        <Link
+          to="/"
+          search={{ tab: 3 }}
+          className="group inline-flex shrink-0 items-center gap-0.5 rounded-sm text-xs font-medium text-muted-foreground transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-sm"
+        >
+          Open Games
+          <ChevronRight
+            className="size-4 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5"
+            strokeWidth={1.9}
+            aria-hidden="true"
+          />
+        </Link>
+      </SectionHeading>
+      <SiteCarousel label="Play in your browser" sites={rowSites} />
+    </section>
+  );
+}
+
+function ToolsForMakers({
+  sites: rowSites,
+  onOpenCategories,
+}: {
+  sites: DirectorySite[];
+  onOpenCategories: () => void;
+}) {
+  if (rowSites.length < 2) return null;
+  return (
+    <section
+      id="tools-for-makers"
+      aria-label="Tools for makers"
+      className="scroll-mt-24 border-t border-border py-7 sm:py-8"
+    >
+      <SectionHeading title="Tools for makers">
+        <button
+          type="button"
+          onClick={onOpenCategories}
+          className="group inline-flex shrink-0 items-center gap-0.5 rounded-sm text-xs font-medium text-muted-foreground transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-sm"
+        >
+          Browse categories
+          <ChevronRight
+            className="size-4 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5"
+            strokeWidth={1.9}
+            aria-hidden="true"
+          />
+        </button>
+      </SectionHeading>
+      <SiteCarousel label="Tools for makers" sites={rowSites} />
+    </section>
+  );
+}
+
+function FromTheBlog({ posts }: { posts: BlogPost[] }) {
+  if (posts.length === 0) return null;
+  return (
+    <section
+      id="from-the-blog"
+      aria-label="From the blog"
+      className="scroll-mt-24 border-t border-border py-7 sm:py-8"
+    >
+      <SectionHeading title="From the blog">
+        <Link
+          to="/blog"
+          className="group inline-flex shrink-0 items-center gap-0.5 rounded-sm text-xs font-medium text-muted-foreground transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-sm"
+        >
+          All posts
+          <ChevronRight
+            className="size-4 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5"
+            strokeWidth={1.9}
+            aria-hidden="true"
+          />
+        </Link>
+      </SectionHeading>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {posts.map((post) => (
+          <Link
+            key={post.slug}
+            to="/blog/$slug"
+            params={{ slug: post.slug }}
+            className="group flex h-full flex-col rounded-xl border border-border bg-card p-4 transition-[border-color,box-shadow] duration-200 ease-out hover:border-foreground/20 hover:shadow-[0_10px_24px_-20px_rgba(28,25,23,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background dark:shadow-none dark:hover:shadow-none"
+          >
+            <span className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+              <span className="size-1.5 shrink-0 rounded-full bg-brand" aria-hidden="true" />
+              {post.topic}
+            </span>
+            <h3 className="mt-2.5 line-clamp-2 text-sm font-semibold leading-snug tracking-[-0.01em] text-foreground transition-colors group-hover:text-brand">
+              {post.title}
+            </h3>
+            <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+              {post.excerpt}
+            </p>
+            <span className="mt-auto flex items-center justify-between gap-3 border-t border-border/70 pt-3 text-[11px] text-muted-foreground">
+              <span className="inline-flex items-center gap-1">
+                <Clock className="size-3" strokeWidth={1.9} aria-hidden="true" />
+                {post.readingMinutes} min read
+              </span>
+              <time dateTime={post.date}>{formatBlogDate(post.date)}</time>
+            </span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export function DiscoverContent({
   onOpenCategories,
   searchRequest = 0,
@@ -277,6 +409,15 @@ export function DiscoverContent({
     () => pickSitesByUrl(allSites, promisingDirectoryUrls),
     [allSites],
   );
+  const playSites = useMemo(() => pickSitesInGroups(allSites, PLAY_CATEGORY_SLUGS, 12), [allSites]);
+  const makerSites = useMemo(
+    () => pickSitesInGroups(allSites, CREATE_CATEGORY_SLUGS, 12),
+    [allSites],
+  );
+  const latestPosts = useMemo(
+    () => [...blogPosts].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4),
+    [],
+  );
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const site of allSites) {
@@ -289,7 +430,15 @@ export function DiscoverContent({
 
   return (
     <>
-      <header className="relative w-full">
+      <header className="relative isolate w-full overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+        >
+          <div className="hero-glow" />
+          <div className="hero-glow-grid" />
+          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-background sm:h-28" />
+        </div>
         <div className="mx-auto grid max-w-7xl gap-10 px-5 pb-10 pt-24 sm:px-8 sm:pb-12 sm:pt-28 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-end lg:gap-12">
           <div className="min-w-0">
             <p className="text-[13px] font-semibold text-brand">A directory of the small web</p>
@@ -398,8 +547,11 @@ export function DiscoverContent({
       <main className="mx-auto max-w-7xl px-5 pb-16 sm:px-8">
         <NewAndNoteworthy sites={newestSites} />
         <TopTen sites={topTenSites} />
+        <PlayInBrowser sites={playSites} />
         <SiteRow title="Recently released" sites={recentlyReleasedSites} />
+        <ToolsForMakers sites={makerSites} onOpenCategories={onOpenCategories} />
         <Categories counts={categoryCounts} onOpenCategories={onOpenCategories} />
+        <FromTheBlog posts={latestPosts} />
         <PromisingDirectories sites={promisingDirectorySites} />
         <SiteDirectory sites={allSites} searchRequest={searchRequest} />
       </main>

@@ -16,6 +16,7 @@ import { SiteFavicon } from "@/components/site-favicon";
 import { getCategoriesForSite } from "@/data/categories";
 import { rankSites, type DirectorySite } from "@/data/rank";
 import { getDirectoryState, toggleVote, useAllSites, useDirectory } from "@/lib/directory-store";
+import { recordGameStat } from "@/lib/game-stats";
 import {
   formatRankWeekRange,
   rankWeekIndexAt,
@@ -245,6 +246,7 @@ export function ThisOrThatGame({ onClose }: { onClose: () => void }) {
       );
 
       if (before.weekVotedUrls.includes(site.url)) {
+        recordGameStat({ game: "this-or-that", voted: false });
         setOutcome({
           side,
           site,
@@ -268,6 +270,7 @@ export function ThisOrThatGame({ onClose }: { onClose: () => void }) {
         return;
       }
 
+      recordGameStat({ game: "this-or-that", voted: true });
       const after = getDirectoryState();
       const votesAfter = selectWeekVotes(after.weeklyVotes, after.votes, week, week);
       const afterEntry = rankSites(allSites, votesAfter, after.weekVotedUrls).find(

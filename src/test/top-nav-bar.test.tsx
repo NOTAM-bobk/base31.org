@@ -15,14 +15,18 @@ vi.mock("@tanstack/react-router", () => ({
   ),
 }));
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  document.documentElement.classList.remove("dark");
+  window.localStorage.clear();
+});
 
 describe("navigation selection", () => {
-  it("starts on Discover at index zero", () => {
+  it("starts on Discover at index zero with no theme button in the bar", () => {
     render(<TopNavBar />);
     expect(
       screen.getAllByRole("button").map((button) => button.getAttribute("aria-pressed")),
-    ).toEqual(["true", "false", "false", "false", "false", "false", null]);
+    ).toEqual(["true", "false", "false", "false", "false", null]);
   });
 
   it("reports the selected index to control Discover visibility", () => {
@@ -35,8 +39,8 @@ describe("navigation selection", () => {
   });
 });
 
-describe("three-dot side menu", () => {
-  it("opens a side menu with search, blog, submit and about actions", async () => {
+describe("hamburger side menu", () => {
+  it("opens a compact side menu with search, blog, submit and about actions", async () => {
     const onSearch = vi.fn();
     render(<TopNavBar onSearch={onSearch} />);
 
@@ -57,6 +61,30 @@ describe("three-dot side menu", () => {
 
     expect(onSearch).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("switches light and dark mode from inside the menu", () => {
+    render(<TopNavBar />);
+    fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
+
+    const themeGroup = screen.getByRole("group", { name: "Theme" });
+    expect(themeGroup).toBeInTheDocument();
+
+    const lightButton = screen.getByRole("button", { name: "Light" });
+    const darkButton = screen.getByRole("button", { name: "Dark" });
+    expect(lightButton).toHaveAttribute("aria-pressed", "true");
+    expect(darkButton).toHaveAttribute("aria-pressed", "false");
+
+    fireEvent.click(darkButton);
+
+    expect(document.documentElement).toHaveClass("dark");
+    expect(darkButton).toHaveAttribute("aria-pressed", "true");
+    expect(lightButton).toHaveAttribute("aria-pressed", "false");
+
+    fireEvent.click(lightButton);
+
+    expect(document.documentElement).not.toHaveClass("dark");
+    expect(lightButton).toHaveAttribute("aria-pressed", "true");
   });
 
   it("closes the side menu from its close button", async () => {

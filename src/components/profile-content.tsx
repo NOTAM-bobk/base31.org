@@ -2,12 +2,17 @@ import { Link } from "@tanstack/react-router";
 import {
   ArrowUp,
   ArrowUpRight,
+  Dices,
   ExternalLink,
+  Flame,
+  Gamepad2,
   Info,
   Plus,
   RotateCw,
+  Scale,
   Sparkles,
   Trophy,
+  type LucideIcon,
 } from "lucide-react";
 import { useMemo } from "react";
 import { categoryVisuals } from "@/components/category-visuals";
@@ -17,6 +22,7 @@ import { VoteButton } from "@/components/vote-button";
 import { getCategoriesForSite } from "@/data/categories";
 import { rankSites, type DirectorySite } from "@/data/rank";
 import { retryDirectory, useAllSites, useDirectory } from "@/lib/directory-store";
+import { totalGamesPlayed, useGameStats } from "@/lib/game-stats";
 import { siteHost } from "@/lib/site-url";
 import { cn } from "@/lib/utils";
 
@@ -47,9 +53,37 @@ function StatCard({
   );
 }
 
+function GameStatCard({
+  icon: Icon,
+  label,
+  value,
+  note,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: number;
+  note: string;
+}) {
+  return (
+    <div className="rounded-2xl border border-border bg-card p-4">
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-xs font-medium text-muted-foreground">{label}</span>
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-muted/70 text-foreground/75">
+          <Icon className="size-3.5" strokeWidth={2} aria-hidden="true" />
+        </span>
+      </div>
+      <p className="mt-2.5 font-display text-3xl font-semibold leading-none tracking-[-0.04em] tabular-nums text-foreground">
+        {value}
+      </p>
+      <p className="mt-1.5 line-clamp-1 text-xs text-muted-foreground">{note}</p>
+    </div>
+  );
+}
+
 export function ProfileContent() {
   const allSites = useAllSites();
   const { votedUrls, votes, status, error } = useDirectory();
+  const gameStats = useGameStats();
 
   const ranked = useMemo(() => rankSites(allSites, votes, votedUrls), [allSites, votedUrls, votes]);
   const rankByUrl = useMemo(
@@ -72,8 +106,19 @@ export function ProfileContent() {
 
   const submissionSites = useMemo(() => allSites.filter((site) => site.isMine), [allSites]);
 
+  const keptSites = useMemo(
+    () =>
+      gameStats.keptSites
+        .map((url) => allSites.find((site) => site.url === url))
+        .filter((site): site is DirectorySite => Boolean(site))
+        .slice(0, 8),
+    [allSites, gameStats.keptSites],
+  );
+
   const topVote = votedSites[0];
   const topVoteEntry = topVote ? rankByUrl.get(topVote.url) : undefined;
+  const roundsPlayed = totalGamesPlayed(gameStats);
+  const tinderSwipes = gameStats.siteTinderKept + gameStats.siteTinderSkipped;
 
   return (
     <main className="mx-auto max-w-4xl px-6 pb-16 pt-28 sm:px-10 sm:pt-32">
@@ -82,8 +127,8 @@ export function ProfileContent() {
           Profile
         </h1>
         <p className="mt-4 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Your votes and the sites you added from this browser. Vote totals are shared with every
-          visitor.
+          Your votes, game stats and the sites you added from this browser. Vote totals are shared
+          with every visitor.
         </p>
       </header>
 
@@ -148,6 +193,88 @@ export function ProfileContent() {
           </span>
         </Link>
       </div>
+
+      <section aria-labelledby="game-stats-heading" className="mt-10">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <h2
+              id="game-stats-heading"
+              className="font-display text-2xl font-semibold tracking-[-0.035em] text-foreground sm:text-3xl"
+            >
+              Game stats
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Your progress in the games on base31.org, saved in this browser.
+            </p>
+          </div>
+          <Link
+            to="/"
+            search={{ tab: 3 }}
+            className="hidden shrink-0 items-center gap-1 text-sm font-medium text-brand transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:inline-flex"
+          >
+            Open Games
+            <ArrowUpRight className="size-3.5" strokeWidth={2} aria-hidden="true" />
+          </Link>
+        </div>
+
+        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <GameStatCard
+            icon={Gamepad2}
+            label="Rounds played"
+            value={roundsPlayed}
+            note={roundsPlayed > 0 ? "Across all three games" : "Play a game to start your record"}
+          />
+          <GameStatCard
+            icon={Dices}
+            label="Bored button"
+            value={gameStats.boredPicks}
+            note="Random sites opened"
+          />
+          <GameStatCard
+            icon={Scale}
+            label="This or That"
+            value={gameStats.thisOrThatMatches}
+            note={
+              gameStats.thisOrThatVotes > 0
+                ? `${gameStats.thisOrThatVotes} ${gameStats.thisOrThatVotes === 1 ? "vote" : "votes"} cast`
+                : "Pick a winner to start"
+            }
+          />
+          <GameStatCard
+            icon={Flame}
+            label="Site Tinder"
+            value={tinderSwipes}
+            note={`${gameStats.siteTinderKept} kept, ${gameStats.siteTinderSkipped} skipped`}
+          />
+        </div>
+
+        {keptSites.length > 0 ? (
+          <div className="mt-4 rounded-2xl border border-border bg-card p-4 sm:p-5">
+            <h3 className="text-sm font-semibold text-foreground">Kept from Site Tinder</h3>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {keptSites.map((site) => (
+                <li key={site.url}>
+                  <a
+                    href={site.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full border border-border bg-background py-1 pl-1.5 pr-3 text-xs font-medium text-foreground transition-colors hover:border-brand-border hover:bg-brand-soft hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  >
+                    <SiteFavicon
+                      name={site.name}
+                      url={site.url}
+                      className="size-6 rounded-full border border-border bg-white"
+                      imageClassName="size-3.5 rounded-full"
+                      initialClassName="text-[10px]"
+                    />
+                    <span className="max-w-[11rem] truncate">{site.name}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+      </section>
 
       <section aria-labelledby="votes-heading" className="mt-10">
         <div className="flex items-end justify-between gap-4">
