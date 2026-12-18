@@ -8,12 +8,13 @@ import {
 } from "framer-motion";
 import { ArrowLeft, ArrowUpRight, Check, Heart, RotateCw, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { categoryVisuals } from "@/components/category-visuals";
 import { SiteCover } from "@/components/site-card";
 import { SiteFavicon } from "@/components/site-favicon";
 import { getCategoriesForSite } from "@/data/categories";
 import type { DirectorySite } from "@/data/rank";
-import { useAllSites } from "@/lib/directory-store";
+import { getDirectoryState, toggleVote, useAllSites } from "@/lib/directory-store";
 import { recordGameStat } from "@/lib/game-stats";
 import { buildTinderDeck } from "@/lib/site-tinder";
 import { siteHost } from "@/lib/site-url";
@@ -140,6 +141,7 @@ export function SiteTinderGame({ onClose }: { onClose: () => void }) {
   const rotate = useTransform(x, [-220, 220], [-9, 9]);
   const gameRootRef = useRef<HTMLElement>(null);
   const keepButtonRef = useRef<HTMLButtonElement>(null);
+  const actionIdRef = useRef(0);
 
   const currentSite = deck[index] ?? null;
   const finished = deck.length > 0 && index >= deck.length;
@@ -150,13 +152,44 @@ export function SiteTinderGame({ onClose }: { onClose: () => void }) {
     (decision: Decision) => {
       const site = deck[index];
       if (!site) return;
+      const actionId = ++actionIdRef.current;
       recordGameStat({ game: "site-tinder", decision, siteUrl: site.url });
-      if (decision === "keep") {
-        setKeptThisRound((previous) => [site, ...previous]);
+      if (decision === "skip") {
+        setLastMessage(`Skipped ${site.name}.`);
+        x.set(0);
+        setIndex((value) => value + 1);
+        return;
       }
-      setLastMessage(decision === "keep" ? `Kept ${site.name}.` : `Skipped ${site.name}.`);
+
+      setKeptThisRound((previous) => [site, ...previous]);
       x.set(0);
       setIndex((value) => value + 1);
+
+      const state = getDirectoryState();
+      if (state.status !== "ready") {
+        setLastMessage(`Kept ${site.name}.`);
+        return;
+      }
+      if (state.weekVotedUrls.includes(site.url)) {
+        setLastMessage(`Kept ${site.name}. It already has your vote this week.`);
+        return;
+      }
+
+      setLastMessage(`Kept ${site.name}. Adding your vote to this week's rank…`);
+      void toggleVote(site.url).then((result) => {
+        if (result.ok && result.voted) {
+          if (actionIdRef.current === actionId) {
+            setLastMessage(`Kept ${site.name}. +1 vote in this week's rank.`);
+          }
+          return;
+        }
+        if (!result.ok) {
+          toast.error(result.error);
+          if (actionIdRef.current === actionId) {
+            setLastMessage(`Kept ${site.name}. Your vote was not saved.`);
+          }
+        }
+      });
     },
     [deck, index, x],
   );
@@ -223,7 +256,7 @@ export function SiteTinderGame({ onClose }: { onClose: () => void }) {
         </h2>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
           One site at a time. Drag the card or press ← to skip, and → to keep the ones you would
-          open again.
+          open again. Each site you keep adds a real vote to this week&apos;s rank.
         </p>
       </div>
 
@@ -290,8 +323,8 @@ export function SiteTinderGame({ onClose }: { onClose: () => void }) {
                 That was the whole deck
               </h3>
               <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
-                You kept {keptCount} of {deck.length} sites and skipped {skippedCount}. Your game
-                stats are saved in Profile.
+                You kept {keptCount} of {deck.length} sites and skipped {skippedCount}. Each keep
+                added a vote to this week&apos;s rank. Your game stats are saved in Profile.
               </p>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                 <button
@@ -374,7 +407,8 @@ export function SiteTinderGame({ onClose }: { onClose: () => void }) {
             </ul>
           ) : (
             <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-              Sites you keep show up here. They also count toward the game stats in your profile.
+              Sites you keep show up here. Each keep adds a vote to this week&apos;s rank and
+              counts toward the game stats in your profile.
             </p>
           )}
 

@@ -5,6 +5,7 @@ import { GamesContent } from "@/components/games-content";
 import { sites } from "@/data/sites";
 import { resetDirectoryStoreForTests } from "@/lib/directory-store";
 import { getGameStats, resetGameStatsForTests } from "@/lib/game-stats";
+import { buildTinderDeck } from "@/lib/site-tinder";
 
 vi.mock("@tanstack/react-router", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@tanstack/react-router")>();
@@ -91,6 +92,65 @@ describe("GamesContent", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "All games" }));
     expect(screen.getByRole("button", { name: "Play Site Tinder" })).toBeInTheDocument();
+  });
+
+  it("casts a real weekly vote when a site is kept in Site Tinder", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    const firstSite = buildTinderDeck(sites, { random: () => 0 })[0]!;
+    const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      if (input === "/api/directory" && init?.method === "POST") {
+        return Promise.resolve(
+          jsonResponse({ ok: true, voted: true, votes: 1, week: 0, weekVotes: 1 }),
+        );
+      }
+      return Promise.resolve(jsonResponse({ messages: [] }));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    render(<GamesContent />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Play Site Tinder" }));
+    fireEvent.click(screen.getByRole("button", { name: "Keep" }));
+
+    expect(
+      await screen.findByText(`Kept ${firstSite.name}. +1 vote in this week's rank.`),
+    ).toBeInTheDocument();
+    const voteCall = fetchMock.mock.calls.find(
+      ([input, init]) =>
+        input === "/api/directory" && (init as RequestInit | undefined)?.method === "POST",
+    );
+    expect(voteCall).toBeDefined();
+    expect(JSON.parse(String((voteCall?.[1] as RequestInit).body))).toEqual({
+      action: "toggle-vote",
+      url: firstSite.url,
+    });
+  });
+
+  it("keeps an existing weekly vote when that site is kept in Site Tinder", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    const firstSite = buildTinderDeck(sites, { random: () => 0 })[0]!;
+    resetDirectoryStoreForTests({
+      data: {
+        votes: { [firstSite.url]: 3 },
+        votedUrls: [firstSite.url],
+        weekVotedUrls: [firstSite.url],
+        weeklyVotes: { 0: { [firstSite.url]: 3 } },
+      },
+    });
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ messages: [] }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<GamesContent />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Play Site Tinder" }));
+    fireEvent.click(screen.getByRole("button", { name: "Keep" }));
+
+    expect(
+      screen.getByRole("status"),
+    ).toHaveTextContent(`Kept ${firstSite.name}. It already has your vote this week.`);
+    const votePost = fetchMock.mock.calls.find(
+      ([input, init]) =>
+        input === "/api/directory" && (init as RequestInit | undefined)?.method === "POST",
+    );
+    expect(votePost).toBeUndefined();
   });
 
   it("opens This or That from the games grid and returns to all games", async () => {
