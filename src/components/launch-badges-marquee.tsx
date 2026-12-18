@@ -10,6 +10,7 @@ type LaunchBadge = {
   width: number;
   height: number;
   imageClassName: string;
+  title?: string;
 };
 
 const launchBadges: LaunchBadge[] = [
@@ -49,6 +50,25 @@ const launchBadges: LaunchBadge[] = [
     height: 54,
     imageClassName: "h-[54px] w-auto",
   },
+  {
+    name: "Startup Benchmarks",
+    href: "https://startupbenchmarks.com/product/base31-org",
+    image: "https://startupbenchmarks.com/assets/images/badge.png",
+    alt: "Listed on Startup Benchmarks",
+    width: 265,
+    height: 54,
+    imageClassName: "h-[54px] w-auto",
+  },
+  {
+    name: "Aura++",
+    href: "https://auraplusplus.com/projects/base31-indie-web-directory",
+    image: "https://auraplusplus.com/images/badges/featured-on-light.svg",
+    alt: "Featured on Aura++",
+    width: 150,
+    height: 44,
+    imageClassName: "h-11 w-auto",
+    title: "View this project on Aura++",
+  },
 ];
 
 // Each group is wider than a 4K viewport, so the loop never shows a gap.
@@ -64,6 +84,7 @@ function LaunchBadgeLink({ badge, interactive }: LaunchBadgeLinkProps) {
     <a
       href={badge.href}
       target="_blank"
+      title={badge.title}
       rel={interactive ? "dofollow noopener" : "noopener"}
       tabIndex={interactive ? undefined : -1}
       aria-hidden={interactive ? undefined : true}

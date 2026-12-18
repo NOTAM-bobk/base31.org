@@ -44,9 +44,9 @@ const CREATE_CATEGORY_SLUGS = new Set<CategorySlug>(
 );
 
 const CAROUSEL_SLIDE =
-  "w-[76vw] max-w-[16rem] sm:w-[calc((100%-0.75rem)/2)] md:w-[calc((100%-1.5rem)/3)] lg:w-[calc((100%-2.25rem)/4)] xl:w-[calc((100%-3rem)/5)]";
+  "w-[76vw] max-w-[16rem] sm:w-[calc((100%-0.75rem)/2)] sm:max-w-none md:w-[calc((100%-1.5rem)/3)] lg:w-[calc((100%-2.25rem)/4)] xl:w-[calc((100%-3rem)/5)]";
 const TOP_TEN_SLIDE =
-  "w-[calc(76vw+1.5rem)] max-w-[17.5rem] sm:max-w-none sm:w-[calc((100%-0.75rem)/2)] md:w-[calc((100%-1.5rem)/3)] lg:w-[calc((100%-1.5rem)/3)] xl:w-[calc((100%-2.25rem)/4)]";
+  "w-[76vw] max-w-[16rem] sm:w-[calc((100%-0.75rem)/2)] sm:max-w-none md:w-[calc((100%-1.5rem)/3)] lg:w-[calc((100%-1.5rem)/3)] xl:w-[calc((100%-2.25rem)/4)]";
 
 function pickSitesByUrl(allSites: DirectorySite[], urls: string[]) {
   const byUrl = new Map(allSites.map((site) => [site.url, site]));
@@ -122,19 +122,43 @@ function NewAndNoteworthy({ sites: rowSites }: { sites: DirectorySite[] }) {
   );
 }
 
-function TopTenItem({ site, rank }: { site: DirectorySite; rank: number }) {
+function RankNumeral({ rank }: { rank: number }) {
+  const label = String(rank).padStart(2, "0");
   return (
-    <div className="flex h-full items-stretch gap-1.5">
-      <span className="sr-only">Rank {rank}:</span>
+    <span
+      aria-hidden="true"
+      className="relative inline-block select-none font-display text-[2.75rem] font-extrabold leading-none tracking-[-0.09em] tabular-nums sm:text-[3.25rem]"
+    >
       <span
-        aria-hidden="true"
         className={cn(
-          "w-5 shrink-0 select-none pt-1 text-right font-display text-[17px] font-semibold leading-none tabular-nums",
-          rank === 1 ? "text-brand" : "text-muted-foreground/70",
+          "absolute left-[3px] top-[3px]",
+          rank === 1 ? "text-foreground" : "text-brand",
         )}
       >
-        {rank}
+        {label}
       </span>
+      <span
+        className={cn(
+          "relative transition-colors duration-200",
+          rank === 1
+            ? "text-brand"
+            : "text-transparent [-webkit-text-stroke:2px_var(--foreground)] group-hover:text-foreground",
+        )}
+      >
+        {label}
+      </span>
+    </span>
+  );
+}
+
+function TopTenItem({ site, rank }: { site: DirectorySite; rank: number }) {
+  return (
+    <div className="group flex h-full flex-col">
+      <span className="sr-only">Rank {rank}:</span>
+      <div className="mb-1.5 flex items-baseline gap-2.5">
+        <RankNumeral rank={rank} />
+        <span aria-hidden="true" className="h-px min-w-4 flex-1 bg-border" />
+      </div>
       <div className="min-w-0 flex-1">
         <SiteCard site={site} />
       </div>

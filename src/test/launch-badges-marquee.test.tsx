@@ -48,4 +48,46 @@ describe("LaunchBadgesMarquee", () => {
     expect(image).toHaveAttribute("width", "250");
     expect(image).toHaveAttribute("height", "54");
   });
+
+  it("renders the Startup Benchmarks badge link with its image", () => {
+    render(<LaunchBadgesMarquee />);
+
+    const links = screen.getAllByRole("link", { name: "Listed on Startup Benchmarks" });
+    expect(links.length).toBeGreaterThan(0);
+
+    const link = links[0]!;
+    expect(link).toHaveAttribute("href", "https://startupbenchmarks.com/product/base31-org");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link.getAttribute("rel")).toContain("noopener");
+
+    const image = link.querySelector("img");
+    expect(image).toHaveAttribute("src", "https://startupbenchmarks.com/assets/images/badge.png");
+    expect(image).toHaveAttribute("alt", "Listed on Startup Benchmarks");
+    expect(image).toHaveAttribute("height", "54");
+  });
+
+  it("renders the Aura++ badge link with its image and title", () => {
+    render(<LaunchBadgesMarquee />);
+
+    const links = screen.getAllByRole("link", { name: "Featured on Aura++" });
+    expect(links.length).toBeGreaterThan(0);
+
+    const link = links[0]!;
+    expect(link).toHaveAttribute(
+      "href",
+      "https://auraplusplus.com/projects/base31-indie-web-directory",
+    );
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("title", "View this project on Aura++");
+    expect(link.getAttribute("rel")).toContain("noopener");
+
+    const image = link.querySelector("img");
+    expect(image).toHaveAttribute(
+      "src",
+      "https://auraplusplus.com/images/badges/featured-on-light.svg",
+    );
+    expect(image).toHaveAttribute("alt", "Featured on Aura++");
+    expect(image).toHaveAttribute("width", "150");
+    expect(image).toHaveAttribute("height", "44");
+  });
 });
