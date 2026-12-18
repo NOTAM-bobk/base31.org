@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowUpRight, Clock } from "lucide-react";
 import { blogAccents } from "@/components/blog-visuals";
 import { categoryVisuals } from "@/components/category-visuals";
 import { PageBreadcrumbs } from "@/components/page-breadcrumbs";
+import { SketchSquiggle } from "@/components/sketch-marks";
 import { blogPosts, formatBlogDate, getBlogPost, type BlogBlock, type BlogPost } from "@/data/blog";
 import { getCategory } from "@/data/categories";
 import {
@@ -180,7 +181,7 @@ function BlogPostPage() {
       />
 
       <article className="rise-in mt-6">
-        <header className="mx-auto max-w-3xl border-b border-border pb-8 sm:mt-8">
+        <header className="sketch-rule-b mx-auto max-w-3xl pb-8 sm:mt-8">
           <div className="flex flex-wrap items-center gap-3">
             <span
               className={cn(
@@ -202,7 +203,8 @@ function BlogPostPage() {
           <h1 className="mt-4 text-balance font-display text-4xl font-semibold leading-[0.97] tracking-[-0.05em] text-foreground sm:text-6xl">
             {post.title}
           </h1>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground">
+          <SketchSquiggle className="mt-4 h-3 w-36 text-brand" />
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground">
             {post.excerpt}
           </p>
           <p className="mt-6 text-sm text-muted-foreground">
@@ -222,7 +224,7 @@ function BlogPostPage() {
           </div>
 
           <aside className="space-y-5 lg:sticky lg:top-24">
-            <div className="rounded-2xl border border-border bg-card p-5">
+            <div className="sketch-panel rounded-2xl bg-card p-5">
               <h2 className="font-display text-lg font-semibold tracking-[-0.025em] text-foreground">
                 More from the blog
               </h2>
@@ -257,14 +259,14 @@ function BlogPostPage() {
               </ul>
             </div>
 
-            <div className="rounded-2xl border border-brand-border/70 bg-gradient-to-br from-brand-soft via-card to-card p-5">
+            <div className="sketch-panel is-brand rounded-2xl bg-card p-5">
               <p className="text-sm font-semibold text-foreground">Have a site to add?</p>
               <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
                 Vote for three sites you like, then put yours on the map.
               </p>
               <Link
                 to="/submit"
-                className="group mt-4 inline-flex h-10 items-center gap-1.5 rounded-full bg-foreground px-4 text-sm font-semibold text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="sketch-btn sketch-btn-ink group mt-4 inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 Submit your site
                 <ArrowUpRight
@@ -277,10 +279,10 @@ function BlogPostPage() {
           </aside>
         </div>
 
-        <div className="mx-auto mt-12 flex max-w-2xl items-center justify-between gap-4 border-t border-border pt-6">
+        <div className="sketch-rule mx-auto mt-12 flex max-w-2xl items-center justify-between gap-4 pt-6">
           <Link
             to="/blog"
-            className="group inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            className="sketch-link group inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             <ArrowLeft
               className="size-4 motion-safe:transition-transform motion-safe:group-hover:-translate-x-0.5"
@@ -291,7 +293,7 @@ function BlogPostPage() {
           </Link>
           <Link
             to="/submit"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            className="sketch-link inline-flex items-center gap-1.5 text-sm font-semibold text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             Submit a site
             <ArrowUpRight className="size-4" strokeWidth={2} aria-hidden="true" />

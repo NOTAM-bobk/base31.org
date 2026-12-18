@@ -34,7 +34,7 @@ type LinkedCrumb = Extract<Crumb, { to: string }>;
 const CRUMB_ACTIVE_OPTIONS = { exact: true, includeSearch: false };
 
 const LINK_CLASS =
-  "rounded-md transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+  "sketch-link rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 function CrumbLink({ item }: { item: LinkedCrumb }) {
   switch (item.to) {

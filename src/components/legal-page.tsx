@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Mail } from "lucide-react";
 import type { ReactNode } from "react";
 import { PageBreadcrumbs } from "@/components/page-breadcrumbs";
+import { SketchSquiggle } from "@/components/sketch-marks";
 import { legalDocs, LEGAL_CONTACT_EMAIL, type LegalDoc, type LegalDocSlug } from "@/data/legal";
 import { cn } from "@/lib/utils";
 
@@ -51,13 +52,14 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
     <main className="mx-auto max-w-6xl px-6 pb-20 pt-24 sm:px-10 sm:pt-28">
       <PageBreadcrumbs items={[{ label: "Home", to: "/" }, { label: doc.title }]} />
 
-      <header className="rise-in mt-6 border-b border-border pb-8 sm:mt-8">
-        <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
+      <header className="rise-in sketch-rule-b mt-6 pb-8 sm:mt-8">
+        <span className="inline-flex items-center rounded-full border-[1.5px] border-foreground/25 bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground">
           Legal
         </span>
         <h1 className="mt-4 font-display text-5xl font-semibold leading-[0.95] tracking-[-0.05em] text-foreground sm:text-6xl">
           {doc.title}
         </h1>
+        <SketchSquiggle className="mt-4 h-3 w-32 text-brand" />
         <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
           {doc.summary}
         </p>
@@ -110,10 +112,7 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
         </article>
 
         <aside className="space-y-5 lg:sticky lg:top-24">
-          <nav
-            aria-label="Legal documents"
-            className="rounded-2xl border border-border bg-card p-5"
-          >
+          <nav aria-label="Legal documents" className="sketch-panel rounded-2xl bg-card p-5">
             <h2 className="text-sm font-semibold text-foreground">Legal documents</h2>
             <ul className="mt-3 space-y-1">
               {legalDocs.map((entry) => {
@@ -137,14 +136,14 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
             </ul>
           </nav>
 
-          <div className="rounded-2xl border border-border bg-muted/30 p-5">
+          <div className="rounded-2xl border-2 border-dashed border-foreground/20 bg-card p-5">
             <p className="text-sm font-semibold text-foreground">Questions about this page?</p>
             <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
               Send a note and we will get back to you.
             </p>
             <a
               href={`mailto:${LEGAL_CONTACT_EMAIL}`}
-              className="mt-3 inline-flex items-center gap-1.5 rounded-md text-sm font-medium text-brand transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="sketch-link mt-3 inline-flex items-center gap-1.5 rounded-md text-sm font-medium text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               <Mail className="size-4" strokeWidth={1.9} aria-hidden="true" />
               {LEGAL_CONTACT_EMAIL}

@@ -13,6 +13,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { categoryVisuals } from "@/components/category-visuals";
 import { SiteCover } from "@/components/site-card";
 import { SiteFavicon } from "@/components/site-favicon";
+import { SketchSquiggle } from "@/components/sketch-marks";
 import { getCategoriesForSite } from "@/data/categories";
 import { rankSites, type DirectorySite } from "@/data/rank";
 import { getDirectoryState, toggleVote, useAllSites, useDirectory } from "@/lib/directory-store";
@@ -79,11 +80,10 @@ function ChoiceCard({
   return (
     <article
       className={cn(
-        "group relative flex h-full flex-col overflow-hidden rounded-[24px] border bg-card p-2.5 shadow-[0_1px_2px_rgba(28,25,23,0.04),0_18px_40px_-32px_rgba(28,25,23,0.45)] transition-[border-color,box-shadow,opacity,filter,translate] duration-300 ease-out",
-        interactive &&
-          "hover:border-brand-border hover:shadow-[0_24px_48px_-32px_rgba(220,38,38,0.45)] motion-safe:hover:-translate-y-0.5",
-        isPending && "border-brand-border",
-        isChosen && "border-brand shadow-[0_24px_48px_-30px_var(--brand)] ring-2 ring-brand/15",
+        "sketch-panel group relative flex h-full flex-col overflow-hidden rounded-[24px] bg-card p-2.5",
+        interactive && "motion-safe:hover:-translate-y-0.5",
+        isPending && "is-brand",
+        isChosen && "is-brand is-picked",
         isOther && "opacity-55 saturate-[0.7]",
       )}
     >
@@ -341,7 +341,7 @@ export function ThisOrThatGame({ onClose }: { onClose: () => void }) {
           type="button"
           onClick={onClose}
           data-no-arrow-pick="true"
-          className="inline-flex h-10 items-center gap-1.5 rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:border-foreground/20 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="sketch-btn sketch-btn-paper inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           <ArrowLeft className="size-4" strokeWidth={2} aria-hidden="true" />
           All games
@@ -358,6 +358,7 @@ export function ThisOrThatGame({ onClose }: { onClose: () => void }) {
         >
           This or That
         </h2>
+        <SketchSquiggle className="mt-3 h-3 w-32 text-brand" />
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
           Two sites enter. Pick the one you would rather open. Your pick adds a real vote to this
           week&apos;s rank.
@@ -422,7 +423,7 @@ export function ThisOrThatGame({ onClose }: { onClose: () => void }) {
               {outcome ? (
                 <div
                   role="status"
-                  className="mt-5 flex flex-col gap-4 rounded-2xl border border-brand-border bg-brand-soft/70 p-4 sm:flex-row sm:items-center sm:justify-between"
+                  className="sketch-panel is-brand mt-5 flex flex-col gap-4 rounded-2xl bg-brand-soft/70 p-4 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="flex items-start gap-3">
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand text-brand-foreground">
@@ -443,7 +444,7 @@ export function ThisOrThatGame({ onClose }: { onClose: () => void }) {
                     ref={nextButtonRef}
                     type="button"
                     onClick={dealNextPair}
-                    className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-foreground px-5 text-sm font-semibold text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:active:scale-[0.98]"
+                    className="sketch-btn sketch-btn-ink inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   >
                     Next pair
                     <ArrowRight className="size-4" strokeWidth={2.2} aria-hidden="true" />
@@ -477,7 +478,7 @@ export function ThisOrThatGame({ onClose }: { onClose: () => void }) {
                     type="button"
                     onClick={dealNextPair}
                     disabled={pending || status === "loading"}
-                    className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-border bg-card px-4 text-xs font-semibold text-foreground transition-colors hover:border-foreground/20 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-40"
+                    className="sketch-btn sketch-btn-paper inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full px-4 text-xs font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <Shuffle className="size-3.5" strokeWidth={2} aria-hidden="true" />
                     Shuffle pair
@@ -497,7 +498,7 @@ export function ThisOrThatGame({ onClose }: { onClose: () => void }) {
 
             <aside
               aria-labelledby="live-leaders-heading"
-              className="rounded-[24px] border border-border bg-card p-5 shadow-[0_1px_2px_rgba(28,25,23,0.04),0_18px_40px_-32px_rgba(28,25,23,0.45)]"
+              className="sketch-panel rounded-[24px] bg-card p-5"
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -574,7 +575,7 @@ export function ThisOrThatGame({ onClose }: { onClose: () => void }) {
               <Link
                 to="/"
                 search={{ tab: 1 }}
-                className="mt-4 inline-flex h-10 w-full items-center justify-center gap-1 rounded-full border border-border bg-background px-4 text-sm font-medium text-foreground transition-colors hover:border-brand-border hover:bg-brand-soft hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+                className="sketch-btn sketch-btn-paper mt-4 inline-flex h-10 w-full items-center justify-center gap-1 rounded-full px-4 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card"
               >
                 See full rank
                 <ChevronRight className="size-4" strokeWidth={2} aria-hidden="true" />

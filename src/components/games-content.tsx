@@ -3,6 +3,7 @@ import { Brain, Dices, Flame, Scale, Sparkles, Swords, type LucideIcon } from "l
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CommunityChat } from "@/components/community-chat";
 import { SiteTinderGame } from "@/components/site-tinder-game";
+import { SketchSquiggle } from "@/components/sketch-marks";
 import { ThisOrThatGame } from "@/components/this-or-that-game";
 import { useAllSites } from "@/lib/directory-store";
 import { recordGameStat } from "@/lib/game-stats";
@@ -74,11 +75,11 @@ function GameCard({
       initial={reducedMotion ? false : { opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: 0.08 * index, ease: [0.22, 1, 0.36, 1] }}
-      className="group relative flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-[border-color,box-shadow,translate] duration-300 ease-out hover:border-foreground/20 hover:shadow-[0_14px_34px_-18px_rgb(0_0_0/0.28)] motion-safe:hover:-translate-y-1"
+      className="sketch-panel sketch-lift group relative flex flex-col overflow-hidden rounded-xl bg-card"
     >
       <div
         className={cn(
-          "relative flex h-28 items-center justify-center border-b border-border bg-gradient-to-b",
+          "relative flex h-28 items-center justify-center border-b-[1.5px] border-dashed border-border bg-gradient-to-b",
           game.accent,
         )}
       >
@@ -107,7 +108,7 @@ function GameCard({
           <button
             type="button"
             onClick={onPlay}
-            className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-full bg-foreground text-xs font-semibold text-background transition-[opacity,transform,scale] duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:active:scale-[0.98]"
+            className="sketch-btn sketch-btn-ink mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-full text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             <CtaIcon className="size-3.5" aria-hidden="true" />
             {game.cta?.label ?? "Play now"}
@@ -117,7 +118,7 @@ function GameCard({
             type="button"
             disabled
             aria-disabled="true"
-            className="mt-3 inline-flex h-9 w-full cursor-not-allowed items-center justify-center gap-1.5 rounded-full border border-border bg-muted/40 text-xs font-medium text-muted-foreground"
+            className="mt-3 inline-flex h-9 w-full cursor-not-allowed items-center justify-center gap-1.5 rounded-full border-[1.5px] border-dashed border-foreground/25 bg-card text-xs font-medium text-muted-foreground"
           >
             <Sparkles className="size-3.5" aria-hidden="true" />
             Play soon
@@ -176,6 +177,7 @@ export function GamesContent() {
         <h1 className="font-display text-5xl font-semibold leading-[0.95] tracking-[-0.05em] text-foreground sm:text-6xl">
           Games
         </h1>
+        <SketchSquiggle className="h-3 w-32 text-brand" />
         <p className="max-w-md text-sm leading-relaxed text-muted-foreground sm:max-w-xl sm:text-base">
           Playful ways to find a new site. Spin the Bored button for a random pick, swipe through
           Site Tinder, or settle a matchup in This or That.
@@ -211,7 +213,7 @@ export function GamesContent() {
               href={lastPick.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-foreground underline decoration-border underline-offset-2 transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              className="sketch-link font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
               {lastPick.name}
             </a>

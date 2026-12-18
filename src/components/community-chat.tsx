@@ -7,6 +7,7 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from "react";
+import { SketchSquiggle } from "@/components/sketch-marks";
 import {
   CHAT_BODY_MAX,
   CHAT_NAME_MAX,
@@ -184,10 +185,7 @@ export function CommunityChat() {
   const messageCountLabel = `${messages.length} ${messages.length === 1 ? "message" : "messages"}`;
 
   return (
-    <section
-      aria-labelledby="community-chat-heading"
-      className="mt-14 border-t border-border pt-10"
-    >
+    <section aria-labelledby="community-chat-heading" className="sketch-rule mt-14 pt-10">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2
@@ -196,17 +194,18 @@ export function CommunityChat() {
           >
             Community chat
           </h2>
-          <p className="mt-2 max-w-lg text-sm text-muted-foreground">
+          <SketchSquiggle className="mt-2.5 w-24 text-brand" />
+          <p className="mt-3 max-w-lg text-sm text-muted-foreground">
             Say hi, share a site you love or ask for a recommendation. Messages are public.
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground">
+        <span className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-foreground/25 bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground">
           <MessageCircle className="size-3.5" strokeWidth={1.9} aria-hidden="true" />
           {messageCountLabel}
         </span>
       </div>
 
-      <div className="overflow-hidden rounded-[22px] border border-border/80 bg-card shadow-[0_1px_0_0_rgba(255,255,255,0.8)_inset,0_16px_40px_-32px_rgba(21,19,30,0.5)]">
+      <div className="sketch-panel overflow-hidden rounded-[22px] bg-card">
         <div
           ref={listRef}
           role="log"
@@ -240,7 +239,7 @@ export function CommunityChat() {
               <button
                 type="button"
                 onClick={() => void loadMessages()}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-background px-4 text-xs font-semibold text-foreground transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="sketch-btn sketch-btn-paper inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 <RefreshCw className="size-3.5" strokeWidth={2} aria-hidden="true" />
                 Try again
@@ -268,7 +267,7 @@ export function CommunityChat() {
                   >
                     {messageInitial(message.name)}
                   </span>
-                  <div className="min-w-0 flex-1 rounded-2xl rounded-tl-md border border-border/70 bg-muted/30 px-3.5 py-2.5">
+                  <div className="min-w-0 flex-1 rounded-2xl rounded-tl-md border border-dashed border-border bg-muted/30 px-3.5 py-2.5">
                     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                       <span className="text-[13px] font-semibold text-foreground">
                         {message.name}
@@ -290,7 +289,10 @@ export function CommunityChat() {
           ) : null}
         </div>
 
-        <form onSubmit={handleSubmit} className="border-t border-border/80 bg-muted/20 p-4 sm:p-5">
+        <form
+          onSubmit={handleSubmit}
+          className="border-t-[1.5px] border-dashed border-border bg-muted/20 p-4 sm:p-5"
+        >
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
             <div className="sm:w-44 sm:shrink-0">
               <label htmlFor="chat-name" className="sr-only">
@@ -305,7 +307,7 @@ export function CommunityChat() {
                 maxLength={CHAT_NAME_MAX}
                 placeholder="Your name"
                 autoComplete="nickname"
-                className="h-11 w-full rounded-xl border border-input bg-background px-3.5 text-sm font-medium text-foreground outline-none transition-[border-color,box-shadow] duration-200 placeholder:font-normal placeholder:text-muted-foreground/75 focus:border-brand focus:ring-4 focus:ring-brand/10"
+                className="sketch-field h-11 w-full rounded-xl border bg-background px-3.5 text-sm font-medium text-foreground outline-none placeholder:font-normal placeholder:text-muted-foreground/75"
               />
             </div>
             <div className="min-w-0 flex-1">
@@ -321,13 +323,13 @@ export function CommunityChat() {
                 maxLength={CHAT_BODY_MAX}
                 rows={2}
                 placeholder="Share a site or say hi…"
-                className="min-h-11 w-full resize-none rounded-xl border border-input bg-background px-3.5 py-2.5 text-sm text-foreground outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-muted-foreground/75 focus:border-brand focus:ring-4 focus:ring-brand/10"
+                className="sketch-field min-h-11 w-full resize-none rounded-xl border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground/75"
               />
             </div>
             <button
               type="submit"
               disabled={sending}
-              className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-foreground px-5 text-sm font-semibold text-background transition-[opacity,transform,scale] duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60 motion-safe:active:scale-95"
+              className="sketch-btn sketch-btn-ink inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60"
             >
               {sending ? (
                 <Loader2

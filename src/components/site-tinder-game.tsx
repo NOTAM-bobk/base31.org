@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { categoryVisuals } from "@/components/category-visuals";
 import { SiteCover } from "@/components/site-card";
 import { SiteFavicon } from "@/components/site-favicon";
+import { SketchSquiggle } from "@/components/sketch-marks";
 import { getCategoriesForSite } from "@/data/categories";
 import type { DirectorySite } from "@/data/rank";
 import { getDirectoryState, toggleVote, useAllSites } from "@/lib/directory-store";
@@ -64,7 +65,7 @@ function TinderCard({
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
-        "relative flex touch-pan-y flex-col overflow-hidden rounded-[24px] border border-border bg-card p-2.5 shadow-[0_1px_2px_rgba(28,25,23,0.04),0_18px_40px_-32px_rgba(28,25,23,0.45)]",
+        "sketch-panel relative flex touch-pan-y flex-col overflow-hidden rounded-[24px] bg-card p-2.5",
         !reducedMotion && "cursor-grab active:cursor-grabbing",
       )}
     >
@@ -235,7 +236,7 @@ export function SiteTinderGame({ onClose }: { onClose: () => void }) {
           type="button"
           onClick={onClose}
           data-no-arrow-pick="true"
-          className="inline-flex h-10 items-center gap-1.5 rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:border-foreground/20 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="sketch-btn sketch-btn-paper inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           <ArrowLeft className="size-4" strokeWidth={2} aria-hidden="true" />
           All games
@@ -254,6 +255,7 @@ export function SiteTinderGame({ onClose }: { onClose: () => void }) {
         >
           Site Tinder
         </h2>
+        <SketchSquiggle className="mt-3 h-3 w-32 text-brand" />
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
           One site at a time. Drag the card or press ← to skip, and → to keep the ones you would
           open again. Each site you keep adds a real vote to this week&apos;s rank.
@@ -283,7 +285,7 @@ export function SiteTinderGame({ onClose }: { onClose: () => void }) {
                 <button
                   type="button"
                   onClick={() => decide("skip")}
-                  className="inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-border bg-card px-5 text-sm font-semibold text-foreground transition-[border-color,background-color,scale] duration-200 hover:border-foreground/25 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:active:scale-[0.97]"
+                  className="sketch-btn sketch-btn-paper inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   <X className="size-4" strokeWidth={2.4} aria-hidden="true" />
                   Skip
@@ -292,7 +294,7 @@ export function SiteTinderGame({ onClose }: { onClose: () => void }) {
                   ref={keepButtonRef}
                   type="button"
                   onClick={() => decide("keep")}
-                  className="inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-brand px-5 text-sm font-semibold text-brand-foreground shadow-[0_16px_34px_-22px_var(--brand)] transition-[opacity,scale] duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:active:scale-[0.97]"
+                  className="sketch-btn sketch-btn-brand inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold text-brand-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   <Heart className="size-4" strokeWidth={2.4} aria-hidden="true" />
                   Keep
@@ -315,7 +317,7 @@ export function SiteTinderGame({ onClose }: { onClose: () => void }) {
               </p>
             </>
           ) : finished ? (
-            <div className="mx-auto flex w-full max-w-xl flex-col items-center rounded-[24px] border border-border bg-card px-6 py-10 text-center shadow-[0_1px_2px_rgba(28,25,23,0.04),0_18px_40px_-32px_rgba(28,25,23,0.45)]">
+            <div className="sketch-panel mx-auto flex w-full max-w-xl flex-col items-center rounded-[24px] bg-card px-6 py-10 text-center">
               <span className="flex size-12 items-center justify-center rounded-2xl bg-brand-soft text-brand">
                 <Check className="size-5" strokeWidth={2.6} aria-hidden="true" />
               </span>
@@ -330,7 +332,7 @@ export function SiteTinderGame({ onClose }: { onClose: () => void }) {
                 <button
                   type="button"
                   onClick={restart}
-                  className="inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-foreground px-5 text-sm font-semibold text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  className="sketch-btn sketch-btn-ink inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full px-5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   <RotateCw className="size-3.5" strokeWidth={2.2} aria-hidden="true" />
                   Shuffle again
@@ -338,14 +340,14 @@ export function SiteTinderGame({ onClose }: { onClose: () => void }) {
                 <Link
                   to="/"
                   search={{ tab: 4 }}
-                  className="inline-flex h-11 items-center justify-center rounded-full border border-border bg-background px-5 text-sm font-medium text-foreground transition-colors hover:border-brand-border hover:bg-brand-soft hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  className="sketch-btn sketch-btn-paper inline-flex h-11 items-center justify-center rounded-full px-5 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   View game stats
                 </Link>
               </div>
             </div>
           ) : (
-            <div className="mx-auto flex h-[26rem] w-full max-w-xl items-center justify-center rounded-[24px] border border-dashed border-border bg-muted/20 text-sm text-muted-foreground">
+            <div className="mx-auto flex h-[26rem] w-full max-w-xl items-center justify-center rounded-[24px] border-2 border-dashed border-foreground/20 bg-card text-sm text-muted-foreground">
               No sites to show yet. Try again in a moment.
             </div>
           )}
@@ -361,7 +363,7 @@ export function SiteTinderGame({ onClose }: { onClose: () => void }) {
 
         <aside
           aria-labelledby="tinder-keeps-heading"
-          className="rounded-[24px] border border-border bg-card p-5 shadow-[0_1px_2px_rgba(28,25,23,0.04),0_18px_40px_-32px_rgba(28,25,23,0.45)]"
+          className="sketch-panel rounded-[24px] bg-card p-5"
         >
           <div className="flex items-start justify-between gap-3">
             <div>
@@ -407,12 +409,12 @@ export function SiteTinderGame({ onClose }: { onClose: () => void }) {
             </ul>
           ) : (
             <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-              Sites you keep show up here. Each keep adds a vote to this week&apos;s rank and
-              counts toward the game stats in your profile.
+              Sites you keep show up here. Each keep adds a vote to this week&apos;s rank and counts
+              toward the game stats in your profile.
             </p>
           )}
 
-          <dl className="mt-4 grid grid-cols-2 gap-2 border-t border-border pt-4 text-center">
+          <dl className="mt-4 grid grid-cols-2 gap-2 border-t-[1.5px] border-dashed border-border pt-4 text-center">
             <div className="rounded-xl bg-muted/40 px-2 py-2.5">
               <dt className="text-[11px] text-muted-foreground">Kept</dt>
               <dd className="font-display text-xl font-semibold tabular-nums text-foreground">
@@ -430,7 +432,7 @@ export function SiteTinderGame({ onClose }: { onClose: () => void }) {
           <button
             type="button"
             onClick={restart}
-            className="mt-4 inline-flex h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-border bg-background px-4 text-sm font-medium text-foreground transition-colors hover:border-brand-border hover:bg-brand-soft hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+            className="sketch-btn sketch-btn-paper mt-4 inline-flex h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card"
           >
             <RotateCw className="size-3.5" strokeWidth={2} aria-hidden="true" />
             Reshuffle deck

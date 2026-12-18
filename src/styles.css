@@ -184,6 +184,223 @@
   }
 }
 
+/* ---------------------------------------------------------------------------
+ * Sketchbook system — shares the Doodle Crew footer's hand-drawn kit with the
+ * rest of the site: ink outlines, hard offset print shadows, dashed rules,
+ * paper panels and the brand-red squiggle accent.
+ * ------------------------------------------------------------------------- */
+:root {
+  --sketch-ink: var(--foreground);
+  --sketch-line: color-mix(in oklab, var(--foreground) 16%, var(--background));
+  --sketch-line-strong: color-mix(in oklab, var(--foreground) 44%, var(--background));
+  --sketch-line-hover: color-mix(in oklab, var(--foreground) 72%, var(--background));
+  --sketch-shadow: color-mix(in oklab, var(--foreground) 14%, var(--background));
+}
+
+/* Dashed rules that stand in for hairline separators. */
+.sketch-rule {
+  border-top: 1.5px dashed var(--sketch-line);
+}
+
+.sketch-rule-b {
+  border-bottom: 1.5px dashed var(--sketch-line);
+}
+
+/* Paper panels: sketchbook cards with a hard offset print shadow. */
+.sketch-panel {
+  border: 1.5px solid var(--sketch-line-strong);
+  box-shadow: 3px 3px 0 var(--sketch-shadow);
+  transition:
+    transform 0.22s cubic-bezier(0.3, 1.4, 0.5, 1),
+    box-shadow 0.22s cubic-bezier(0.3, 1.4, 0.5, 1),
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    opacity 0.2s ease,
+    filter 0.2s ease;
+}
+
+.sketch-panel.is-brand {
+  border-color: color-mix(in oklab, var(--brand) 62%, var(--background));
+  box-shadow: 3px 3px 0 color-mix(in oklab, var(--brand) 26%, var(--background));
+}
+
+/* Chosen side in This or That: a full brand sticker shadow for the winner. */
+.sketch-panel.is-brand.is-picked {
+  border-color: var(--brand);
+  box-shadow: 4px 4px 0 var(--brand);
+}
+
+.sketch-lift:hover {
+  border-color: var(--sketch-line-hover);
+  box-shadow: 5px 5px 0 var(--sketch-shadow);
+  transform: translateY(-2px);
+}
+
+.sketch-panel.is-brand.sketch-lift:hover {
+  border-color: var(--brand);
+  box-shadow: 5px 5px 0 color-mix(in oklab, var(--brand) 30%, var(--background));
+}
+
+/* Sticker buttons: the footer's pill buttons, shared with every call to action. */
+.sketch-btn {
+  border: 2px solid var(--sketch-ink);
+  box-shadow: 0 3px 0 var(--sketch-ink);
+  transition:
+    transform 0.18s cubic-bezier(0.3, 1.4, 0.5, 1),
+    box-shadow 0.18s cubic-bezier(0.3, 1.4, 0.5, 1),
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.sketch-btn:hover:not(:disabled) {
+  opacity: 1;
+  transform: translateY(-2px) rotate(-1.2deg);
+  box-shadow: 0 5px 0 var(--sketch-ink);
+}
+
+.sketch-btn:active:not(:disabled) {
+  transform: translateY(2px) rotate(0deg);
+  box-shadow: 0 1px 0 var(--sketch-ink);
+  transition-duration: 0.06s;
+}
+
+.sketch-btn:disabled {
+  box-shadow: 0 3px 0 var(--sketch-shadow);
+}
+
+.sketch-btn-ink {
+  border-color: var(--sketch-ink);
+  background-color: var(--foreground);
+  color: var(--background);
+  box-shadow: 0 3px 0 var(--brand);
+}
+
+.sketch-btn-ink:hover:not(:disabled) {
+  box-shadow: 0 5px 0 var(--brand);
+}
+
+.sketch-btn-ink:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--brand);
+}
+
+.sketch-btn-brand {
+  border-color: var(--sketch-ink);
+  background-color: var(--brand);
+  color: var(--brand-foreground);
+  box-shadow: 0 3px 0 var(--sketch-ink);
+}
+
+.sketch-btn-paper {
+  border-color: var(--sketch-ink);
+  background-color: var(--card);
+  color: var(--foreground);
+}
+
+/* Hand-drawn squiggle underline on hover for quiet text links. */
+.sketch-link {
+  text-decoration-line: underline;
+  text-decoration-style: wavy;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1.8px;
+  text-underline-offset: 5px;
+  transition:
+    color 0.2s ease,
+    text-decoration-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.sketch-link:hover,
+.sketch-link:focus-visible {
+  opacity: 1;
+  color: var(--brand);
+  text-decoration-color: var(--brand);
+}
+
+/* Sketchbook input fields: 2px ink outline with a short hard shadow. */
+.sketch-field {
+  border: 2px solid var(--sketch-line-hover);
+  background-color: var(--card);
+  box-shadow: 0 3px 0 var(--sketch-shadow);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.sketch-field:focus,
+.sketch-field:focus-visible {
+  border-color: var(--sketch-ink);
+  box-shadow:
+    0 3px 0 var(--brand),
+    0 0 0 4px color-mix(in oklab, var(--brand) 16%, transparent);
+  outline: none;
+}
+
+.sketch-field.sketch-field-error,
+.sketch-field[aria-invalid="true"] {
+  border-color: var(--destructive);
+  box-shadow: 0 3px 0 color-mix(in oklab, var(--destructive) 55%, transparent);
+}
+
+/* An errored field still shows focus with a soft destructive halo. */
+.sketch-field.sketch-field-error:focus,
+.sketch-field.sketch-field-error:focus-visible,
+.sketch-field[aria-invalid="true"]:focus,
+.sketch-field[aria-invalid="true"]:focus-visible {
+  border-color: var(--destructive);
+  box-shadow:
+    0 3px 0 color-mix(in oklab, var(--destructive) 65%, transparent),
+    0 0 0 4px color-mix(in oklab, var(--destructive) 18%, transparent);
+  outline: none;
+}
+
+/* Selectable paper cards: Submit collections, pricing and vote rows. */
+.sketch-option {
+  border: 1.5px solid var(--sketch-line-strong);
+  background-color: var(--card);
+  box-shadow: 0 2px 0 var(--sketch-shadow);
+  transition:
+    transform 0.18s cubic-bezier(0.3, 1.4, 0.5, 1),
+    box-shadow 0.18s cubic-bezier(0.3, 1.4, 0.5, 1),
+    border-color 0.18s ease,
+    background-color 0.18s ease;
+}
+
+.sketch-option:hover {
+  border-color: var(--sketch-line-hover);
+  box-shadow: 0 3px 0 var(--sketch-shadow);
+}
+
+.sketch-option[aria-pressed="true"],
+.sketch-option.is-selected {
+  border-color: var(--brand);
+  background-color: color-mix(in oklab, var(--brand) 9%, var(--card));
+  box-shadow: 0 3px 0 color-mix(in oklab, var(--brand) 55%, var(--background));
+}
+
+/* Keyboard focus keeps the footer's dashed-ink sticker outline. These rules
+   are unlayered because the hard shadows above replace Tailwind ring utilities. */
+.sketch-btn:focus-visible,
+.sketch-panel:focus-visible,
+.sketch-lift:focus-visible,
+.sketch-option:focus-visible {
+  outline: 2px dashed var(--sketch-ink);
+  outline-offset: 3px;
+}
+
+.sketch-link:focus-visible {
+  outline: 2px dashed var(--sketch-ink);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* The floating top nav reads as a sticker cut from the same sketchbook. */
+.sketch-nav {
+  border: 2px solid color-mix(in oklab, var(--foreground) 82%, var(--background));
+  box-shadow: 0 4px 0 var(--sketch-shadow);
+}
+
 /* Discover hero glow: layered warm light behind the editorial header. */
 .hero-glow {
   position: absolute;
@@ -397,6 +614,13 @@
   .hero-glow,
   .hero-glow::after {
     animation: none;
+  }
+
+  .sketch-lift:hover,
+  .sketch-btn:hover:not(:disabled),
+  .sketch-btn:active:not(:disabled),
+  .sketch-option:hover {
+    transform: none;
   }
 
   .launch-marquee-toggle {

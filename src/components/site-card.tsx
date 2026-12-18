@@ -83,7 +83,7 @@ export function SiteCover({ site, host }: { site: DirectorySite; host: string })
   return (
     <div
       aria-hidden="true"
-      className="relative aspect-[16/9] overflow-hidden rounded-[10px] border border-border/70 bg-muted/45"
+      className="relative aspect-[16/9] overflow-hidden rounded-[10px] border border-border/80 bg-muted/45"
     >
       <SiteCoverFallback
         site={site}
@@ -132,18 +132,14 @@ export const SiteCard = memo(function SiteCard({
   return (
     <article
       className={cn(
-        "group/card relative flex h-full w-full min-w-0 flex-col rounded-xl border border-border bg-card p-1.5 shadow-[0_1px_2px_rgba(28,25,23,0.03)] transition-[border-color,box-shadow] duration-200 ease-out hover:border-foreground/20 hover:shadow-[0_10px_24px_-20px_rgba(28,25,23,0.35)] dark:shadow-none dark:hover:shadow-none",
+        "group/card sketch-panel sketch-lift relative flex h-full w-full min-w-0 flex-col rounded-xl bg-card p-1.5",
         className,
       )}
     >
       <div className="relative">
         <SiteCover site={site} host={host} />
         <div className="absolute right-1.5 top-1.5 z-10 flex items-center gap-1">
-          <VoteButton
-            site={site}
-            preview={preview}
-            className="h-8 rounded-lg px-2 text-[11px] shadow-none"
-          />
+          <VoteButton site={site} preview={preview} className="h-8 rounded-lg px-2 text-[11px]" />
           {isLiveLink ? (
             <CopyLinkButton
               url={site.url}
@@ -160,7 +156,7 @@ export const SiteCard = memo(function SiteCard({
             name={site.name || "Your site"}
             url={site.url}
             fetchFavicon={!preview || Boolean(site.url)}
-            className="size-9 rounded-lg border border-border/80 bg-white"
+            className="size-9 rounded-lg border border-border/80 bg-white transition-transform duration-200 motion-safe:group-hover/card:-rotate-3"
             imageClassName="size-5 rounded-[3px]"
             initialClassName={cn("text-sm", visual?.iconClass ?? FALLBACK_VISUAL.iconClass)}
           />
@@ -231,7 +227,7 @@ export const SiteCard = memo(function SiteCard({
 
         <div className="min-h-3 flex-1" />
 
-        <div className="flex items-center justify-between gap-2 border-t border-border/70 pt-2">
+        <div className="flex items-center justify-between gap-2 border-t border-dashed border-border pt-2">
           <span
             className="inline-flex min-w-0 items-center gap-1.5 text-[11px] font-medium text-muted-foreground"
             title={

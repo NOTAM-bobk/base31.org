@@ -64,7 +64,7 @@ export function CopyLinkButton({
         timer.current = window.setTimeout(() => setCopied(false), 1600);
       }}
       className={cn(
-        "relative z-10 inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-background text-muted-foreground transition-[color,background-color,border-color,transform] duration-150 hover:border-brand-border hover:bg-brand-soft hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card motion-safe:active:scale-95",
+        "relative z-10 inline-flex size-10 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-foreground/75 bg-background text-foreground shadow-[0_2px_0_var(--sketch-shadow)] transition-[color,background-color,border-color,box-shadow,transform] duration-150 motion-safe:hover:-translate-y-0.5 hover:border-foreground hover:bg-brand-soft hover:text-brand hover:shadow-[0_3px_0_var(--sketch-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card motion-safe:active:translate-y-px",
         className,
       )}
     >

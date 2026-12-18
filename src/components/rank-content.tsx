@@ -13,6 +13,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 import { categoryVisuals } from "@/components/category-visuals";
 import { SiteFavicon } from "@/components/site-favicon";
+import { SketchSquiggle } from "@/components/sketch-marks";
 import { VoteButton, type VoteChange } from "@/components/vote-button";
 import { getCategoriesForSite } from "@/data/categories";
 import { rankSites, type RankedSite } from "@/data/rank";
@@ -72,7 +73,7 @@ function MovementBadge({ movement, periodLabel }: { movement: number; periodLabe
 function ClosedWeekVotes({ votes, name }: { votes: number; name: string }) {
   return (
     <span
-      className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-border bg-background px-2.5 text-xs font-semibold tabular-nums text-muted-foreground"
+      className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border-[1.5px] border-dashed border-foreground/40 bg-card px-2.5 text-xs font-semibold tabular-nums text-muted-foreground"
       title="Final total for this week"
     >
       <ArrowUp className="size-3.5" strokeWidth={2.4} aria-hidden="true" />
@@ -109,10 +110,8 @@ function RankRow({
       layout={animateLayout ? "position" : false}
       transition={{ layout: { duration: 0.38, ease: EASE } }}
       className={cn(
-        "group relative flex items-center gap-3 rounded-2xl border bg-card p-3 transition-[border-color,box-shadow] duration-200 sm:gap-4 sm:p-4",
-        isPodium
-          ? "border-brand-border/70 shadow-[0_1px_0_0_rgba(255,255,255,0.8)_inset,0_18px_40px_-30px_rgba(220,38,38,0.3)]"
-          : "border-border/80 hover:border-foreground/15",
+        "sketch-panel group relative flex items-center gap-3 rounded-2xl bg-card p-3 sm:gap-4 sm:p-4",
+        isPodium && "is-brand",
       )}
     >
       <div className="flex w-8 shrink-0 flex-col items-center gap-1 sm:w-10">
@@ -130,7 +129,7 @@ function RankRow({
       <SiteFavicon
         name={site.name}
         url={site.url}
-        className="hidden size-11 rounded-[13px] border border-border bg-white shadow-[0_6px_14px_-8px_rgba(21,19,30,0.35)] sm:flex"
+        className="hidden size-11 rounded-[13px] border border-border bg-white transition-transform duration-200 motion-safe:group-hover:-rotate-3 sm:flex"
         imageClassName="size-6 rounded-[4px]"
         initialClassName={cn("text-lg", visual?.iconClass ?? "text-brand")}
       />
@@ -274,6 +273,7 @@ export function RankContent() {
             <h1 className="font-display text-5xl font-semibold leading-[0.95] tracking-[-0.05em] text-foreground sm:text-6xl">
               Rank
             </h1>
+            <SketchSquiggle className="mt-4 h-3 w-32 text-brand" />
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
               The sites people keep coming back to, ranked in 7-day windows since launch. Vote for
               your favorites — this week&apos;s board moves the moment you do.
@@ -281,7 +281,7 @@ export function RankContent() {
           </div>
 
           {topSite ? (
-            <div className="hidden shrink-0 items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 shadow-[0_12px_30px_-24px_rgba(21,19,30,0.5)] sm:flex">
+            <div className="sketch-panel hidden shrink-0 items-center gap-3 rounded-2xl bg-card px-4 py-3 sm:flex">
               <span className="flex size-9 items-center justify-center rounded-xl bg-brand-soft text-brand">
                 <Trophy className="size-4" strokeWidth={2} aria-hidden="true" />
               </span>
@@ -320,14 +320,14 @@ export function RankContent() {
 
       <section
         aria-label="Week selector"
-        className="mb-5 flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-2.5 shadow-[0_14px_34px_-30px_rgba(21,19,30,0.55)] sm:p-3"
+        className="sketch-panel mb-5 flex items-center justify-between gap-3 rounded-2xl bg-card p-2.5 sm:p-3"
       >
         <button
           type="button"
           aria-label="Previous week"
           disabled={week <= 0}
           onClick={() => changeWeek(week - 1)}
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-background text-foreground transition-colors hover:border-brand-border hover:bg-brand-soft hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-border disabled:hover:bg-background disabled:hover:text-foreground"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-foreground/70 bg-card text-foreground shadow-[0_2px_0_var(--sketch-shadow)] transition-[transform,box-shadow,border-color,background-color,color] duration-150 motion-safe:hover:-translate-y-0.5 hover:border-foreground hover:bg-brand-soft hover:text-brand hover:shadow-[0_3px_0_var(--sketch-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:cursor-not-allowed disabled:opacity-35 disabled:shadow-none disabled:hover:translate-y-0 disabled:hover:border-foreground/70 disabled:hover:bg-card disabled:hover:text-foreground"
         >
           <ChevronLeft className="size-5" strokeWidth={2.2} aria-hidden="true" />
         </button>
@@ -362,13 +362,13 @@ export function RankContent() {
           aria-label="Next week"
           disabled={week >= currentWeek}
           onClick={() => changeWeek(week + 1)}
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-background text-foreground transition-colors hover:border-brand-border hover:bg-brand-soft hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-border disabled:hover:bg-background disabled:hover:text-foreground"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-foreground/70 bg-card text-foreground shadow-[0_2px_0_var(--sketch-shadow)] transition-[transform,box-shadow,border-color,background-color,color] duration-150 motion-safe:hover:-translate-y-0.5 hover:border-foreground hover:bg-brand-soft hover:text-brand hover:shadow-[0_3px_0_var(--sketch-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:cursor-not-allowed disabled:opacity-35 disabled:shadow-none disabled:hover:translate-y-0 disabled:hover:border-foreground/70 disabled:hover:bg-card disabled:hover:text-foreground"
         >
           <ChevronRight className="size-5" strokeWidth={2.2} aria-hidden="true" />
         </button>
       </section>
 
-      <div className="mb-3 flex items-center justify-between gap-4 border-b border-border pb-3 text-xs font-medium text-muted-foreground">
+      <div className="mb-3 flex items-center justify-between gap-4 border-b border-dashed border-border pb-3 text-xs font-medium text-muted-foreground">
         <span>{isCurrentWeek ? "This week's standings" : `Week ${week + 1} standings`}</span>
         <span>
           {ranked.length} {ranked.length === 1 ? "site" : "sites"}
@@ -376,7 +376,7 @@ export function RankContent() {
       </div>
 
       {weekVoteTotal === 0 ? (
-        <p className="mb-4 rounded-xl border border-dashed border-border bg-muted/30 px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground">
+        <p className="mb-4 rounded-xl border-2 border-dashed border-foreground/20 bg-card px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground">
           {isCurrentWeek
             ? "No votes yet this week. Be the first to move the board."
             : "No votes were recorded in this 7-day window. The list follows the base31.org order."}
@@ -405,7 +405,7 @@ export function RankContent() {
           <button
             type="button"
             onClick={() => setShowAll((value) => !value)}
-            className="inline-flex h-11 items-center justify-center rounded-full border border-border bg-card px-5 text-sm font-medium text-foreground transition-colors hover:border-foreground/20 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            className="sketch-btn sketch-btn-paper inline-flex h-11 items-center justify-center rounded-full px-5 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             {showAll ? "Show top 30" : `Show all ${ranked.length} sites`}
           </button>

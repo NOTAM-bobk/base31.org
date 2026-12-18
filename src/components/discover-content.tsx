@@ -5,6 +5,7 @@ import { categoryVisuals } from "@/components/category-visuals";
 import { SiteCard } from "@/components/site-card";
 import { SiteDirectory } from "@/components/site-directory";
 import { SiteFavicon } from "@/components/site-favicon";
+import { SketchSquiggle } from "@/components/sketch-marks";
 import { SwipeCarousel } from "@/components/swipe-carousel";
 import { blogPosts, formatBlogDate, type BlogPost } from "@/data/blog";
 import {
@@ -77,12 +78,15 @@ function SectionHeading({
 }) {
   return (
     <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-      <h2
-        id={id}
-        className="font-display text-[1.5rem] font-semibold leading-none tracking-[-0.04em] text-foreground sm:text-[1.85rem]"
-      >
-        {title}
-      </h2>
+      <div className="min-w-0">
+        <h2
+          id={id}
+          className="font-display text-[1.5rem] font-semibold leading-none tracking-[-0.04em] text-foreground sm:text-[1.85rem]"
+        >
+          {title}
+        </h2>
+        <SketchSquiggle className="mt-2 w-14 text-brand" />
+      </div>
       {children}
     </div>
   );
@@ -102,7 +106,7 @@ function SiteCarousel({ label, sites: carouselSites }: { label: string; sites: D
 
 function SiteRow({ title, sites: rowSites }: { title: string; sites: DirectorySite[] }) {
   return (
-    <section aria-label={title} className="border-t border-border py-7 sm:py-8">
+    <section aria-label={title} className="sketch-rule py-7 sm:py-8">
       <SectionHeading title={title} />
       <SiteCarousel label={title} sites={rowSites} />
     </section>
@@ -114,7 +118,7 @@ function NewAndNoteworthy({ sites: rowSites }: { sites: DirectorySite[] }) {
     <section
       id="new-and-noteworthy"
       aria-label="New, and noteworthy"
-      className="scroll-mt-24 border-t border-border py-7 sm:py-8"
+      className="scroll-mt-24 sketch-rule py-7 sm:py-8"
     >
       <SectionHeading title="New, and noteworthy" />
       <SiteCarousel label="New, and noteworthy" sites={rowSites} />
@@ -157,7 +161,10 @@ function TopTenItem({ site, rank }: { site: DirectorySite; rank: number }) {
       <span className="sr-only">Rank {rank}:</span>
       <div className="mb-1.5 flex items-baseline gap-2.5">
         <RankNumeral rank={rank} />
-        <span aria-hidden="true" className="h-px min-w-4 flex-1 bg-border" />
+        <span
+          aria-hidden="true"
+          className="min-w-4 flex-1 border-t-[1.5px] border-dashed border-border"
+        />
       </div>
       <div className="min-w-0 flex-1">
         <SiteCard site={site} />
@@ -171,7 +178,7 @@ function TopTen({ sites: rowSites }: { sites: DirectorySite[] }) {
     <section
       id="top-ten"
       aria-label="Top 10 today"
-      className="scroll-mt-24 border-t border-border py-7 sm:py-8"
+      className="scroll-mt-24 sketch-rule py-7 sm:py-8"
     >
       <SectionHeading title="Top 10 today">
         <div className="flex items-center gap-3">
@@ -214,13 +221,13 @@ function Categories({
     <section
       id="browse-categories"
       aria-labelledby="categories-heading"
-      className="scroll-mt-24 border-t border-border py-7 sm:py-8"
+      className="scroll-mt-24 sketch-rule py-7 sm:py-8"
     >
       <SectionHeading id="categories-heading" title="Categories">
         <button
           type="button"
           onClick={onOpenCategories}
-          className="group inline-flex shrink-0 items-center gap-0.5 rounded-sm text-xs font-medium text-muted-foreground transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-sm"
+          className="sketch-link group inline-flex shrink-0 items-center gap-0.5 rounded-sm text-xs font-medium text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-sm"
         >
           All categories
           <ChevronRight
@@ -246,7 +253,7 @@ function Categories({
               aria-label={group}
               className="w-[78vw] max-w-[18rem] shrink-0 snap-start rounded-xl border border-border bg-card p-3.5 md:w-auto md:max-w-none md:rounded-none md:border-0 md:bg-transparent md:p-0"
             >
-              <div className="flex items-baseline justify-between border-b border-border pb-2">
+              <div className="flex items-baseline justify-between border-b border-dashed border-border pb-2">
                 <h3 className="text-[13px] font-semibold text-foreground">{group}</h3>
                 <span className="text-[11px] tabular-nums text-muted-foreground">
                   {groupCount} listings
@@ -257,7 +264,10 @@ function Categories({
                   const visual = categoryVisuals[category.slug];
                   const Icon = visual.icon;
                   return (
-                    <li key={category.slug} className="border-b border-border/60 last:border-0">
+                    <li
+                      key={category.slug}
+                      className="border-b border-dashed border-border/80 last:border-0"
+                    >
                       <Link
                         to="/categories/$slug"
                         params={{ slug: category.slug }}
@@ -292,7 +302,7 @@ function PromisingDirectories({ sites: rowSites }: { sites: DirectorySite[] }) {
     <section
       id="promising-directories"
       aria-label="Promising directories"
-      className="scroll-mt-24 border-t border-border py-7 sm:py-8"
+      className="scroll-mt-24 sketch-rule py-7 sm:py-8"
     >
       <SectionHeading title="Promising directories" />
       <SiteCarousel label="Promising directories" sites={rowSites} />
@@ -307,9 +317,9 @@ export function SponsorSpot() {
     <section
       id="sponsor-spot"
       aria-labelledby="sponsor-spot-heading"
-      className="scroll-mt-24 border-t border-border py-7 sm:py-8"
+      className="scroll-mt-24 sketch-rule py-7 sm:py-8"
     >
-      <div className="relative isolate overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-[0_1px_2px_rgba(28,25,23,0.03)] sm:p-8">
+      <div className="sketch-panel relative isolate overflow-hidden rounded-2xl bg-card p-6 sm:p-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-16 -top-24 -z-10 size-72 rounded-full bg-brand-soft blur-3xl"
@@ -358,7 +368,7 @@ export function SponsorSpot() {
                 href={sponsor.url}
                 target="_blank"
                 rel="noopener noreferrer sponsored"
-                className="group inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-foreground px-5 text-sm font-semibold text-background transition-opacity duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card motion-safe:active:scale-95"
+                className="sketch-btn sketch-btn-ink group inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card"
               >
                 {sponsor.ctaLabel ?? `Visit ${sponsor.name}`}
                 <ArrowUpRight
@@ -371,7 +381,7 @@ export function SponsorSpot() {
               <>
                 <a
                   href={`mailto:${LEGAL_CONTACT_EMAIL}?subject=${encodeURIComponent("Sponsor spot on base31.org")}`}
-                  className="group inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-foreground px-5 text-sm font-semibold text-background transition-opacity duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card motion-safe:active:scale-95"
+                  className="sketch-btn sketch-btn-ink group inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card"
                 >
                   Ask about this spot
                   <ArrowUpRight
@@ -398,13 +408,13 @@ function PlayInBrowser({ sites: rowSites }: { sites: DirectorySite[] }) {
     <section
       id="play-in-your-browser"
       aria-label="Play in your browser"
-      className="scroll-mt-24 border-t border-border py-7 sm:py-8"
+      className="scroll-mt-24 sketch-rule py-7 sm:py-8"
     >
       <SectionHeading title="Play in your browser">
         <Link
           to="/"
           search={{ tab: 3 }}
-          className="group inline-flex shrink-0 items-center gap-0.5 rounded-sm text-xs font-medium text-muted-foreground transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-sm"
+          className="sketch-link group inline-flex shrink-0 items-center gap-0.5 rounded-sm text-xs font-medium text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-sm"
         >
           Open Games
           <ChevronRight
@@ -431,13 +441,13 @@ function ToolsForMakers({
     <section
       id="tools-for-makers"
       aria-label="Tools for makers"
-      className="scroll-mt-24 border-t border-border py-7 sm:py-8"
+      className="scroll-mt-24 sketch-rule py-7 sm:py-8"
     >
       <SectionHeading title="Tools for makers">
         <button
           type="button"
           onClick={onOpenCategories}
-          className="group inline-flex shrink-0 items-center gap-0.5 rounded-sm text-xs font-medium text-muted-foreground transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-sm"
+          className="sketch-link group inline-flex shrink-0 items-center gap-0.5 rounded-sm text-xs font-medium text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-sm"
         >
           Browse categories
           <ChevronRight
@@ -458,12 +468,12 @@ function FromTheBlog({ posts }: { posts: BlogPost[] }) {
     <section
       id="from-the-blog"
       aria-label="From the blog"
-      className="scroll-mt-24 border-t border-border py-7 sm:py-8"
+      className="scroll-mt-24 sketch-rule py-7 sm:py-8"
     >
       <SectionHeading title="From the blog">
         <Link
           to="/blog"
-          className="group inline-flex shrink-0 items-center gap-0.5 rounded-sm text-xs font-medium text-muted-foreground transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-sm"
+          className="sketch-link group inline-flex shrink-0 items-center gap-0.5 rounded-sm text-xs font-medium text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-sm"
         >
           All posts
           <ChevronRight
@@ -479,7 +489,7 @@ function FromTheBlog({ posts }: { posts: BlogPost[] }) {
             key={post.slug}
             to="/blog/$slug"
             params={{ slug: post.slug }}
-            className="group flex h-full flex-col rounded-xl border border-border bg-card p-4 transition-[border-color,box-shadow] duration-200 ease-out hover:border-foreground/20 hover:shadow-[0_10px_24px_-20px_rgba(28,25,23,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background dark:shadow-none dark:hover:shadow-none"
+            className="sketch-panel sketch-lift group flex h-full flex-col rounded-xl bg-card p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             <span className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
               <span className="size-1.5 shrink-0 rounded-full bg-brand" aria-hidden="true" />
@@ -491,7 +501,7 @@ function FromTheBlog({ posts }: { posts: BlogPost[] }) {
             <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
               {post.excerpt}
             </p>
-            <span className="mt-auto flex items-center justify-between gap-3 border-t border-border/70 pt-3 text-[11px] text-muted-foreground">
+            <span className="mt-auto flex items-center justify-between gap-3 border-t border-dashed border-border pt-3 text-[11px] text-muted-foreground">
               <span className="inline-flex items-center gap-1">
                 <Clock className="size-3" strokeWidth={1.9} aria-hidden="true" />
                 {post.readingMinutes} min read
@@ -563,6 +573,7 @@ export function DiscoverContent({
             <h1 className="mt-3 max-w-3xl text-balance font-display text-[2.65rem] font-semibold leading-[0.97] tracking-[-0.05em] text-foreground min-[420px]:text-[3.25rem] sm:text-6xl lg:text-[4.5rem]">
               Find the Undiscovered
             </h1>
+            <SketchSquiggle className="mt-5 h-3 w-44 text-brand sm:w-56" />
             <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">
               A hand-picked index of fresh corners of the web. Find something new, or put your own
               site on the map.
@@ -570,7 +581,7 @@ export function DiscoverContent({
             <div className="mt-6 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
               <Link
                 to="/submit"
-                className="group inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-semibold text-background transition-opacity duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:active:scale-95"
+                className="sketch-btn sketch-btn-ink group inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 Submit your site
                 <ArrowUpRight
@@ -581,7 +592,7 @@ export function DiscoverContent({
               </Link>
               <ul
                 aria-label="Submission benefits"
-                className="flex flex-col items-start gap-1.5 text-left sm:border-l sm:border-border sm:pl-6"
+                className="flex flex-col items-start gap-1.5 text-left sm:border-l-[1.5px] sm:border-dashed sm:border-border sm:pl-6"
               >
                 {submissionPerks.map((perk) => (
                   <li
@@ -602,21 +613,24 @@ export function DiscoverContent({
 
           <aside
             aria-label="Top of the index"
-            className="hidden border-l border-border pl-7 lg:block"
+            className="sketch-panel hidden rounded-2xl bg-card p-5 lg:block"
           >
             <div className="flex items-baseline justify-between gap-3">
               <h2 className="text-sm font-semibold text-foreground">Top of the index</h2>
               <Link
                 to="/"
                 search={{ tab: 1 }}
-                className="rounded-sm text-xs font-medium text-muted-foreground transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="sketch-link rounded-sm text-xs font-medium text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 Full ranking
               </Link>
             </div>
             <ol className="mt-2">
               {topRanked.slice(0, 4).map((entry, index) => (
-                <li key={entry.site.url} className="border-b border-border/70 last:border-b-0">
+                <li
+                  key={entry.site.url}
+                  className="border-b border-dashed border-border last:border-b-0"
+                >
                   <a
                     href={entry.site.url}
                     target="_blank"

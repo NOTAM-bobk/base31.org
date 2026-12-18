@@ -56,7 +56,7 @@ function MenuRow({
     <>
       <span
         aria-hidden="true"
-        className="flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-border bg-card text-foreground transition-colors duration-150 group-hover:border-brand-border group-hover:bg-brand-soft group-hover:text-brand"
+        className="flex size-9 shrink-0 items-center justify-center rounded-[10px] border-[1.5px] border-foreground/25 bg-card text-foreground transition-colors duration-150 group-hover:border-foreground group-hover:bg-brand-soft group-hover:text-brand"
       >
         <Icon className="size-[18px]" strokeWidth={1.9} aria-hidden="true" />
       </span>
@@ -165,7 +165,7 @@ export function TopNavBar({
       <nav
         aria-label="Top Navigation"
         className={cn(
-          "nav-pop-in fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-30 mx-auto flex h-14 w-fit max-w-[calc(100vw-1.5rem)] items-center space-x-0.5 rounded-full border border-border bg-card p-1.5 shadow-md sm:top-4 sm:h-[52px] sm:space-x-1 sm:p-2",
+          "nav-pop-in sketch-nav fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-30 mx-auto flex h-14 w-fit max-w-[calc(100vw-1.5rem)] items-center space-x-0.5 rounded-full bg-card p-1.5 sm:top-4 sm:h-[52px] sm:space-x-1 sm:p-2",
           className,
         )}
       >
@@ -186,7 +186,9 @@ export function TopNavBar({
               }}
               className={cn(
                 "relative flex h-11 min-w-[38px] items-center justify-center gap-0 rounded-full px-2 py-2 transition-[color,background-color,transform,scale] duration-200 motion-safe:active:scale-95 sm:h-10 sm:min-w-[44px] sm:px-3 [&_svg]:size-[21px] sm:[&_svg]:size-[22px]",
-                isActive ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted",
+                isActive
+                  ? "bg-foreground text-background shadow-[0_2px_0_var(--brand)]"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
               )}
             >
               <Icon
@@ -243,7 +245,9 @@ export function TopNavBar({
           onClick={handleOpenMenu}
           className={cn(
             "relative flex h-11 min-w-[38px] items-center justify-center rounded-full px-2 py-2 transition-[color,background-color,transform,scale] duration-200 motion-safe:active:scale-95 sm:h-10 sm:min-w-[44px] sm:px-3 [&_svg]:size-[21px] sm:[&_svg]:size-[22px]",
-            menuOpen ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted",
+            menuOpen
+              ? "bg-brand-soft text-brand"
+              : "text-muted-foreground hover:bg-muted hover:text-foreground",
           )}
         >
           <Menu
@@ -267,14 +271,14 @@ export function TopNavBar({
           }}
           className="flex w-[82vw] max-w-[21rem] flex-col gap-0 border-l border-border bg-background p-0 shadow-2xl"
         >
-          <SheetHeader className="flex flex-row items-center justify-between gap-3 space-y-0 border-b border-border px-4 py-3.5 text-left">
+          <SheetHeader className="flex flex-row items-center justify-between gap-3 space-y-0 border-b-[1.5px] border-dashed border-border px-4 py-3.5 text-left">
             <div className="flex min-w-0 items-center gap-3">
               <img
                 src="/icon.svg"
                 alt=""
                 width={36}
                 height={36}
-                className="size-9 shrink-0 rounded-[11px]"
+                className="size-10 shrink-0 rotate-[-6deg] rounded-full border-2 border-foreground/85 bg-card p-1.5"
               />
               <SheetTitle className="font-display text-xl font-semibold leading-none tracking-[-0.04em] text-foreground">
                 base31.org
@@ -320,7 +324,7 @@ export function TopNavBar({
               </ul>
             </nav>
 
-            <div className="mx-1 mt-5 border-t border-border pt-4">
+            <div className="mx-1 mt-5 border-t-[1.5px] border-dashed border-border pt-4">
               <ThemeChoices />
             </div>
           </div>

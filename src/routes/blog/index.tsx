@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight, Clock, Sparkles } from "lucide-react";
 import { blogAccents } from "@/components/blog-visuals";
 import { PageBreadcrumbs } from "@/components/page-breadcrumbs";
+import { SketchSquiggle } from "@/components/sketch-marks";
 import { blogPosts, formatBlogDate, type BlogPost } from "@/data/blog";
 import {
   absoluteUrl,
@@ -74,7 +75,7 @@ function FeaturedPost({ post }: { post: BlogPost }) {
     <Link
       to="/blog/$slug"
       params={{ slug: post.slug }}
-      className="group grid overflow-hidden rounded-[28px] border border-border bg-card shadow-[0_1px_0_0_rgba(255,255,255,0.8)_inset,0_24px_60px_-46px_rgba(21,19,30,0.55)] transition-[transform,border-color,box-shadow] duration-300 hover:border-brand-border/70 hover:shadow-[0_1px_0_0_rgba(255,255,255,0.8)_inset,0_30px_70px_-40px_rgba(220,38,38,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:hover:-translate-y-1 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]"
+      className="sketch-panel sketch-lift group grid overflow-hidden rounded-[28px] bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]"
     >
       <div
         aria-hidden="true"
@@ -131,7 +132,7 @@ function PostCard({ post }: { post: BlogPost }) {
     <Link
       to="/blog/$slug"
       params={{ slug: post.slug }}
-      className="group flex h-full flex-col rounded-[24px] border border-border bg-card p-6 transition-[transform,border-color,box-shadow] duration-300 hover:border-brand-border/70 hover:shadow-[0_22px_50px_-34px_rgba(220,38,38,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:hover:-translate-y-1"
+      className="sketch-panel sketch-lift group flex h-full flex-col rounded-[24px] bg-card p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span
@@ -175,10 +176,11 @@ function BlogPage() {
     <main className="mx-auto max-w-6xl px-6 pb-20 pt-24 sm:px-10 sm:pt-28">
       <PageBreadcrumbs items={[{ label: "Home", to: "/" }, { label: "Blog" }]} />
 
-      <header className="rise-in mt-6 border-b border-border pb-8 sm:mt-8">
+      <header className="rise-in sketch-rule-b mt-6 pb-8 sm:mt-8">
         <h1 className="font-display text-5xl font-semibold leading-[0.95] tracking-[-0.05em] text-foreground sm:text-6xl">
           Notes from base31.org
         </h1>
+        <SketchSquiggle className="mt-4 h-3 w-36 text-brand" />
         <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
           Short reads on curation, new collections, writing a listing people want to click, and the
           small corners of the web worth keeping.
@@ -193,12 +195,18 @@ function BlogPage() {
 
       {rest.length > 0 ? (
         <section aria-labelledby="more-posts-heading" className="mt-12">
-          <h2
-            id="more-posts-heading"
-            className="text-sm font-semibold tracking-[-0.01em] text-muted-foreground"
-          >
-            More posts
-          </h2>
+          <div className="flex items-center gap-3">
+            <h2
+              id="more-posts-heading"
+              className="font-display text-lg font-semibold tracking-[-0.02em] text-foreground sm:text-xl"
+            >
+              More posts
+            </h2>
+            <span
+              aria-hidden="true"
+              className="min-w-4 flex-1 border-t-[1.5px] border-dashed border-border"
+            />
+          </div>
           <div className="mt-4 grid gap-5 sm:grid-cols-2">
             {rest.map((post) => (
               <PostCard key={post.slug} post={post} />
@@ -207,7 +215,7 @@ function BlogPage() {
         </section>
       ) : null}
 
-      <section className="mt-14 flex flex-col items-start gap-5 rounded-[28px] border border-border bg-gradient-to-br from-brand-soft via-card to-card p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+      <section className="sketch-panel is-brand mt-14 flex flex-col items-start gap-5 rounded-[28px] bg-card p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
         <div>
           <h2 className="font-display text-2xl font-semibold tracking-[-0.035em] text-foreground sm:text-3xl">
             Made something small and useful?
@@ -219,7 +227,7 @@ function BlogPage() {
         </div>
         <Link
           to="/submit"
-          className="group inline-flex h-12 shrink-0 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-semibold text-background transition-[opacity,transform,scale] duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:active:scale-95"
+          className="sketch-btn sketch-btn-ink group inline-flex h-12 shrink-0 items-center gap-2 rounded-full px-6 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           Submit your site
           <ArrowUpRight

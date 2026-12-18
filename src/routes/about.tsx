@@ -11,6 +11,7 @@ import {
   Vote,
 } from "lucide-react";
 import { PageBreadcrumbs } from "@/components/page-breadcrumbs";
+import { SketchSquiggle } from "@/components/sketch-marks";
 import { LEGAL_CONTACT_EMAIL } from "@/data/legal";
 import {
   absoluteUrl,
@@ -87,7 +88,7 @@ function AboutPage() {
     <main className="mx-auto max-w-6xl px-6 pb-20 pt-24 sm:px-10 sm:pt-28">
       <PageBreadcrumbs items={[{ label: "Home", to: "/" }, { label: "About us" }]} />
 
-      <header className="rise-in mt-6 border-b border-border pb-10 sm:mt-8 sm:pb-12">
+      <header className="rise-in sketch-rule-b mt-6 pb-10 sm:mt-8 sm:pb-12">
         <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-brand">
           <span className="size-1.5 rounded-full bg-brand" aria-hidden="true" />
           About us
@@ -95,6 +96,7 @@ function AboutPage() {
         <h1 className="mt-4 max-w-4xl text-balance font-display text-5xl font-semibold leading-[0.93] tracking-[-0.05em] text-foreground sm:text-6xl lg:text-7xl">
           The web is still full of good corners.
         </h1>
+        <SketchSquiggle className="mt-5 h-3 w-44 text-brand sm:w-56" />
         <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
           base31.org is a hand-picked index of small, useful and genuinely interesting websites.
           Find your next favorite tab, back the sites you like, and put your own on the map.
@@ -149,11 +151,11 @@ function AboutPage() {
                 return (
                   <li
                     key={step.title}
-                    className="flex gap-4 rounded-2xl border border-border bg-card p-5 sm:gap-5 sm:p-6"
+                    className="sketch-panel flex gap-4 rounded-2xl bg-card p-5 sm:gap-5 sm:p-6"
                   >
                     <span
                       aria-hidden="true"
-                      className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-muted/40 text-foreground"
+                      className="flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-foreground/80 bg-card text-foreground"
                     >
                       <Icon className="size-5" strokeWidth={1.9} />
                     </span>
@@ -191,7 +193,7 @@ function AboutPage() {
               {CHECKS.map((item) => (
                 <li
                   key={item}
-                  className="flex items-start gap-2.5 rounded-2xl border border-border bg-card/70 px-4 py-3.5 text-sm leading-relaxed text-foreground/85"
+                  className="flex items-start gap-2.5 rounded-2xl border-[1.5px] border-dashed border-foreground/25 bg-card/70 px-4 py-3.5 text-sm leading-relaxed text-foreground/85"
                 >
                   <span
                     aria-hidden="true"
@@ -205,7 +207,7 @@ function AboutPage() {
             </ul>
             <Link
               to="/guidelines"
-              className="group mt-5 inline-flex items-center gap-1 rounded-md text-sm font-semibold text-brand underline-offset-4 transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="sketch-link group mt-5 inline-flex items-center gap-1 rounded-md text-sm font-semibold text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               Read the full community guidelines
               <ChevronRight
@@ -218,10 +220,7 @@ function AboutPage() {
         </div>
 
         <aside className="space-y-5 lg:sticky lg:top-24">
-          <nav
-            aria-labelledby="explore-heading"
-            className="rounded-2xl border border-border bg-card p-5"
-          >
+          <nav aria-labelledby="explore-heading" className="sketch-panel rounded-2xl bg-card p-5">
             <h2 id="explore-heading" className="text-sm font-semibold text-foreground">
               Start exploring
             </h2>
@@ -280,7 +279,7 @@ function AboutPage() {
             </ul>
           </nav>
 
-          <div className="rounded-[24px] border border-brand-border/70 bg-gradient-to-br from-brand-soft via-card to-card p-6">
+          <div className="sketch-panel is-brand rounded-[24px] bg-card p-6">
             <h2 className="font-display text-2xl font-semibold leading-[1.05] tracking-[-0.035em] text-foreground">
               Know a site that belongs here?
             </h2>
@@ -290,7 +289,7 @@ function AboutPage() {
             </p>
             <Link
               to="/submit"
-              className="group mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-semibold text-background transition-[opacity,transform,scale] duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:active:scale-95"
+              className="sketch-btn sketch-btn-ink group mt-5 inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               Submit a site
               <ArrowUpRight
@@ -301,7 +300,7 @@ function AboutPage() {
             </Link>
           </div>
 
-          <div className="rounded-2xl border border-border bg-muted/30 p-5">
+          <div className="rounded-2xl border-2 border-dashed border-foreground/20 bg-card p-5">
             <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
               <Mail className="size-4 text-brand" strokeWidth={1.9} aria-hidden="true" />
               Say hello
@@ -311,7 +310,7 @@ function AboutPage() {
             </p>
             <a
               href={`mailto:${LEGAL_CONTACT_EMAIL}`}
-              className="mt-2 inline-flex min-h-9 items-center rounded-md text-[13px] font-medium text-brand underline-offset-4 transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="sketch-link mt-2 inline-flex min-h-9 items-center rounded-md text-[13px] font-medium text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               {LEGAL_CONTACT_EMAIL}
             </a>

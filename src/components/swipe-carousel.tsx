@@ -350,7 +350,7 @@ export function SwipeCarousel<T>({
               aria-label={`Previous ${label}`}
               disabled={safeIndex <= 0}
               onClick={() => goTo(safeIndex - 1)}
-              className="inline-flex size-8 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors duration-150 hover:border-foreground/25 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-border disabled:hover:bg-card"
+              className="inline-flex size-8 items-center justify-center rounded-full border-[1.5px] border-foreground/70 bg-card text-foreground shadow-[0_2px_0_var(--sketch-shadow)] transition-[transform,box-shadow,border-color,background-color,color] duration-150 motion-safe:hover:-translate-y-0.5 hover:border-foreground hover:bg-brand-soft hover:text-brand hover:shadow-[0_3px_0_var(--sketch-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-35 disabled:shadow-none disabled:hover:translate-y-0 disabled:hover:border-foreground/70 disabled:hover:bg-card disabled:hover:text-foreground"
             >
               <ChevronLeft className="size-3.5" strokeWidth={2} aria-hidden="true" />
             </button>
@@ -359,7 +359,7 @@ export function SwipeCarousel<T>({
               aria-label={`Next ${label}`}
               disabled={safeIndex >= metrics.maxIndex}
               onClick={() => goTo(safeIndex + 1)}
-              className="inline-flex size-8 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors duration-150 hover:border-foreground/25 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-border disabled:hover:bg-card"
+              className="inline-flex size-8 items-center justify-center rounded-full border-[1.5px] border-foreground/70 bg-card text-foreground shadow-[0_2px_0_var(--sketch-shadow)] transition-[transform,box-shadow,border-color,background-color,color] duration-150 motion-safe:hover:-translate-y-0.5 hover:border-foreground hover:bg-brand-soft hover:text-brand hover:shadow-[0_3px_0_var(--sketch-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-35 disabled:shadow-none disabled:hover:translate-y-0 disabled:hover:border-foreground/70 disabled:hover:bg-card disabled:hover:text-foreground"
             >
               <ChevronRight className="size-3.5" strokeWidth={2} aria-hidden="true" />
             </button>

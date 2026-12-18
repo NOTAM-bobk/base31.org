@@ -18,6 +18,7 @@ import { categoryVisuals } from "@/components/category-visuals";
 import { PageBreadcrumbs } from "@/components/page-breadcrumbs";
 import { SiteBadgeEmbedCard } from "@/components/site-badge";
 import { SiteCard } from "@/components/site-card";
+import { SketchSquiggle } from "@/components/sketch-marks";
 import { VoteButton } from "@/components/vote-button";
 import { categories, getCategory, getCategoryForSite, type CategorySlug } from "@/data/categories";
 import { compareSites, type DirectorySite } from "@/data/rank";
@@ -113,10 +114,8 @@ function scrollToTop(reduced: boolean | null) {
 
 function fieldClass(hasError: boolean, extra?: string) {
   return cn(
-    "mt-2 h-12 w-full rounded-2xl border bg-background px-4 text-base font-medium text-foreground placeholder:font-normal placeholder:text-muted-foreground/70 transition-[border-color,box-shadow] duration-200 focus:outline-none sm:text-[15px]",
-    hasError
-      ? "border-rose-400 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10"
-      : "border-input focus:border-brand focus:ring-4 focus:ring-brand/10",
+    "sketch-field mt-2 h-12 w-full rounded-2xl border bg-background px-4 text-base font-medium text-foreground placeholder:font-normal placeholder:text-muted-foreground/70 sm:text-[15px]",
+    hasError && "sketch-field-error",
     extra,
   );
 }
@@ -138,14 +137,16 @@ function SubmitHeader() {
         to="/"
         className="inline-flex items-center gap-2 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-4 focus-visible:ring-offset-background"
       >
-        <img src="/icon.svg" alt="" className="size-7 rounded-[8px]" />
+        <span className="flex size-9 rotate-[-6deg] items-center justify-center rounded-full border-2 border-foreground/85 bg-card">
+          <img src="/icon.svg" alt="" className="size-5 rounded-[5px]" />
+        </span>
         <span className="font-display text-lg font-semibold tracking-[-0.035em] text-foreground">
           base31.org
         </span>
       </Link>
       <Link
         to="/"
-        className="inline-flex h-10 items-center gap-1.5 rounded-full border border-border bg-card px-4 text-sm font-medium text-muted-foreground transition-colors hover:border-foreground/15 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="sketch-btn sketch-btn-paper inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-medium text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         <ArrowLeft className="size-4" strokeWidth={1.9} aria-hidden="true" />
         Back to directory
@@ -182,9 +183,12 @@ function Stepper({ current, onGoBack }: { current: number; onGoBack: (index: num
                   className={cn(
                     "flex size-8 shrink-0 items-center justify-center rounded-full border text-xs font-semibold transition-[background-color,border-color,color,box-shadow] duration-200",
                     isComplete &&
-                      "border-brand bg-brand text-brand-foreground shadow-[0_8px_18px_-10px_var(--brand)]",
-                    isCurrent && "border-brand bg-card text-brand ring-4 ring-brand/10",
-                    !isComplete && !isCurrent && "border-border bg-card text-muted-foreground",
+                      "border-2 border-foreground bg-brand text-brand-foreground shadow-[0_2px_0_var(--foreground)]",
+                    isCurrent &&
+                      "border-2 border-foreground bg-card text-foreground ring-4 ring-brand/10",
+                    !isComplete &&
+                      !isCurrent &&
+                      "border-[1.5px] border-dashed border-foreground/40 bg-card text-muted-foreground",
                   )}
                 >
                   {isComplete ? (
@@ -206,8 +210,8 @@ function Stepper({ current, onGoBack }: { current: number; onGoBack: (index: num
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "mx-2 h-px min-w-3 flex-1 transition-colors duration-300 sm:mx-3",
-                    isComplete ? "bg-brand/50" : "bg-border",
+                    "mx-2 min-w-3 flex-1 border-t-[1.5px] border-dashed transition-colors duration-300 sm:mx-3",
+                    isComplete ? "border-brand" : "border-border",
                   )}
                 />
               ) : null}
@@ -246,12 +250,12 @@ function StepActions({
   nextLabel: string;
 }) {
   return (
-    <div className="mt-7 flex flex-col-reverse items-stretch gap-3 border-t border-border/70 pt-6 min-[420px]:flex-row min-[420px]:items-center min-[420px]:justify-between">
+    <div className="mt-7 flex flex-col-reverse items-stretch gap-3 border-t-[1.5px] border-dashed border-border pt-6 min-[420px]:flex-row min-[420px]:items-center min-[420px]:justify-between">
       {onBack ? (
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex h-12 items-center justify-center gap-1.5 rounded-full border border-border bg-background px-5 text-sm font-medium text-foreground transition-colors hover:border-foreground/20 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+          className="sketch-btn sketch-btn-paper inline-flex h-12 items-center justify-center gap-1.5 rounded-full px-5 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card"
         >
           <ArrowLeft className="size-4" strokeWidth={1.9} aria-hidden="true" />
           {backLabel}
@@ -261,7 +265,7 @@ function StepActions({
       )}
       <button
         type="submit"
-        className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-brand px-6 text-sm font-semibold text-brand-foreground shadow-[0_14px_28px_-14px_var(--brand)] transition-[background-color,transform,scale,box-shadow] duration-200 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card motion-safe:active:scale-[0.98]"
+        className="sketch-btn sketch-btn-brand group inline-flex h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold text-brand-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card"
       >
         {nextLabel}
         <ArrowRight
@@ -356,7 +360,7 @@ function SuccessView({
             initial={reducedMotion ? false : { scale: 0.7, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ type: "spring", stiffness: 320, damping: 20, delay: 0.05 }}
-            className="relative flex size-20 items-center justify-center rounded-full bg-emerald-500 text-white shadow-[0_20px_40px_-18px_rgba(16,185,129,0.7)]"
+            className="relative flex size-20 items-center justify-center rounded-full border-2 border-foreground bg-emerald-500 text-white shadow-[0_4px_0_var(--sketch-ink)]"
           >
             <Check className="size-9" strokeWidth={2.6} aria-hidden="true" />
           </motion.div>
@@ -368,6 +372,7 @@ function SuccessView({
         <h1 className="mt-2 text-balance font-display text-4xl font-semibold leading-[0.96] tracking-[-0.05em] text-foreground sm:text-5xl">
           Your site is in the directory.
         </h1>
+        <SketchSquiggle className="mx-auto mt-4 h-3 w-32 text-brand" />
         <p className="mx-auto mt-4 max-w-lg text-[15px] leading-relaxed text-muted-foreground">
           {submission.name} now sits at the top of Discover, in{" "}
           {categoryNames.length > 0 ? categoryNames.join(", ") : "its collection"}, and on Rank. It
@@ -380,7 +385,7 @@ function SuccessView({
         <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link
             to="/"
-            className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-foreground px-6 text-sm font-semibold text-background transition-[opacity,transform,scale] duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:active:scale-95"
+            className="sketch-btn sketch-btn-ink group inline-flex h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             View on Discover
             <ArrowUpRight
@@ -392,13 +397,13 @@ function SuccessView({
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex h-12 items-center justify-center rounded-full border border-border bg-card px-6 text-sm font-medium text-foreground transition-colors hover:border-foreground/20 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            className="sketch-btn sketch-btn-paper inline-flex h-12 items-center justify-center rounded-full px-6 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             Submit another site
           </button>
         </div>
 
-        <div className="mx-auto mt-12 max-w-sm rounded-[28px] border border-border/80 bg-gradient-to-b from-brand-soft/70 via-muted/30 to-background p-4 text-left sm:p-5">
+        <div className="sketch-panel mx-auto mt-12 max-w-sm rounded-[28px] bg-card p-4 text-left sm:p-5">
           <p className="mb-4 text-sm font-medium text-muted-foreground">Your new card</p>
           <SiteCard site={site} />
         </div>
@@ -769,6 +774,7 @@ export function SubmitContent() {
         <h1 className="mt-4 text-balance font-display text-4xl font-semibold leading-[0.96] tracking-[-0.05em] text-foreground sm:text-6xl">
           Put your site on the map.
         </h1>
+        <SketchSquiggle className="mt-4 h-3 w-36 text-brand" />
         <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">
           Paste the link, tell us what it is, add a few details, and back other sites before yours
           goes live. Four short steps, one nice listing.
@@ -779,7 +785,7 @@ export function SubmitContent() {
         <section aria-label="Submit a site" className="min-w-0">
           <Stepper current={step} onGoBack={goToStep} />
 
-          <div className="mt-4 rounded-[28px] border border-border bg-card p-5 shadow-[0_1px_0_0_rgba(255,255,255,0.8)_inset,0_24px_60px_-46px_rgba(21,19,30,0.55)] sm:mt-5 sm:p-7">
+          <div className="sketch-panel mt-4 rounded-[28px] bg-card p-5 sm:mt-5 sm:p-7">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div key={step} {...stepMotion}>
                 {step === 0 ? (
@@ -829,10 +835,8 @@ export function SubmitContent() {
                           aria-describedby={errors.url ? "site-url-error" : "site-url-help"}
                           autoFocus
                           className={cn(
-                            "h-14 w-full rounded-2xl border bg-background pl-12 pr-4 text-base font-medium text-foreground placeholder:font-normal placeholder:text-muted-foreground/70 transition-[border-color,box-shadow] duration-200 focus:outline-none",
-                            errors.url
-                              ? "border-rose-400 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10"
-                              : "border-input focus:border-brand focus:ring-4 focus:ring-brand/10",
+                            "sketch-field h-14 w-full rounded-2xl border bg-background pl-12 pr-4 text-base font-medium text-foreground placeholder:font-normal placeholder:text-muted-foreground/70",
+                            errors.url && "sketch-field-error",
                           )}
                         />
                       </div>
@@ -855,9 +859,9 @@ export function SubmitContent() {
                       ) : null}
                     </div>
 
-                    <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-border bg-muted/30 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                    <div className="mt-6 flex flex-col gap-3 rounded-2xl border-[1.5px] border-dashed border-foreground/25 bg-muted/30 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                       <div className="flex min-w-0 items-start gap-3">
-                        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-foreground">
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-foreground/45 bg-card text-foreground shadow-[0_2px_0_var(--sketch-shadow)]">
                           <Bot className="size-4" strokeWidth={2} aria-hidden="true" />
                         </span>
                         <div className="min-w-0">
@@ -875,7 +879,7 @@ export function SubmitContent() {
                         }
                         disabled={!normalizedUrl || prefillStatus === "loading"}
                         aria-busy={prefillStatus === "loading" || undefined}
-                        className="inline-flex h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-full border border-foreground bg-foreground px-4 text-sm font-semibold text-background transition-[opacity,transform,scale] duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:cursor-not-allowed disabled:opacity-60 motion-safe:active:scale-95 sm:w-auto"
+                        className="sketch-btn sketch-btn-ink inline-flex h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
                       >
                         {prefillStatus === "loading" ? (
                           <Loader2
@@ -917,7 +921,7 @@ export function SubmitContent() {
                       collections that fit best.
                     </p>
 
-                    <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-brand-border/70 bg-gradient-to-br from-brand-soft/70 via-card to-card p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                    <div className="sketch-panel is-brand mt-6 flex flex-col gap-3 rounded-2xl bg-brand-soft/50 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                       <div className="flex min-w-0 items-start gap-3">
                         <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand text-brand-foreground shadow-[0_10px_20px_-12px_var(--brand)]">
                           <Sparkles className="size-4" strokeWidth={2} aria-hidden="true" />
@@ -937,7 +941,7 @@ export function SubmitContent() {
                         onClick={() => void handlePrefill()}
                         disabled={prefillStatus === "loading" || !normalizedUrl}
                         aria-busy={prefillStatus === "loading" || undefined}
-                        className="inline-flex h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-full bg-foreground px-4 text-sm font-semibold text-background transition-[opacity,transform,scale] duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:cursor-wait disabled:opacity-60 motion-safe:active:scale-95 sm:w-auto"
+                        className="sketch-btn sketch-btn-ink inline-flex h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:cursor-wait disabled:opacity-60 sm:w-auto"
                       >
                         {prefillStatus === "loading" ? (
                           <Loader2
@@ -1046,10 +1050,8 @@ export function SubmitContent() {
                             errors.description ? "site-description-error" : "site-description-help"
                           }
                           className={cn(
-                            "mt-2 min-h-[7.25rem] w-full resize-y rounded-2xl border bg-background px-4 py-3 text-base leading-relaxed text-foreground placeholder:text-muted-foreground/70 transition-[border-color,box-shadow] duration-200 focus:outline-none sm:text-[15px]",
-                            errors.description
-                              ? "border-rose-400 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10"
-                              : "border-input focus:border-brand focus:ring-4 focus:ring-brand/10",
+                            "sketch-field mt-2 min-h-[7.25rem] w-full resize-y rounded-2xl border bg-background px-4 py-3 text-base leading-relaxed text-foreground placeholder:text-muted-foreground/70 sm:text-[15px]",
+                            errors.description && "sketch-field-error",
                           )}
                         />
                         {errors.description ? (
@@ -1133,10 +1135,7 @@ export function SubmitContent() {
                                 aria-pressed={selected}
                                 onClick={() => toggleCategory(item.slug)}
                                 className={cn(
-                                  "flex min-h-[3.4rem] items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left transition-[border-color,background-color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card",
-                                  selected
-                                    ? "border-brand bg-brand-soft/60"
-                                    : "border-border bg-background hover:border-foreground/20 hover:bg-muted/40",
+                                  "sketch-option flex min-h-[3.4rem] items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left",
                                 )}
                               >
                                 <span
@@ -1171,7 +1170,7 @@ export function SubmitContent() {
                                   </span>
                                 ) : (
                                   <span
-                                    className="size-5 shrink-0 rounded-md border border-border bg-background"
+                                    className="size-5 shrink-0 rounded-md border-[1.5px] border-foreground/45 bg-background"
                                     aria-hidden="true"
                                   />
                                 )}
@@ -1405,10 +1404,7 @@ export function SubmitContent() {
                                   clearError("pricing");
                                 }}
                                 className={cn(
-                                  "rounded-2xl border px-3 py-2.5 text-left transition-[border-color,background-color,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card",
-                                  selected
-                                    ? "border-brand bg-brand-soft ring-4 ring-brand/10"
-                                    : "border-border bg-background hover:border-brand-border/70 hover:bg-muted/40",
+                                  "sketch-option rounded-2xl border px-3 py-2.5 text-left",
                                 )}
                               >
                                 <span className="flex items-center justify-between gap-2">
@@ -1513,7 +1509,7 @@ export function SubmitContent() {
 
                     <section
                       aria-labelledby="support-heading"
-                      className="mt-6 rounded-2xl border border-border bg-background/60 p-4 sm:p-5"
+                      className="mt-6 rounded-2xl border-[1.5px] border-dashed border-foreground/25 bg-background/60 p-4 sm:p-5"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="min-w-0">
@@ -1606,7 +1602,7 @@ export function SubmitContent() {
                             return (
                               <li
                                 key={site.url}
-                                className="flex items-center gap-3 rounded-xl border border-border/80 bg-card px-3 py-2.5"
+                                className="sketch-option flex items-center gap-3 rounded-xl border px-3 py-2.5"
                               >
                                 <div className="min-w-0 flex-1">
                                   <p className="truncate text-sm font-semibold text-foreground">
@@ -1630,7 +1626,7 @@ export function SubmitContent() {
                     </section>
 
                     <h3 className="mt-6 text-sm font-semibold text-foreground">Review your card</h3>
-                    <dl className="mt-3 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-background/60">
+                    <dl className="sketch-panel mt-3 divide-y divide-dashed divide-border overflow-hidden rounded-2xl bg-background/60">
                       <ReviewRow label="Address">
                         <a
                           href={urlInput}
@@ -1755,7 +1751,7 @@ export function SubmitContent() {
                       </div>
                     ) : null}
 
-                    <p className="mt-4 flex items-start gap-2 rounded-2xl border border-border bg-muted/30 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+                    <p className="mt-4 flex items-start gap-2 rounded-2xl border-[1.5px] border-dashed border-foreground/25 bg-muted/30 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
                       <Info
                         className="mt-0.5 size-3.5 shrink-0"
                         strokeWidth={1.9}
@@ -1769,12 +1765,12 @@ export function SubmitContent() {
                       it and vote on it.
                     </p>
 
-                    <div className="mt-7 flex flex-col-reverse items-stretch gap-3 border-t border-border/70 pt-6 min-[420px]:flex-row min-[420px]:items-center min-[420px]:justify-between">
+                    <div className="mt-7 flex flex-col-reverse items-stretch gap-3 border-t-[1.5px] border-dashed border-border pt-6 min-[420px]:flex-row min-[420px]:items-center min-[420px]:justify-between">
                       <button
                         type="button"
                         onClick={() => goToStep(2)}
                         disabled={publishing}
-                        className="inline-flex h-12 items-center justify-center gap-1.5 rounded-full border border-border bg-background px-5 text-sm font-medium text-foreground transition-colors hover:border-foreground/20 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:cursor-wait disabled:opacity-60"
+                        className="sketch-btn sketch-btn-paper inline-flex h-12 items-center justify-center gap-1.5 rounded-full px-5 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:cursor-wait disabled:opacity-60"
                       >
                         <ArrowLeft className="size-4" strokeWidth={1.9} aria-hidden="true" />
                         Edit details
@@ -1784,7 +1780,7 @@ export function SubmitContent() {
                         onClick={() => void handlePublish()}
                         disabled={publishing || !canPublish}
                         aria-busy={publishing || undefined}
-                        className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-brand px-6 text-sm font-semibold text-brand-foreground shadow-[0_14px_28px_-14px_var(--brand)] transition-[background-color,transform,scale,box-shadow] duration-200 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card motion-safe:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:brightness-100"
+                        className="sketch-btn sketch-btn-brand group inline-flex h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold text-brand-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {publishing
                           ? "Publishing…"
@@ -1808,7 +1804,7 @@ export function SubmitContent() {
         </section>
 
         <aside aria-label="Live card preview" className="lg:sticky lg:top-8 lg:order-last">
-          <div className="rounded-[28px] border border-border/80 bg-gradient-to-b from-brand-soft/80 via-muted/30 to-background p-4 sm:p-5">
+          <div className="sketch-panel rounded-[28px] bg-muted/20 p-4 sm:p-5">
             <div className="mb-4 flex items-center justify-between gap-3">
               <p className="text-sm font-semibold text-foreground">Live card preview</p>
               <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">

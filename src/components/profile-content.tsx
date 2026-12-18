@@ -18,6 +18,7 @@ import { useMemo } from "react";
 import { categoryVisuals } from "@/components/category-visuals";
 import { SiteCard } from "@/components/site-card";
 import { SiteFavicon } from "@/components/site-favicon";
+import { SketchSquiggle } from "@/components/sketch-marks";
 import { VoteButton } from "@/components/vote-button";
 import { getCategoriesForSite } from "@/data/categories";
 import { rankSites, type DirectorySite } from "@/data/rank";
@@ -38,7 +39,7 @@ function StatCard({
   note: string;
 }) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 shadow-[0_1px_0_0_rgba(255,255,255,0.8)_inset,0_16px_40px_-34px_rgba(21,19,30,0.45)]">
+    <div className="sketch-panel rounded-2xl bg-card p-5">
       <div className="flex items-center justify-between gap-3">
         <span className="text-sm font-medium text-muted-foreground">{label}</span>
         <span className="flex size-8 items-center justify-center rounded-xl bg-brand-soft text-brand">
@@ -65,7 +66,7 @@ function GameStatCard({
   note: string;
 }) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-4">
+    <div className="sketch-panel rounded-2xl bg-card p-4">
       <div className="flex items-center justify-between gap-3">
         <span className="text-xs font-medium text-muted-foreground">{label}</span>
         <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-muted/70 text-foreground/75">
@@ -126,6 +127,7 @@ export function ProfileContent() {
         <h1 className="font-display text-5xl font-semibold leading-[0.95] tracking-[-0.05em] text-foreground sm:text-6xl">
           Profile
         </h1>
+        <SketchSquiggle className="mt-4 h-3 w-32 text-brand" />
         <p className="mt-4 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
           Your votes, game stats and the sites you added from this browser. Vote totals are shared
           with every visitor.
@@ -175,7 +177,7 @@ export function ProfileContent() {
         />
         <Link
           to="/submit"
-          className="group flex flex-col justify-between rounded-2xl border border-brand-border/70 bg-gradient-to-br from-brand-soft via-card to-card p-5 transition-[border-color,box-shadow,transform] duration-200 hover:border-brand hover:shadow-[0_18px_40px_-28px_var(--brand)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:hover:-translate-y-0.5"
+          className="sketch-panel sketch-lift is-brand group flex flex-col justify-between rounded-2xl bg-card p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           <div className="flex items-center justify-between gap-3">
             <span className="text-sm font-medium text-foreground">Have another site?</span>
@@ -210,7 +212,7 @@ export function ProfileContent() {
           <Link
             to="/"
             search={{ tab: 3 }}
-            className="hidden shrink-0 items-center gap-1 text-sm font-medium text-brand transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:inline-flex"
+            className="sketch-link hidden shrink-0 items-center gap-1 text-sm font-medium text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:inline-flex"
           >
             Open Games
             <ArrowUpRight className="size-3.5" strokeWidth={2} aria-hidden="true" />
@@ -249,7 +251,7 @@ export function ProfileContent() {
         </div>
 
         {keptSites.length > 0 ? (
-          <div className="mt-4 rounded-2xl border border-border bg-card p-4 sm:p-5">
+          <div className="sketch-panel mt-4 rounded-2xl bg-card p-4 sm:p-5">
             <h3 className="text-sm font-semibold text-foreground">Kept from Site Tinder</h3>
             <ul className="mt-3 flex flex-wrap gap-2">
               {keptSites.map((site) => (
@@ -258,7 +260,7 @@ export function ProfileContent() {
                     href={site.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full border border-border bg-background py-1 pl-1.5 pr-3 text-xs font-medium text-foreground transition-colors hover:border-brand-border hover:bg-brand-soft hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                    className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-foreground/25 bg-card py-1 pl-1.5 pr-3 text-xs font-medium text-foreground shadow-[0_2px_0_var(--sketch-shadow)] transition-[transform,box-shadow,border-color,background-color,color] motion-safe:hover:-translate-y-0.5 hover:border-foreground hover:bg-brand-soft hover:text-brand hover:shadow-[0_3px_0_var(--sketch-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   >
                     <SiteFavicon
                       name={site.name}
@@ -293,7 +295,7 @@ export function ProfileContent() {
             <Link
               to="/"
               search={{ tab: 1 }}
-              className="hidden shrink-0 items-center gap-1 text-sm font-medium text-brand transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:inline-flex"
+              className="sketch-link hidden shrink-0 items-center gap-1 text-sm font-medium text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:inline-flex"
             >
               Open Rank
               <ArrowUpRight className="size-3.5" strokeWidth={2} aria-hidden="true" />
@@ -303,11 +305,11 @@ export function ProfileContent() {
 
         {votedSites.length === 0 ? (
           status === "loading" ? (
-            <div className="mt-5 rounded-2xl border border-dashed border-border bg-muted/20 px-5 py-7 text-sm text-muted-foreground">
+            <div className="mt-5 rounded-2xl border-2 border-dashed border-foreground/20 bg-card px-5 py-7 text-sm text-muted-foreground">
               Loading your votes…
             </div>
           ) : (
-            <div className="mt-5 flex flex-col items-start gap-4 rounded-2xl border border-dashed border-border bg-muted/20 px-5 py-7 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-5 flex flex-col items-start gap-4 rounded-2xl border-2 border-dashed border-foreground/20 bg-card px-5 py-7 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-sm font-semibold text-foreground">No votes yet</p>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -317,7 +319,7 @@ export function ProfileContent() {
               <Link
                 to="/"
                 search={{ tab: 1 }}
-                className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-foreground px-4 text-sm font-semibold text-background transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="sketch-btn sketch-btn-ink inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 <Trophy className="size-3.5" strokeWidth={2} aria-hidden="true" />
                 Open Rank
@@ -335,7 +337,7 @@ export function ProfileContent() {
               return (
                 <li
                   key={site.url}
-                  className="group flex items-center gap-3 rounded-2xl border border-border/80 bg-card p-3 sm:gap-4 sm:p-4"
+                  className="sketch-panel group flex items-center gap-3 rounded-2xl bg-card p-3 sm:gap-4 sm:p-4"
                 >
                   <span
                     className={cn(
@@ -408,7 +410,7 @@ export function ProfileContent() {
           {submissionSites.length > 0 ? (
             <Link
               to="/submit"
-              className="hidden shrink-0 items-center gap-1 text-sm font-medium text-brand transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:inline-flex"
+              className="sketch-link hidden shrink-0 items-center gap-1 text-sm font-medium text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:inline-flex"
             >
               Submit another
               <Plus className="size-3.5" strokeWidth={2.2} aria-hidden="true" />
@@ -418,11 +420,11 @@ export function ProfileContent() {
 
         {submissionSites.length === 0 ? (
           status === "loading" ? (
-            <div className="mt-5 rounded-2xl border border-dashed border-border bg-muted/20 px-5 py-7 text-sm text-muted-foreground">
+            <div className="mt-5 rounded-2xl border-2 border-dashed border-foreground/20 bg-card px-5 py-7 text-sm text-muted-foreground">
               Loading your submissions…
             </div>
           ) : (
-            <div className="mt-5 flex flex-col items-start gap-4 rounded-2xl border border-dashed border-border bg-muted/20 px-5 py-7 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-5 flex flex-col items-start gap-4 rounded-2xl border-2 border-dashed border-foreground/20 bg-card px-5 py-7 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-sm font-semibold text-foreground">Nothing added yet</p>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -431,7 +433,7 @@ export function ProfileContent() {
               </div>
               <Link
                 to="/submit"
-                className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-brand px-4 text-sm font-semibold text-brand-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="sketch-btn sketch-btn-brand inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-semibold text-brand-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 <Plus className="size-3.5" strokeWidth={2.2} aria-hidden="true" />
                 Submit a site

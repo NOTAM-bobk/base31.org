@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { categoryVisuals } from "@/components/category-visuals";
 import { PageBreadcrumbs } from "@/components/page-breadcrumbs";
 import { SiteCard } from "@/components/site-card";
+import { SketchSquiggle } from "@/components/sketch-marks";
 import {
   categories,
   getCategory,
@@ -106,9 +107,9 @@ function CategoryPage() {
         ]}
       />
 
-      <header className="rise-in mt-6 border-b border-border pb-8 sm:mt-8">
+      <header className="rise-in sketch-rule-b mt-6 pb-8 sm:mt-8">
         <div className="flex items-center gap-3">
-          <span className="flex size-10 items-center justify-center rounded-lg border border-border bg-muted/50">
+          <span className="flex size-10 -rotate-3 items-center justify-center rounded-full border-2 border-foreground/80 bg-card shadow-[0_3px_0_var(--sketch-shadow)]">
             <Icon className="size-5 text-foreground/70" strokeWidth={1.7} aria-hidden="true" />
           </span>
           <span className="text-sm font-medium text-muted-foreground">{category.group}</span>
@@ -116,6 +117,7 @@ function CategoryPage() {
         <h1 className="mt-4 font-display text-5xl font-semibold leading-[0.95] tracking-[-0.05em] text-foreground sm:text-6xl">
           {category.name}
         </h1>
+        <SketchSquiggle className="mt-4 h-3 w-32 text-brand" />
         <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
           {category.description}
         </p>
@@ -132,16 +134,16 @@ function CategoryPage() {
           ))}
         </div>
       ) : (
-        <p className="rise-in mt-8 rounded-2xl border border-dashed border-border px-6 py-12 text-center text-sm text-muted-foreground">
+        <p className="rise-in mt-8 rounded-2xl border-2 border-dashed border-foreground/20 bg-card px-6 py-12 text-center text-sm text-muted-foreground">
           Nothing here yet. New finds land every week.
         </p>
       )}
 
-      <nav aria-label="Other categories" className="rise-in mt-14 border-t border-border pt-8">
+      <nav aria-label="Other categories" className="rise-in sketch-rule mt-14 pt-8">
         <h2 className="text-sm font-semibold tracking-[-0.01em] text-foreground">Keep exploring</h2>
         <ul className="mt-3 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
           {getOtherCategories(category.slug).map((other) => (
-            <li key={other.slug} className="border-b border-border/70">
+            <li key={other.slug} className="border-b border-dashed border-border">
               <Link
                 to="/categories/$slug"
                 params={{ slug: other.slug }}

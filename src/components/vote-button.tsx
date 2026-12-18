@@ -33,10 +33,10 @@ export function VoteButton({
   const waiting = pending || status === "loading";
 
   const classes = cn(
-    "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold tabular-nums transition-[color,background-color,border-color,box-shadow,transform] duration-200",
+    "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border-2 px-2.5 text-xs font-semibold tabular-nums transition-[color,background-color,border-color,box-shadow,transform] duration-200",
     voted
-      ? "border-brand bg-brand text-brand-foreground shadow-[0_8px_18px_-10px_var(--brand)]"
-      : "border-border bg-background text-foreground hover:border-brand-border hover:bg-brand-soft hover:text-brand",
+      ? "border-foreground bg-brand text-brand-foreground shadow-[0_3px_0_var(--foreground)]"
+      : "border-foreground/75 bg-background text-foreground shadow-[0_2px_0_var(--sketch-shadow)] motion-safe:hover:-translate-y-0.5 hover:border-foreground hover:bg-brand-soft hover:text-brand hover:shadow-[0_4px_0_var(--sketch-shadow)]",
     className,
   );
 
@@ -77,7 +77,7 @@ export function VoteButton({
       }}
       className={cn(
         classes,
-        "relative z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card motion-safe:active:scale-95 disabled:cursor-wait disabled:opacity-70",
+        "relative z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card motion-safe:active:translate-y-px disabled:cursor-wait disabled:opacity-70",
       )}
     >
       <ArrowUp className="size-3.5" strokeWidth={2.4} aria-hidden="true" />
