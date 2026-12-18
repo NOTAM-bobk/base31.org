@@ -31,7 +31,7 @@ const games: Game[] = [
   {
     id: "site-tinder",
     title: "Site Tinder",
-    description: "Swipe through sites. Keep the ones you like, skip the rest.",
+    description: "Swipe through sites. Each keep adds a vote to this week's rank; skip the rest.",
     icon: Flame,
     accent: "from-rose-500/15 to-rose-500/0 text-rose-500",
     available: true,
