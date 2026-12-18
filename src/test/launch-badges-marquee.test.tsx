@@ -90,4 +90,62 @@ describe("LaunchBadgesMarquee", () => {
     expect(image).toHaveAttribute("width", "150");
     expect(image).toHaveAttribute("height", "44");
   });
+
+  it("renders the OpenHunts Club badge link with its image and title", () => {
+    render(<LaunchBadgesMarquee />);
+
+    const links = screen.getAllByRole("link", { name: "OpenHunts Club Member" });
+    expect(links.length).toBeGreaterThan(0);
+
+    const link = links[0]!;
+    expect(link).toHaveAttribute("href", "https://openhunts.com");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("title", "OpenHunts Club");
+    expect(link.getAttribute("rel")).toContain("noopener");
+
+    const image = link.querySelector("img");
+    expect(image).toHaveAttribute("src", "https://cdn.openhunts.com/badges/club.webp");
+    expect(image).toHaveAttribute("alt", "OpenHunts Club Member");
+    expect(image).toHaveAttribute("width", "486");
+    expect(image).toHaveAttribute("height", "105");
+    expect(image).toHaveClass("w-[195px]", "h-auto");
+  });
+
+  it("renders the aihuntlist badge link with its image and rel", () => {
+    render(<LaunchBadgesMarquee />);
+
+    const links = screen.getAllByRole("link", { name: "Featured on aihuntlist.com" });
+    expect(links.length).toBeGreaterThan(0);
+
+    const link = links[0]!;
+    expect(link).toHaveAttribute("href", "https://aihuntlist.com/tool/discoverrank");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+
+    const image = link.querySelector("img");
+    expect(image).toHaveAttribute("src", "https://aihuntlist.com/badge-light.svg");
+    expect(image).toHaveAttribute("alt", "Featured on aihuntlist.com");
+    expect(image).toHaveAttribute("width", "200");
+    expect(image).toHaveAttribute("height", "54");
+    expect(image).toHaveClass("h-[54px]", "w-auto");
+  });
+
+  it("renders the Uno Directory badge link with its image and rel", () => {
+    render(<LaunchBadgesMarquee />);
+
+    const links = screen.getAllByRole("link", { name: "Listed on Uno Directory" });
+    expect(links.length).toBeGreaterThan(0);
+
+    const link = links[0]!;
+    expect(link).toHaveAttribute("href", "https://uno.directory");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener");
+
+    const image = link.querySelector("img");
+    expect(image).toHaveAttribute("src", "https://uno.directory/uno-directory.svg");
+    expect(image).toHaveAttribute("alt", "Listed on Uno Directory");
+    expect(image).toHaveAttribute("width", "120");
+    expect(image).toHaveAttribute("height", "30");
+    expect(image).toHaveClass("h-[30px]", "w-[120px]");
+  });
 });

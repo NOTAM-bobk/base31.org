@@ -93,5 +93,17 @@ describe("SiteFooter", () => {
       "href",
       "https://auraplusplus.com/projects/base31-indie-web-directory",
     );
+
+    const openHunts = screen.getAllByRole("link", { name: "OpenHunts Club Member" });
+    expect(openHunts.length).toBeGreaterThan(0);
+    expect(openHunts[0]).toHaveAttribute("href", "https://openhunts.com");
+
+    const aiHuntList = screen.getAllByRole("link", { name: "Featured on aihuntlist.com" });
+    expect(aiHuntList.length).toBeGreaterThan(0);
+    expect(aiHuntList[0]).toHaveAttribute("href", "https://aihuntlist.com/tool/discoverrank");
+
+    const uno = screen.getAllByRole("link", { name: "Listed on Uno Directory" });
+    expect(uno.length).toBeGreaterThan(0);
+    expect(uno[0]).toHaveAttribute("href", "https://uno.directory");
   });
 });
