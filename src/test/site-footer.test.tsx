@@ -77,5 +77,21 @@ describe("SiteFooter", () => {
     });
     expect(frog.length).toBeGreaterThan(0);
     expect(frog[0]).toHaveAttribute("href", "https://frogdr.com/base31.org?utm_source=base31.org");
+
+    const startupBenchmarks = screen.getAllByRole("link", {
+      name: "Listed on Startup Benchmarks",
+    });
+    expect(startupBenchmarks.length).toBeGreaterThan(0);
+    expect(startupBenchmarks[0]).toHaveAttribute(
+      "href",
+      "https://startupbenchmarks.com/product/base31-org",
+    );
+
+    const aura = screen.getAllByRole("link", { name: "Featured on Aura++" });
+    expect(aura.length).toBeGreaterThan(0);
+    expect(aura[0]).toHaveAttribute(
+      "href",
+      "https://auraplusplus.com/projects/base31-indie-web-directory",
+    );
   });
 });
