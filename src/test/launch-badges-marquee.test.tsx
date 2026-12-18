@@ -110,4 +110,23 @@ describe("LaunchBadgesMarquee", () => {
     expect(image).toHaveAttribute("height", "105");
     expect(image).toHaveClass("w-[195px]", "h-auto");
   });
+
+  it("renders the aihuntlist badge link with its image and rel", () => {
+    render(<LaunchBadgesMarquee />);
+
+    const links = screen.getAllByRole("link", { name: "Featured on aihuntlist.com" });
+    expect(links.length).toBeGreaterThan(0);
+
+    const link = links[0]!;
+    expect(link).toHaveAttribute("href", "https://aihuntlist.com/tool/discoverrank");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+
+    const image = link.querySelector("img");
+    expect(image).toHaveAttribute("src", "https://aihuntlist.com/badge-light.svg");
+    expect(image).toHaveAttribute("alt", "Featured on aihuntlist.com");
+    expect(image).toHaveAttribute("width", "200");
+    expect(image).toHaveAttribute("height", "54");
+    expect(image).toHaveClass("h-[54px]", "w-auto");
+  });
 });

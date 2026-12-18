@@ -11,6 +11,7 @@ type LaunchBadge = {
   height: number;
   imageClassName: string;
   title?: string;
+  rel?: string;
 };
 
 const launchBadges: LaunchBadge[] = [
@@ -79,6 +80,16 @@ const launchBadges: LaunchBadge[] = [
     imageClassName: "h-auto w-[195px]",
     title: "OpenHunts Club",
   },
+  {
+    name: "aihuntlist",
+    href: "https://aihuntlist.com/tool/discoverrank",
+    image: "https://aihuntlist.com/badge-light.svg",
+    alt: "Featured on aihuntlist.com",
+    width: 200,
+    height: 54,
+    imageClassName: "h-[54px] w-auto",
+    rel: "noopener noreferrer",
+  },
 ];
 
 // Each group is wider than a 4K viewport, so the loop never shows a gap.
@@ -95,7 +106,7 @@ function LaunchBadgeLink({ badge, interactive }: LaunchBadgeLinkProps) {
       href={badge.href}
       target="_blank"
       title={badge.title}
-      rel={interactive ? "dofollow noopener" : "noopener"}
+      rel={badge.rel ?? (interactive ? "dofollow noopener" : "noopener")}
       tabIndex={interactive ? undefined : -1}
       aria-hidden={interactive ? undefined : true}
       onMouseDown={interactive ? undefined : (event) => event.preventDefault()}
