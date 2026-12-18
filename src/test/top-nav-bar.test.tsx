@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { AnchorHTMLAttributes, ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TopNavBar } from "@/components/ui/top-nav-bar";
@@ -22,11 +22,21 @@ afterEach(() => {
 });
 
 describe("navigation selection", () => {
-  it("starts on Discover at index zero with no theme button in the bar", () => {
+  it("starts on Discover at index zero with search and menu buttons at the end", () => {
     render(<TopNavBar />);
     expect(
       screen.getAllByRole("button").map((button) => button.getAttribute("aria-pressed")),
-    ).toEqual(["true", "false", "false", "false", "false", null]);
+    ).toEqual(["true", "false", "false", "false", "false", null, null]);
+    expect(screen.getByRole("button", { name: "Search sites" })).toBeInTheDocument();
+  });
+
+  it("calls onSearch from the search button in the top nav", () => {
+    const onSearch = vi.fn();
+    render(<TopNavBar onSearch={onSearch} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Search sites" }));
+
+    expect(onSearch).toHaveBeenCalledTimes(1);
   });
 
   it("reports the selected index to control Discover visibility", () => {
@@ -50,14 +60,21 @@ describe("hamburger side menu", () => {
 
     fireEvent.click(trigger);
 
-    expect(screen.getByRole("dialog", { name: "base31.org" })).toBeInTheDocument();
+    const dialog = screen.getByRole("dialog", { name: "base31.org" });
+    expect(dialog).toBeInTheDocument();
     expect(trigger).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByRole("button", { name: /^Search/ })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /^Blog/ })).toHaveAttribute("href", "/blog");
-    expect(screen.getByRole("link", { name: /^Submit a site/ })).toHaveAttribute("href", "/submit");
-    expect(screen.getByRole("link", { name: /^About us/ })).toHaveAttribute("href", "/about");
+    expect(within(dialog).getByRole("button", { name: /^Search/ })).toBeInTheDocument();
+    expect(within(dialog).getByRole("link", { name: /^Blog/ })).toHaveAttribute("href", "/blog");
+    expect(within(dialog).getByRole("link", { name: /^Submit a site/ })).toHaveAttribute(
+      "href",
+      "/submit",
+    );
+    expect(within(dialog).getByRole("link", { name: /^About us/ })).toHaveAttribute(
+      "href",
+      "/about",
+    );
 
-    fireEvent.click(screen.getByRole("button", { name: /^Search/ }));
+    fireEvent.click(within(dialog).getByRole("button", { name: /^Search/ }));
 
     expect(onSearch).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());

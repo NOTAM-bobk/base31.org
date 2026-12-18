@@ -165,7 +165,7 @@ export function TopNavBar({
       <nav
         aria-label="Top Navigation"
         className={cn(
-          "fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-30 mx-auto flex h-14 w-fit max-w-[calc(100vw-1.5rem)] items-center space-x-0.5 rounded-full border border-border bg-card p-1.5 shadow-md sm:top-4 sm:h-[52px] sm:space-x-1 sm:p-2",
+          "nav-pop-in fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-30 mx-auto flex h-14 w-fit max-w-[calc(100vw-1.5rem)] items-center space-x-0.5 rounded-full border border-border bg-card p-1.5 shadow-md sm:top-4 sm:h-[52px] sm:space-x-1 sm:p-2",
           className,
         )}
       >
@@ -194,18 +194,43 @@ export function TopNavBar({
                 strokeWidth={2}
                 aria-hidden
                 className={cn(
-                  "motion-safe:transition-transform motion-safe:duration-200",
+                  "motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.34,1.56,0.64,1)]",
                   isActive && "scale-110",
                 )}
               />
-              {isActive ? (
-                <span className="ml-2 hidden select-none whitespace-nowrap text-xs font-medium sm:inline">
-                  {item.label}
-                </span>
-              ) : null}
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "hidden select-none overflow-hidden whitespace-nowrap text-xs font-medium transition-[max-width,opacity,margin-left] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:inline-block",
+                  isActive ? "ml-2 max-w-[68px] opacity-100" : "ml-0 max-w-0 opacity-0",
+                )}
+              >
+                {item.label}
+              </span>
             </Button>
           );
         })}
+
+        <span
+          aria-hidden="true"
+          className="mx-0.5 hidden h-5 w-px shrink-0 self-center bg-border sm:block"
+        />
+
+        <Button
+          variant="ghost"
+          type="button"
+          aria-label="Search sites"
+          title="Search sites"
+          onClick={handleSearch}
+          className="relative flex h-11 min-w-[38px] items-center justify-center rounded-full px-2 py-2 text-muted-foreground transition-[color,background-color,transform,scale] duration-200 hover:bg-muted motion-safe:active:scale-95 sm:h-10 sm:min-w-[44px] sm:px-3 [&_svg]:size-[21px] sm:[&_svg]:size-[22px]"
+        >
+          <Search
+            size={22}
+            strokeWidth={2}
+            aria-hidden
+            className="motion-safe:transition-transform motion-safe:duration-200"
+          />
+        </Button>
 
         <Button
           ref={menuTriggerRef}

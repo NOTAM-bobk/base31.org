@@ -14,7 +14,9 @@ import {
   type CategoryGroup,
   type CategorySlug,
 } from "@/data/categories";
+import { LEGAL_CONTACT_EMAIL } from "@/data/legal";
 import { rankSites, type DirectorySite } from "@/data/rank";
+import { sponsorSpots } from "@/data/sponsors";
 import { useAllSites, useDirectory } from "@/lib/directory-store";
 import { siteHost } from "@/lib/site-url";
 import { cn } from "@/lib/utils";
@@ -270,6 +272,98 @@ function PromisingDirectories({ sites: rowSites }: { sites: DirectorySite[] }) {
     >
       <SectionHeading title="Promising directories" />
       <SiteCarousel label="Promising directories" sites={rowSites} />
+    </section>
+  );
+}
+
+export function SponsorSpot() {
+  const sponsor = sponsorSpots[0];
+
+  return (
+    <section
+      id="sponsor-spot"
+      aria-labelledby="sponsor-spot-heading"
+      className="scroll-mt-24 border-t border-border py-7 sm:py-8"
+    >
+      <div className="relative isolate overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-[0_1px_2px_rgba(28,25,23,0.03)] sm:p-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-16 -top-24 -z-10 size-72 rounded-full bg-brand-soft blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 w-1 bg-brand"
+        />
+        <div className="flex flex-col gap-6 pl-1 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
+          <div className="min-w-0 max-w-2xl">
+            <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-brand">
+              <span className="size-1.5 rounded-full bg-brand" aria-hidden="true" />
+              Sponsor spot
+            </p>
+            {sponsor ? (
+              <>
+                <h2
+                  id="sponsor-spot-heading"
+                  className="mt-3 font-display text-[1.75rem] font-semibold leading-[1.02] tracking-[-0.04em] text-foreground sm:text-[2.15rem]"
+                >
+                  {sponsor.name}
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
+                  {sponsor.tagline}
+                </p>
+              </>
+            ) : (
+              <>
+                <h2
+                  id="sponsor-spot-heading"
+                  className="mt-3 text-balance font-display text-[1.75rem] font-semibold leading-[1.02] tracking-[-0.04em] text-foreground sm:text-[2.15rem]"
+                >
+                  Put your project in front of people who love finding new sites.
+                </h2>
+                <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
+                  One sponsor sits here, clearly labeled and kept separate from the hand-picked
+                  listings and the Rank order.
+                </p>
+              </>
+            )}
+          </div>
+
+          <div className="flex shrink-0 flex-col items-start gap-2.5 sm:flex-row sm:items-center lg:flex-col lg:items-stretch">
+            {sponsor ? (
+              <a
+                href={sponsor.url}
+                target="_blank"
+                rel="noopener noreferrer sponsored"
+                className="group inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-foreground px-5 text-sm font-semibold text-background transition-opacity duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card motion-safe:active:scale-95"
+              >
+                {sponsor.ctaLabel ?? `Visit ${sponsor.name}`}
+                <ArrowUpRight
+                  className="size-4 motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5"
+                  strokeWidth={2}
+                  aria-hidden="true"
+                />
+              </a>
+            ) : (
+              <>
+                <a
+                  href={`mailto:${LEGAL_CONTACT_EMAIL}?subject=${encodeURIComponent("Sponsor spot on base31.org")}`}
+                  className="group inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-foreground px-5 text-sm font-semibold text-background transition-opacity duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-card motion-safe:active:scale-95"
+                >
+                  Ask about this spot
+                  <ArrowUpRight
+                    className="size-4 motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5"
+                    strokeWidth={2}
+                    aria-hidden="true"
+                  />
+                </a>
+                <span className="text-xs text-muted-foreground sm:pl-1 lg:pl-0 lg:text-center">
+                  {LEGAL_CONTACT_EMAIL}
+                </span>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
@@ -553,6 +647,7 @@ export function DiscoverContent({
         <Categories counts={categoryCounts} onOpenCategories={onOpenCategories} />
         <FromTheBlog posts={latestPosts} />
         <PromisingDirectories sites={promisingDirectorySites} />
+        <SponsorSpot />
         <SiteDirectory sites={allSites} searchRequest={searchRequest} />
       </main>
     </>

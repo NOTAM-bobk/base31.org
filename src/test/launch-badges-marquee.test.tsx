@@ -28,4 +28,24 @@ describe("LaunchBadgesMarquee", () => {
     expect(image).toHaveAttribute("width", "200");
     expect(image).toHaveAttribute("height", "51");
   });
+
+  it("renders the FrogDR badge link with its image", () => {
+    render(<LaunchBadgesMarquee />);
+
+    const links = screen.getAllByRole("link", {
+      name: "Monitor your Domain Rating with FrogDR",
+    });
+    expect(links.length).toBeGreaterThan(0);
+
+    const link = links[0]!;
+    expect(link).toHaveAttribute("href", "https://frogdr.com/base31.org?utm_source=base31.org");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link.getAttribute("rel")).toContain("noopener");
+
+    const image = link.querySelector("img");
+    expect(image).toHaveAttribute("src", "https://frogdr.com/base31.org/badge-white.svg");
+    expect(image).toHaveAttribute("alt", "Monitor your Domain Rating with FrogDR");
+    expect(image).toHaveAttribute("width", "250");
+    expect(image).toHaveAttribute("height", "54");
+  });
 });

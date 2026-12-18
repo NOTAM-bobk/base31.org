@@ -40,6 +40,15 @@ const launchBadges: LaunchBadge[] = [
     height: 48,
     imageClassName: "h-12 w-auto",
   },
+  {
+    name: "FrogDR",
+    href: "https://frogdr.com/base31.org?utm_source=base31.org",
+    image: "https://frogdr.com/base31.org/badge-white.svg",
+    alt: "Monitor your Domain Rating with FrogDR",
+    width: 250,
+    height: 54,
+    imageClassName: "h-[54px] w-auto",
+  },
 ];
 
 // Each group is wider than a 4K viewport, so the loop never shows a gap.
