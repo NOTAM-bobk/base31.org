@@ -129,4 +129,23 @@ describe("LaunchBadgesMarquee", () => {
     expect(image).toHaveAttribute("height", "54");
     expect(image).toHaveClass("h-[54px]", "w-auto");
   });
+
+  it("renders the Uno Directory badge link with its image and rel", () => {
+    render(<LaunchBadgesMarquee />);
+
+    const links = screen.getAllByRole("link", { name: "Listed on Uno Directory" });
+    expect(links.length).toBeGreaterThan(0);
+
+    const link = links[0]!;
+    expect(link).toHaveAttribute("href", "https://uno.directory");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener");
+
+    const image = link.querySelector("img");
+    expect(image).toHaveAttribute("src", "https://uno.directory/uno-directory.svg");
+    expect(image).toHaveAttribute("alt", "Listed on Uno Directory");
+    expect(image).toHaveAttribute("width", "120");
+    expect(image).toHaveAttribute("height", "30");
+    expect(image).toHaveClass("h-[30px]", "w-[120px]");
+  });
 });

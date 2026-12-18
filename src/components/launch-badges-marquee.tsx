@@ -90,6 +90,16 @@ const launchBadges: LaunchBadge[] = [
     imageClassName: "h-[54px] w-auto",
     rel: "noopener noreferrer",
   },
+  {
+    name: "Uno Directory",
+    href: "https://uno.directory",
+    image: "https://uno.directory/uno-directory.svg",
+    alt: "Listed on Uno Directory",
+    width: 120,
+    height: 30,
+    imageClassName: "h-[30px] w-[120px]",
+    rel: "noopener",
+  },
 ];
 
 // Each group is wider than a 4K viewport, so the loop never shows a gap.

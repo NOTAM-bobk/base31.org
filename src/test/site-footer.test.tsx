@@ -101,5 +101,9 @@ describe("SiteFooter", () => {
     const aiHuntList = screen.getAllByRole("link", { name: "Featured on aihuntlist.com" });
     expect(aiHuntList.length).toBeGreaterThan(0);
     expect(aiHuntList[0]).toHaveAttribute("href", "https://aihuntlist.com/tool/discoverrank");
+
+    const uno = screen.getAllByRole("link", { name: "Listed on Uno Directory" });
+    expect(uno.length).toBeGreaterThan(0);
+    expect(uno[0]).toHaveAttribute("href", "https://uno.directory");
   });
 });
