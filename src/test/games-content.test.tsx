@@ -94,6 +94,25 @@ describe("GamesContent", () => {
     expect(screen.getByRole("button", { name: "Play Site Tinder" })).toBeInTheDocument();
   });
 
+  it("counts a full Site Tinder deck as one round", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse({ messages: [] })));
+    render(<GamesContent />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Play Site Tinder" }));
+    const deckSize = buildTinderDeck(sites).length;
+    expect(deckSize).toBe(18);
+
+    for (let card = 0; card < deckSize; card += 1) {
+      fireEvent.click(screen.getByRole("button", { name: "Skip" }));
+    }
+
+    expect(screen.getByRole("heading", { name: "That was the whole deck" })).toBeInTheDocument();
+    const stats = getGameStats();
+    expect(stats.siteTinderSkipped).toBe(deckSize);
+    expect(stats.siteTinderDecks).toBe(1);
+    expect(stats.siteTinderKept).toBe(0);
+  });
+
   it("casts a real weekly vote when a site is kept in Site Tinder", async () => {
     vi.spyOn(Math, "random").mockReturnValue(0);
     const firstSite = buildTinderDeck(sites, { random: () => 0 })[0]!;

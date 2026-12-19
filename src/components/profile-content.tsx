@@ -23,7 +23,7 @@ import { VoteButton } from "@/components/vote-button";
 import { getCategoriesForSite } from "@/data/categories";
 import { rankSites, type DirectorySite } from "@/data/rank";
 import { retryDirectory, useAllSites, useDirectory } from "@/lib/directory-store";
-import { totalGamesPlayed, useGameStats } from "@/lib/game-stats";
+import { totalRoundsPlayed, useGameStats } from "@/lib/game-stats";
 import { siteHost } from "@/lib/site-url";
 import { cn } from "@/lib/utils";
 
@@ -76,7 +76,7 @@ function GameStatCard({
       <p className="mt-2.5 font-display text-3xl font-semibold leading-none tracking-[-0.04em] tabular-nums text-foreground">
         {value}
       </p>
-      <p className="mt-1.5 line-clamp-1 text-xs text-muted-foreground">{note}</p>
+      <p className="mt-1.5 text-xs leading-snug text-muted-foreground">{note}</p>
     </div>
   );
 }
@@ -118,8 +118,9 @@ export function ProfileContent() {
 
   const topVote = votedSites[0];
   const topVoteEntry = topVote ? rankByUrl.get(topVote.url) : undefined;
-  const roundsPlayed = totalGamesPlayed(gameStats);
+  const roundsPlayed = totalRoundsPlayed(gameStats);
   const tinderSwipes = gameStats.siteTinderKept + gameStats.siteTinderSkipped;
+  const tinderDecks = gameStats.siteTinderDecks;
 
   return (
     <main className="mx-auto max-w-4xl px-6 pb-16 pt-28 sm:px-10 sm:pt-32">
@@ -224,7 +225,11 @@ export function ProfileContent() {
             icon={Gamepad2}
             label="Rounds played"
             value={roundsPlayed}
-            note={roundsPlayed > 0 ? "Across all three games" : "Play a game to start your record"}
+            note={
+              roundsPlayed > 0
+                ? "Site Tinder decks + This or That matches"
+                : "Finish a Site Tinder deck or pick a This or That match"
+            }
           />
           <GameStatCard
             icon={Dices}
@@ -244,9 +249,13 @@ export function ProfileContent() {
           />
           <GameStatCard
             icon={Flame}
-            label="Site Tinder"
+            label="Site Tinder cards seen"
             value={tinderSwipes}
-            note={`${gameStats.siteTinderKept} kept, ${gameStats.siteTinderSkipped} skipped`}
+            note={
+              tinderSwipes > 0
+                ? `${tinderDecks} ${tinderDecks === 1 ? "deck" : "decks"} · ${gameStats.siteTinderKept} kept, ${gameStats.siteTinderSkipped} skipped`
+                : "No cards seen yet"
+            }
           />
         </div>
 

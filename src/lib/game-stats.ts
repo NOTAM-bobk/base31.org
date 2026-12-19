@@ -7,6 +7,8 @@ export type GameStats = {
   thisOrThatVotes: number;
   siteTinderKept: number;
   siteTinderSkipped: number;
+  /** Finished Site Tinder decks. The game calls the whole deck a round. */
+  siteTinderDecks: number;
   /** Site URLs kept in Site Tinder, newest first. */
   keptSites: string[];
   lastPlayedAt: number | null;
@@ -15,7 +17,8 @@ export type GameStats = {
 export type GameStatEvent =
   | { game: "bored-button" }
   | { game: "this-or-that"; voted: boolean }
-  | { game: "site-tinder"; decision: "keep" | "skip"; siteUrl?: string };
+  | { game: "site-tinder"; decision: "keep" | "skip"; siteUrl?: string }
+  | { game: "site-tinder-deck" };
 
 export const GAME_STATS_STORAGE_KEY = "base31-game-stats";
 export const GAME_STATS_EVENT = "base31:gamestats";
@@ -28,6 +31,7 @@ const EMPTY_STATS: GameStats = {
   thisOrThatVotes: 0,
   siteTinderKept: 0,
   siteTinderSkipped: 0,
+  siteTinderDecks: 0,
   keptSites: [],
   lastPlayedAt: null,
 };
@@ -68,6 +72,7 @@ function parseStats(raw: string | null): GameStats {
     thisOrThatVotes: count(record["thisOrThatVotes"]),
     siteTinderKept: count(record["siteTinderKept"]),
     siteTinderSkipped: count(record["siteTinderSkipped"]),
+    siteTinderDecks: count(record["siteTinderDecks"]),
     keptSites,
     lastPlayedAt:
       typeof rawLastPlayed === "number" && Number.isFinite(rawLastPlayed) ? rawLastPlayed : null,
@@ -150,15 +155,17 @@ export function recordGameStat(event: GameStatEvent): void {
         next.siteTinderSkipped = current.siteTinderSkipped + 1;
       }
       break;
+    case "site-tinder-deck":
+      next.siteTinderDecks = current.siteTinderDecks + 1;
+      break;
   }
 
   writeStats(next);
 }
 
-export function totalGamesPlayed(stats: GameStats): number {
-  return (
-    stats.boredPicks + stats.thisOrThatMatches + stats.siteTinderKept + stats.siteTinderSkipped
-  );
+/** One round is one finished Site Tinder deck or one This or That match. */
+export function totalRoundsPlayed(stats: GameStats): number {
+  return stats.siteTinderDecks + stats.thisOrThatMatches;
 }
 
 /** Test-only helper: clear saved game stats and the in-memory snapshot. */

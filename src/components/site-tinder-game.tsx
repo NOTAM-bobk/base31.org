@@ -155,6 +155,10 @@ export function SiteTinderGame({ onClose }: { onClose: () => void }) {
       if (!site) return;
       const actionId = ++actionIdRef.current;
       recordGameStat({ game: "site-tinder", decision, siteUrl: site.url });
+      if (index + 1 >= deck.length) {
+        // The whole deck is one round in Profile's game stats.
+        recordGameStat({ game: "site-tinder-deck" });
+      }
       if (decision === "skip") {
         setLastMessage(`Skipped ${site.name}.`);
         x.set(0);
@@ -326,7 +330,8 @@ export function SiteTinderGame({ onClose }: { onClose: () => void }) {
               </h3>
               <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
                 You kept {keptCount} of {deck.length} sites and skipped {skippedCount}. Each keep
-                added a vote to this week&apos;s rank. Your game stats are saved in Profile.
+                added a vote to this week&apos;s rank. This deck counts as 1 round in your game
+                stats.
               </p>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                 <button
