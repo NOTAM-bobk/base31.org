@@ -17,6 +17,7 @@ import {
 } from "@/data/categories";
 import { LEGAL_CONTACT_EMAIL } from "@/data/legal";
 import { rankSites, type DirectorySite } from "@/data/rank";
+import { sites as curatedSites } from "@/data/sites";
 import { sponsorSpots } from "@/data/sponsors";
 import { useAllSites, useDirectory } from "@/lib/directory-store";
 import { siteHost } from "@/lib/site-url";
@@ -525,23 +526,20 @@ export function DiscoverContent({
   const allSites = useAllSites();
   const { votedUrls, votes } = useDirectory();
 
-  const newestSites = allSites.slice(0, 6);
-  const recentlyReleasedSites = allSites.slice(6, 12);
+  // Curated rows use the hand-picked built-in sites only. Visitor submissions
+  // stay in All sites, Rank and category pages, so unreviewed entries never
+  // reach the front-page rows.
+  const newestSites = curatedSites.slice(0, 6);
+  const recentlyReleasedSites = curatedSites.slice(6, 12);
 
   const topRanked = useMemo(
     () => rankSites(allSites, votes, votedUrls).slice(0, 10),
     [allSites, votedUrls, votes],
   );
   const topTenSites = useMemo(() => topRanked.map((entry) => entry.site), [topRanked]);
-  const promisingDirectorySites = useMemo(
-    () => pickSitesByUrl(allSites, promisingDirectoryUrls),
-    [allSites],
-  );
-  const playSites = useMemo(() => pickSitesInGroups(allSites, PLAY_CATEGORY_SLUGS, 12), [allSites]);
-  const makerSites = useMemo(
-    () => pickSitesInGroups(allSites, CREATE_CATEGORY_SLUGS, 12),
-    [allSites],
-  );
+  const promisingDirectorySites = pickSitesByUrl(curatedSites, promisingDirectoryUrls);
+  const playSites = pickSitesInGroups(curatedSites, PLAY_CATEGORY_SLUGS, 12);
+  const makerSites = pickSitesInGroups(curatedSites, CREATE_CATEGORY_SLUGS, 12);
   const latestPosts = useMemo(
     () => [...blogPosts].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4),
     [],

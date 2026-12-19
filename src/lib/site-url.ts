@@ -206,6 +206,143 @@ const DESCRIPTION_PLACEHOLDER_PATTERNS = [
   /^(this is |a |my |your )?(test|demo|sample|example)( (site|website|web ?site|web ?page|page|app))?$/i,
 ];
 
+/** Short words that read as normal copy, not random letter groups. */
+const DESCRIPTION_SHORT_WORD_ALLOWLIST = new Set([
+  "a",
+  "am",
+  "an",
+  "as",
+  "at",
+  "be",
+  "by",
+  "do",
+  "go",
+  "he",
+  "if",
+  "in",
+  "is",
+  "it",
+  "me",
+  "my",
+  "no",
+  "of",
+  "on",
+  "or",
+  "so",
+  "to",
+  "up",
+  "us",
+  "we",
+  "ai",
+  "ar",
+  "db",
+  "gb",
+  "hz",
+  "id",
+  "js",
+  "kb",
+  "kg",
+  "km",
+  "mb",
+  "ml",
+  "mm",
+  "os",
+  "pc",
+  "pt",
+  "px",
+  "ts",
+  "tv",
+  "ui",
+  "ux",
+  "vr",
+  "vs",
+  "2d",
+  "3d",
+]);
+
+/** Lowercase words with no vowels that are real units, abbreviations or sounds. */
+const DESCRIPTION_VOWEL_FREE_ALLOWLIST = new Set([
+  "brr",
+  "cdn",
+  "cm",
+  "css",
+  "db",
+  "dnd",
+  "dr",
+  "fps",
+  "gb",
+  "gpt",
+  "grr",
+  "html",
+  "hz",
+  "jr",
+  "kb",
+  "kg",
+  "km",
+  "llm",
+  "mb",
+  "ml",
+  "mm",
+  "mmo",
+  "mr",
+  "nft",
+  "pdf",
+  "psst",
+  "pt",
+  "px",
+  "rpg",
+  "rss",
+  "sdk",
+  "seo",
+  "shh",
+  "sms",
+  "sql",
+  "sr",
+  "ssd",
+  "st",
+  "svg",
+  "tldr",
+  "vps",
+  "vs",
+  "xml",
+  "zzz",
+]);
+
+/**
+ * Reject keyboard mash: streams of stray single letters, mostly odd two-letter
+ * fragments, vowel-free nonsense words or one letter hammered three times.
+ */
+function looksLikeKeyboardMash(description: string, words: readonly string[]): boolean {
+  const rawWords = description.match(/[\p{L}\p{N}]+(?:['’][\p{L}]+)?/gu) ?? [];
+  let strayLetters = 0;
+  let oddShortWords = 0;
+  let vowelFreeWords = 0;
+  for (let index = 0; index < rawWords.length; index += 1) {
+    const raw = rawWords[index]!;
+    const word = words[index] ?? raw.toLowerCase();
+    if (/^[A-Za-z]$/.test(raw) && !/^[aiyo]$/i.test(raw)) strayLetters += 1;
+    if (word.length <= 2 && !/^\d+$/.test(word) && !DESCRIPTION_SHORT_WORD_ALLOWLIST.has(word)) {
+      oddShortWords += 1;
+    }
+    if (
+      /^[A-Za-z]+$/.test(raw) &&
+      word.length >= 2 &&
+      !/[aeiouy]/.test(word) &&
+      raw !== raw.toUpperCase() &&
+      !DESCRIPTION_VOWEL_FREE_ALLOWLIST.has(word)
+    ) {
+      vowelFreeWords += 1;
+    }
+    if (/(\p{L})\1{2,}/u.test(word)) return true;
+  }
+  if (strayLetters >= 3) return true;
+  if (words.length >= 8 && oddShortWords / words.length > 0.3) return true;
+  if (words.length >= 5 && vowelFreeWords >= 2 && vowelFreeWords / words.length >= 0.3) {
+    return true;
+  }
+  return false;
+}
+
 export type DescriptionQuality = {
   ok: boolean;
   wordCount: number;
@@ -244,6 +381,7 @@ export function evaluateDescriptionQuality(value: string): DescriptionQuality {
     Math.max(...words.map((word) => words.filter((item) => item === word).length)) >
       Math.ceil(words.length * 0.5);
   const uniqueRatio = words.length > 0 ? uniqueWords.size / words.length : 0;
+  const hasKeyboardMash = looksLikeKeyboardMash(description, words);
 
   let message: string | null = null;
   if (description.length < SITE_DESCRIPTION_MIN) {
@@ -253,6 +391,9 @@ export function evaluateDescriptionQuality(value: string): DescriptionQuality {
   } else if (hasPlaceholder || hasRepeatedWord || (words.length >= 5 && uniqueRatio < 0.55)) {
     message =
       "Write a real description of your site. Avoid filler, repeated words or placeholder text.";
+  } else if (hasKeyboardMash) {
+    message =
+      "Write a real description of your site. Random letters or keyboard mash are not accepted.";
   } else if (words.length < SITE_DESCRIPTION_MIN_WORDS) {
     message = `Use at least ${SITE_DESCRIPTION_MIN_WORDS} words that explain what the site is and what people can do there.`;
   } else if (hasRepeatedPunctuation) {

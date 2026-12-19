@@ -1285,4 +1285,11 @@ export const sites: Site[] = [
     description:
       "Look up the meaning of all 78 tarot cards. Compare upright and reversed interpretations and explore notes for love, career and yes-or-no questions.",
   },
+  {
+    name: "base31.org",
+    url: "https://base31.org/",
+    tags: ["directory", "indie-web", "website-discovery"],
+    description:
+      "A hand-picked directory of small, useful and interesting websites. Browse fresh finds by collection, vote for favourites in the weekly rank and submit your own project.",
+  },
 ];

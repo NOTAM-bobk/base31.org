@@ -260,6 +260,137 @@ const DESCRIPTION_PLACEHOLDER_PATTERNS = [
   /^(this is |a |my |your )?(test|demo|sample|example)( (site|website|web ?site|web ?page|page|app))?$/i,
 ];
 
+// Keep in sync with the allowlists in evaluateDescriptionQuality (src/lib/site-url.ts).
+const DESCRIPTION_SHORT_WORD_ALLOWLIST = new Set([
+  "a",
+  "am",
+  "an",
+  "as",
+  "at",
+  "be",
+  "by",
+  "do",
+  "go",
+  "he",
+  "if",
+  "in",
+  "is",
+  "it",
+  "me",
+  "my",
+  "no",
+  "of",
+  "on",
+  "or",
+  "so",
+  "to",
+  "up",
+  "us",
+  "we",
+  "ai",
+  "ar",
+  "db",
+  "gb",
+  "hz",
+  "id",
+  "js",
+  "kb",
+  "kg",
+  "km",
+  "mb",
+  "ml",
+  "mm",
+  "os",
+  "pc",
+  "pt",
+  "px",
+  "ts",
+  "tv",
+  "ui",
+  "ux",
+  "vr",
+  "vs",
+  "2d",
+  "3d",
+]);
+const DESCRIPTION_VOWEL_FREE_ALLOWLIST = new Set([
+  "brr",
+  "cdn",
+  "cm",
+  "css",
+  "db",
+  "dnd",
+  "dr",
+  "fps",
+  "gb",
+  "gpt",
+  "grr",
+  "html",
+  "hz",
+  "jr",
+  "kb",
+  "kg",
+  "km",
+  "llm",
+  "mb",
+  "ml",
+  "mm",
+  "mmo",
+  "mr",
+  "nft",
+  "pdf",
+  "psst",
+  "pt",
+  "px",
+  "rpg",
+  "rss",
+  "sdk",
+  "seo",
+  "shh",
+  "sms",
+  "sql",
+  "sr",
+  "ssd",
+  "st",
+  "svg",
+  "tldr",
+  "vps",
+  "vs",
+  "xml",
+  "zzz",
+]);
+
+function looksLikeKeyboardMash(description, words) {
+  const rawWords = description.match(/[\p{L}\p{N}]+(?:['’][\p{L}]+)?/gu) ?? [];
+  let strayLetters = 0;
+  let oddShortWords = 0;
+  let vowelFreeWords = 0;
+  for (let index = 0; index < rawWords.length; index += 1) {
+    const raw = rawWords[index];
+    const word = words[index] ?? raw.toLowerCase();
+    if (/^[A-Za-z]$/.test(raw) && !/^[aiyo]$/i.test(raw)) strayLetters += 1;
+    if (word.length <= 2 && !/^\d+$/.test(word) && !DESCRIPTION_SHORT_WORD_ALLOWLIST.has(word)) {
+      oddShortWords += 1;
+    }
+    if (
+      /^[A-Za-z]+$/.test(raw) &&
+      word.length >= 2 &&
+      !/[aeiouy]/.test(word) &&
+      raw !== raw.toUpperCase() &&
+      !DESCRIPTION_VOWEL_FREE_ALLOWLIST.has(word)
+    ) {
+      vowelFreeWords += 1;
+    }
+    if (/(\p{L})\1{2,}/u.test(word)) return true;
+  }
+  if (strayLetters >= 3) return true;
+  if (words.length >= 8 && oddShortWords / words.length > 0.3) return true;
+  if (words.length >= 5 && vowelFreeWords >= 2 && vowelFreeWords / words.length >= 0.3) {
+    return true;
+  }
+  return false;
+}
+
 function isQualityDescription(description) {
   const words = description.toLowerCase().match(/[\p{L}\p{N}]+(?:['’][\p{L}]+)?/gu) ?? [];
   const uniqueWords = new Set(words);
@@ -275,6 +406,7 @@ function isQualityDescription(description) {
   const letters = description.match(/\p{L}/gu) ?? [];
   const uppercase = letters.filter((letter) => letter !== letter.toLowerCase()).length;
   if (DESCRIPTION_PLACEHOLDER_PATTERNS.some((pattern) => pattern.test(description))) return false;
+  if (looksLikeKeyboardMash(description, words)) return false;
   if (words.length < DESCRIPTION_MIN_WORDS) return false;
   if (qualityWords.size < DESCRIPTION_MIN_QUALITY_WORDS) return false;
   if (words.length >= 5 && uniqueWords.size / words.length < 0.55) return false;

@@ -98,6 +98,13 @@ describe("directory API route", () => {
         submissions: [
           submission,
           { ...submission, id: "dup-builtin", url: "https://crokocat.com/game/dustbot/" },
+          {
+            ...submission,
+            id: "sub-mash",
+            name: "Mash Site",
+            url: "https://mash.example/",
+            description: "Fun schopl wprk d f t t be co. Fbf f iid iir",
+          },
         ],
         mySubmissionIds: ["sub-1", "dup-builtin"],
       }),
@@ -361,6 +368,12 @@ describe("directory API route", () => {
       postRequest(submitBody({ description: "A cool free site for cool free things." })),
     );
     expect(lowQuality.status).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    const keyboardMash = await handleDirectoryRequest(
+      postRequest(submitBody({ description: "Fun schopl wprk d f t t be co. Fbf f iid iir" })),
+    );
+    expect(keyboardMash.status).toBe(400);
     expect(fetchMock).not.toHaveBeenCalled();
 
     const response = await handleDirectoryRequest(

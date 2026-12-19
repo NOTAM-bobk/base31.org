@@ -456,6 +456,10 @@ describe("DirectoryStore worker", () => {
       "THIS IS AN AMAZING WEBSITE FOR EVERYONE.",
       "Example example example example example example.",
       "Insert your description here for this site.",
+      "Fun schopl wprk d f t t be co. Fbf f iid iir",
+      "asdf asdf qwer zxcv bnm",
+      "qwerty uiop lkjh fghj vbnm",
+      "jjjj kkkk llll mmmm nnnn",
     ]) {
       const lowQuality = await postJson(store, "/submit", {
         voterId: VOTER_B,
