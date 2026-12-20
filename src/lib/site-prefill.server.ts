@@ -29,7 +29,7 @@ const AI_TIMEOUT_MS = 12_000;
 const RATE_WINDOW_MS = 60_000;
 const RATE_MAX_REQUESTS = 10;
 const RATE_MAX_BUCKETS = 2000;
-const USER_AGENT = "Mozilla/5.0 (compatible; base31.org-prefill/1.0; +https://base31.org)";
+const USER_AGENT = "Mozilla/5.0 (compatible; base31.org-prefill/1.0; +https://www.base31.org)";
 
 const GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions";
 const GROQ_MODELS_URL = "https://api.groq.com/openai/v1/models";

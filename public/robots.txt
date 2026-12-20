@@ -1,7 +1,5 @@
 User-agent: *
 Allow: /
-Allow: /api/image
-Allow: /api/screenshot
 Disallow: /api/
 
-Sitemap: https://base31.org/sitemap.xml
+Sitemap: https://www.base31.org/sitemap.xml

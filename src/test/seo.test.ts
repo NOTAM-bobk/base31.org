@@ -3,11 +3,12 @@ import { blogPosts } from "@/data/blog";
 import { categories } from "@/data/categories";
 import { legalDocs } from "@/data/legal";
 import { SITE_URL, buildLegalSeo, buildSeo } from "@/lib/seo";
+import { canonicalRedirectLocation, legacyRedirectPath } from "@/lib/seo-redirects";
 import { buildSitemapXml, getSitemapEntries } from "@/lib/sitemap";
 
 describe("SEO metadata", () => {
-  it("uses the base31.org domain for canonical and social URLs", () => {
-    expect(SITE_URL).toBe("https://base31.org");
+  it("uses the www.base31.org domain for canonical and social URLs", () => {
+    expect(SITE_URL).toBe("https://www.base31.org");
   });
 
   it("builds canonical, social and robots tags", () => {
@@ -90,6 +91,32 @@ describe("SEO metadata", () => {
     const dates = blogPosts.map((post) => post.date);
     expect(dates).toEqual([...dates].sort().reverse());
     expect(new Set(blogPosts.map((post) => post.slug)).size).toBe(blogPosts.length);
+  });
+});
+
+describe("canonical redirects", () => {
+  it("sends apex, newbase and retired paths to www.base31.org", () => {
+    expect(canonicalRedirectLocation("https://base31.org/about")).toBe(
+      "https://www.base31.org/about",
+    );
+    expect(canonicalRedirectLocation("https://newbase.base31.org/?tab=1")).toBe(
+      "https://www.base31.org/?tab=1",
+    );
+    expect(canonicalRedirectLocation("https://www.base31.org/sites/ais-poe")).toBe(
+      "https://www.base31.org/",
+    );
+    expect(canonicalRedirectLocation("https://www.base31.org/explore/cool-apis")).toBe(
+      "https://www.base31.org/categories",
+    );
+    expect(legacyRedirectPath("/our-story")).toBe("/about");
+    expect(legacyRedirectPath("/recently-added")).toBe("/");
+    expect(legacyRedirectPath("/fr/")).toBe("/");
+  });
+
+  it("leaves live www pages and other subdomains alone", () => {
+    expect(canonicalRedirectLocation("https://www.base31.org/blog")).toBeNull();
+    expect(canonicalRedirectLocation("https://githubexplorer.base31.org/")).toBeNull();
+    expect(canonicalRedirectLocation("http://localhost:3007/")).toBeNull();
   });
 });
 

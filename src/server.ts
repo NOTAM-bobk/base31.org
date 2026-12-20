@@ -2,6 +2,7 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { canonicalRedirectLocation } from "./lib/seo-redirects";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -47,6 +48,16 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      // Send apex, newbase and retired-url traffic to the canonical www URLs.
+      const redirectLocation = canonicalRedirectLocation(request.url);
+      if (redirectLocation) {
+        const method = request.method.toUpperCase();
+        return new Response(null, {
+          status: method === "GET" || method === "HEAD" ? 301 : 308,
+          headers: { Location: redirectLocation, "Cache-Control": "public, max-age=3600" },
+        });
+      }
+
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);

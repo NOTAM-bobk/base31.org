@@ -218,7 +218,7 @@ export const categoryAssignments: Record<string, CategorySlug> = {
   "https://dagmor.app/": "developer",
 
   // Directories
-  "https://base31.org/": "directories",
+  "https://www.base31.org/": "directories",
   "https://cargames.si/": "directories",
   "https://freeonlinegames.si/": "directories",
   "https://dungeoncrawlinggames.com/": "directories",

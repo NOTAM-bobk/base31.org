@@ -1,6 +1,6 @@
 import type { LegalDoc } from "@/data/legal";
 
-export const SITE_URL = "https://base31.org";
+export const SITE_URL = "https://www.base31.org";
 export const SITE_NAME = "base31.org";
 export const SITE_TAGLINE = "Find the Undiscovered";
 export const SITE_DEFAULT_TITLE = "base31.org — Find the Undiscovered";

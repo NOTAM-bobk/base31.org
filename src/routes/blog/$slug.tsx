@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { ArrowLeft, ArrowUpRight, Clock } from "lucide-react";
 import { blogAccents } from "@/components/blog-visuals";
 import { categoryVisuals } from "@/components/category-visuals";
@@ -38,7 +38,10 @@ export const Route = createFileRoute("/blog/$slug")({
       });
     }
     const post = getBlogPost(params.slug);
-    if (!post) throw notFound();
+    if (!post) {
+      // Retired posts from the earlier blog go to the blog index instead of a 404.
+      throw redirect({ to: "/blog", statusCode: 301 });
+    }
     return { post, related: getRelatedPosts(post) };
   },
   head: ({ params }) => {

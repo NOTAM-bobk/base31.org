@@ -65,7 +65,7 @@ describe("DiscoverContent", () => {
   });
 
   it("lists base31.org as a hand-picked directory with a real description", () => {
-    const base31 = sites.find((site) => site.url === "https://base31.org/");
+    const base31 = sites.find((site) => site.url === "https://www.base31.org/");
     expect(base31).toBeDefined();
     expect(base31!.description).toContain("hand-picked directory");
     expect(validateSiteDescription(base31!.description)).toBeNull();
