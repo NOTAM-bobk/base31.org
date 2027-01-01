@@ -554,6 +554,26 @@ const measure = (word: string, family: string): Metrics | null => {
 
 const useIso = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
+/** Doodles kept on screen in lite mode. */
+const LITE_DOODLES = 5;
+/** Frames sampled on screen before deciding the device is too slow. */
+const PROBE_FRAMES = 90;
+/** Average frame time (seconds) above which the footer switches to lite mode. */
+const SLOW_FRAME_S = 1 / 40;
+
+/** Rough check for phones and laptops that struggle with the full footer. */
+function isLowEndDevice() {
+  if (typeof navigator === "undefined") return false;
+  const nav = navigator as Navigator & {
+    deviceMemory?: number;
+    connection?: { saveData?: boolean };
+  };
+  if (nav.connection?.saveData) return true;
+  if (typeof nav.hardwareConcurrency === "number" && nav.hardwareConcurrency <= 4) return true;
+  if (typeof nav.deviceMemory === "number" && nav.deviceMemory <= 4) return true;
+  return false;
+}
+
 const Link = ({ link, className }: { link: FooterLink; className?: string }) =>
   link.href ? (
     <a className={className} href={link.href}>
@@ -614,6 +634,10 @@ export function DoodleCrewFooter({
   const [metrics, setMetrics] = useState(() => estimate(word));
   const [play, setPlay] = useState(false);
   const [reduced, setReduced] = useState(false);
+  // Lite mode keeps the footer smooth on slow phones and laptops: no line boil,
+  // fewer doodles, no idle loops or ink filters, and a 30 fps cap on the loop.
+  const [lite, setLite] = useState(false);
+  const wakeRef = useRef<() => void>(() => {});
   const [talking, setTalking] = useState(-1);
   const [hopping, setHopping] = useState(-1);
   const talkTimer = useRef(0);
@@ -740,13 +764,14 @@ export function DoodleCrewFooter({
   // ---- doodles ----
   const doodleList = useMemo(() => {
     const kinds = doodles.length ? doodles : [];
-    const n = kinds.length ? clamp(Math.floor(doodleCount) || 0, 0, 40) : 0;
+    const max = lite ? Math.min(LITE_DOODLES, 40) : 40;
+    const n = kinds.length ? clamp(Math.floor(doodleCount) || 0, 0, max) : 0;
     return Array.from({ length: n }, (_, k) => ({
       kind: kinds[k % kinds.length]!,
       size: 22 + hash(k * 4.7) * 14,
       seed: k,
     }));
-  }, [doodles, doodleCount]);
+  }, [doodles, doodleCount, lite]);
 
   const sim = useRef({
     floaters: [] as Floater[],
@@ -845,6 +870,11 @@ export function DoodleCrewFooter({
     return () => mq.removeEventListener?.("change", on);
   }, []);
 
+  // ---- low-end devices start in lite mode ----
+  useEffect(() => {
+    if (isLowEndDevice()) setLite(true);
+  }, []);
+
   // ---- the storyboard starts when the footer comes into view; the loop sleeps off-screen ----
   useEffect(() => {
     const root = rootRef.current;
@@ -859,6 +889,7 @@ export function DoodleCrewFooter({
       (entries) => {
         for (const e of entries) {
           s.visible = e.isIntersecting;
+          if (e.isIntersecting) wakeRef.current();
           if (e.isIntersecting && e.intersectionRatio > 0.12) setPlay(true);
         }
       },
@@ -890,14 +921,27 @@ export function DoodleCrewFooter({
       const inv = m.inverse();
       return { x: inv.a * cx + inv.c * cy + inv.e, y: inv.b * cx + inv.d * cy + inv.f };
     };
+    // Frame-time probe: if the first couple of seconds on screen run slow,
+    // drop to lite mode for the rest of the visit.
+    let probeFrames = 0;
+    let probeTime = 0;
+    const minGap = lite ? 1000 / 30 - 2 : 0;
     const frame = (now: number) => {
-      raf = requestAnimationFrame(frame);
       if (!s.visible || document.hidden) {
-        last = now;
+        // Sleep until the footer is back on screen or the tab is visible again.
+        raf = 0;
         return;
       }
-      const dt = Math.min(0.05, (now - last) / 1000);
+      raf = requestAnimationFrame(frame);
+      if (minGap && now - last < minGap) return;
+      const rawDt = (now - last) / 1000;
+      const dt = Math.min(0.05, rawDt);
       last = now;
+      if (!lite && play && probeFrames < PROBE_FRAMES) {
+        probeFrames++;
+        probeTime += Math.min(rawDt, 0.2);
+        if (probeFrames === PROBE_FRAMES && probeTime / PROBE_FRAMES > SLOW_FRAME_S) setLite(true);
+      }
       const t = now / 1000;
       const svg = svgRef.current;
       const world = worldRef.current;
@@ -954,16 +998,18 @@ export function DoodleCrewFooter({
           const nx = prev.x + (o.x * p.flip - prev.x) * ease;
           const ny = prev.y + (o.y - prev.y) * ease;
           (g as unknown as { [k: string]: { x: number; y: number } })[key] = { x: nx, y: ny };
-          if (ref.pupil)
-            ref.pupil.setAttribute(
-              "transform",
-              "translate(" + nx.toFixed(2) + " " + ny.toFixed(2) + ")",
-            );
-          if (ref.blink)
-            ref.blink.setAttribute(
-              "transform",
-              "translate(0 " + (eye.y * (1 - lid)).toFixed(2) + ") scale(1 " + lid.toFixed(3) + ")",
-            );
+          // Only touch the DOM when the value really changed.
+          const pupilT = "translate(" + nx.toFixed(1) + " " + ny.toFixed(1) + ")";
+          if (ref.pupil && ref.pupil.getAttribute("transform") !== pupilT)
+            ref.pupil.setAttribute("transform", pupilT);
+          const blinkT =
+            lid === 1
+              ? ""
+              : "translate(0 " + (eye.y * (1 - lid)).toFixed(2) + ") scale(1 " + lid.toFixed(3) + ")";
+          if (ref.blink && (ref.blink.getAttribute("transform") || "") !== blinkT) {
+            if (blinkT) ref.blink.setAttribute("transform", blinkT);
+            else ref.blink.removeAttribute("transform");
+          }
         }
       }
 
@@ -971,26 +1017,44 @@ export function DoodleCrewFooter({
       if (world && s.floaters.length) {
         const started = play && s.start ? now - s.start > tl.doodles || reduced : false;
         if (started) {
-          const r = world.getBoundingClientRect();
-          const px = s.inside && interactive ? s.px - r.left : NaN;
-          const py = s.inside && interactive ? s.py - r.top : NaN;
+          // Only measure the world while the pointer is over the footer.
+          const pointer = s.inside && interactive;
+          const r = pointer ? world.getBoundingClientRect() : null;
+          const px = r ? s.px - r.left : NaN;
+          const py = r ? s.py - r.top : NaN;
           if (!reduced)
             for (const f of s.floaters) stepFloater(f, dt, t, s.w, s.h, px, py, 110, rand);
           paintDoodles();
         }
       }
 
-      // line boil: three hand-drawn takes swapped at 8 fps
-      if (!reduced && now - boilAt > 125) {
+      // line boil: three hand-drawn takes swapped at 8 fps (off in lite mode,
+      // where re-running the SVG filter is the single biggest cost)
+      if (!reduced && !lite && now - boilAt > 125) {
         boilAt = now;
         boil = (boil + 1) % 3;
         const f = "url(#" + uid + "-boil" + boil + ")";
         for (const el of crewLayerRefs.current) if (el) el.setAttribute("filter", f);
       }
     };
-    raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
-  }, [placed, play, reduced, interactive, uid, tl.doodles]);
+    if (lite || reduced) {
+      for (const el of crewLayerRefs.current) if (el) el.removeAttribute("filter");
+    }
+    const wake = () => {
+      if (raf || !s.visible || document.hidden) return;
+      last = performance.now();
+      raf = requestAnimationFrame(frame);
+    };
+    wakeRef.current = wake;
+    document.addEventListener("visibilitychange", wake);
+    wake();
+    return () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      wakeRef.current = () => {};
+      document.removeEventListener("visibilitychange", wake);
+    };
+  }, [placed, play, reduced, interactive, uid, tl.doodles, lite]);
 
   useEffect(() => () => window.clearTimeout(talkTimer.current), []);
 
@@ -1117,6 +1181,7 @@ export function DoodleCrewFooter({
       className={"dcf" + (className ? " " + className : "")}
       data-play={play || reduced ? "1" : "0"}
       data-interactive={interactive ? "1" : "0"}
+      data-lite={lite ? "1" : "0"}
       style={vars}
       onPointerMove={onPointerMove}
       onPointerDown={onPointerMove}
@@ -1516,7 +1581,7 @@ export function DoodleCrewFooter({
 export default DoodleCrewFooter;
 
 const CSS =
-  ".dcf{position:relative;isolation:isolate;overflow:hidden;overflow:clip;width:100%;box-sizing:border-box;display:flex;flex-direction:column;background:var(--dcf-bg);color:var(--dcf-ink);font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Inter,Roboto,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;border-top:1.5px dashed var(--dcf-line);--dcf-soft:color-mix(in oklab,var(--dcf-ink) 62%,var(--dcf-bg));--dcf-line:color-mix(in oklab,var(--dcf-ink) 14%,var(--dcf-bg));--dcf-pad:clamp(16px,4vw,56px)}" +
+  ".dcf{position:relative;isolation:isolate;overflow:hidden;overflow:clip;contain:layout paint;content-visibility:auto;contain-intrinsic-size:auto 760px;width:100%;box-sizing:border-box;display:flex;flex-direction:column;background:var(--dcf-bg);color:var(--dcf-ink);font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Inter,Roboto,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;border-top:1.5px dashed var(--dcf-line);--dcf-soft:color-mix(in oklab,var(--dcf-ink) 62%,var(--dcf-bg));--dcf-line:color-mix(in oklab,var(--dcf-ink) 14%,var(--dcf-bg));--dcf-pad:clamp(16px,4vw,56px)}" +
   ":where(.dcf) *,:where(.dcf) *::before,:where(.dcf) *::after{box-sizing:border-box}" +
   ":where(.dcf) a{color:inherit;text-decoration:none}" +
   ":where(.dcf) button{appearance:none;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer}" +
@@ -1655,4 +1720,7 @@ const CSS =
   "@keyframes dcf-up{0%,100%{transform:none}50%{transform:translateY(-3px)}}" +
   "@media (max-width:860px){.dcf-top{grid-template-columns:1fr;grid-template-rows:auto}.dcf-brand,.dcf-blurb,.dcf-top-action,.dcf-cols{grid-column:1;grid-row:auto}.dcf-cols{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px;row-gap:22px}.dcf-copy{width:100%;margin-right:0}}" +
   "@media (max-width:480px){.dcf-btn{height:42px;font-size:13.5px;padding:0 16px 0 13px}.dcf-bubble{font-size:12px;padding:6px 10px}.dcf-totop span{display:none}}" +
+  ".dcf[data-lite='1'] .dcf-art,.dcf[data-lite='1'] .dcf-tail,.dcf[data-lite='1'] .dcf-totop:hover svg{animation:none!important}" +
+  ".dcf[data-lite='1'] .dcf-doodle svg{filter:none}" +
+  ".dcf[data-lite='1'] .dcf-glyph text{filter:none}" +
   "@media (prefers-reduced-motion:reduce){.dcf *,.dcf *::before,.dcf *::after{animation:none!important;transition:none!important}.dcf .dcf-letter,.dcf .dcf-arrive,.dcf .dcf-word,.dcf .dcf-pop,.dcf .dcf-rise,.dcf .dcf-fade,.dcf .dcf-doodle-in{opacity:1!important}.dcf .dcf-draw{stroke-dashoffset:0!important}.dcf .dcf-dust{opacity:0!important}}";
