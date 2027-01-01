@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { categoryVisuals } from "@/components/category-visuals";
+import { ListingUpgrades } from "@/components/listing-upgrades";
 import { PageBreadcrumbs } from "@/components/page-breadcrumbs";
 import { SiteBadgeEmbedCard } from "@/components/site-badge";
 import { SiteCard } from "@/components/site-card";
@@ -1727,6 +1728,8 @@ export function SubmitContent() {
                         </span>
                       </ReviewRow>
                     </dl>
+
+                    <ListingUpgrades />
 
                     {publishError ? (
                       <div

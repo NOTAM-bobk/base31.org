@@ -13,7 +13,6 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { SiteFooter } from "@/components/site-footer";
 import { SketchSquiggle } from "@/components/sketch-marks";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { Toaster } from "@/components/ui/sonner";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import {
@@ -161,15 +160,11 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const hideFooter = pathname === "/badge/embed" || pathname === "/badge/embed/";
-  const showThemeToggle = !hideFooter && pathname !== "/";
 
   return (
     <>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
-      {showThemeToggle ? (
-        <ThemeToggle className="sketch-nav fixed right-3 top-[max(0.75rem,env(safe-area-inset-top))] z-30 flex size-11 items-center justify-center rounded-full bg-card text-muted-foreground transition-colors hover:bg-brand-soft hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:right-4 sm:top-4 [&_svg]:size-[20px]" />
-      ) : null}
       {hideFooter ? null : <SiteFooter />}
       <Toaster position="top-center" />
     </>
